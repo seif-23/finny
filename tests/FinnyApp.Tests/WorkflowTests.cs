@@ -1,0 +1,226 @@
+using FinnyApp.BLL.Services;
+using FinnyApp.DAL.Database;
+using FinnyApp.DAL.Entities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Xunit;
+
+namespace FinnyApp.Tests;
+
+public class WorkflowTests : IAsyncLifetime
+{
+    private readonly string _dbName = $"FinnyAppTest_{Guid.NewGuid():N}";
+    private DContext _context = null!;
+    private IPasswordHasher<Parent> _parentHasher = null!;
+    private IPasswordHasher<Child> _childHasher = null!;
+    private AuthService _authService = null!;
+    private ParentService _parentService = null!;
+    private ChildService _childService = null!;
+
+    public async Task InitializeAsync()
+    {
+        var options = new DbContextOptionsBuilder<DContext>()
+            .UseSqlServer($"Server=(localdb)\\mssqllocaldb;Database={_dbName};Trusted_Connection=True;MultipleActiveResultSets=true")
+            .Options;
+
+        _context = new DContext(options);
+        await _context.Database.MigrateAsync();
+
+        _parentHasher = new PasswordHasher<Parent>();
+        _childHasher = new PasswordHasher<Child>();
+        _authService = new AuthService(_context, _parentHasher, _childHasher);
+        _parentService = new ParentService(_context, _childHasher);
+        _childService = new ChildService(_context);
+    }
+
+    public async Task DisposeAsync()
+    {
+        await _context.Database.EnsureDeletedAsync();
+        await _context.DisposeAsync();
+    }
+
+    [Fact]
+    public void ModelSnapshot_HasNoPendingModelChanges()
+    {
+        Assert.False(_context.Database.HasPendingModelChanges());
+    }
+
+    [Fact]
+    public async Task EndToEnd_Auth_Task_Approval_And_Finnies_Ledger()
+    {
+        // 1. Parent registration + password hashing + unique email check
+        var reg1 = await _authService.RegisterParentAsync("Parent One", "p1@example.com", "StrongPass123");
+        Assert.True(reg1.Succeeded);
+        Assert.NotNull(reg1.Data);
+        Assert.NotEqual("StrongPass123", reg1.Data!.Password);
+
+        var dupReg = await _authService.RegisterParentAsync("Duplicate", "P1@example.com", "StrongPass123");
+        Assert.False(dupReg.Succeeded);
+
+        var reg2 = await _authService.RegisterParentAsync("Parent Two", "p2@example.com", "OtherPass123");
+        Assert.True(reg2.Succeeded);
+
+        // 2. Parent login
+        var loggedInParent = await _authService.AuthenticateParentAsync("p1@example.com", "StrongPass123");
+        Assert.NotNull(loggedInParent);
+        Assert.Equal(reg1.Data.ID, loggedInParent!.ID);
+        Assert.Null(await _authService.AuthenticateParentAsync("p1@example.com", "WrongPass"));
+
+        // 3. Child creation + PIN hashing + 4-digit validation
+        var badPin = await _parentService.CreateChildAsync(reg1.Data.ID, "Kid Bad", "12");
+        Assert.False(badPin.Succeeded);
+
+        var child1Res = await _parentService.CreateChildAsync(reg1.Data.ID, "Sara", "1234");
+        Assert.True(child1Res.Succeeded);
+        Assert.NotEqual("1234", child1Res.Data!.PIN);
+
+        var child2Res = await _parentService.CreateChildAsync(reg2.Data!.ID, "Omar", "5678");
+        Assert.True(child2Res.Succeeded);
+
+        // 4. Child PIN login scoped strictly to family + child name
+        var authedChild1 = await _authService.AuthenticateChildAsync("p1@example.com", "Sara", "1234");
+        Assert.NotNull(authedChild1);
+        Assert.Equal(child1Res.Data.ID, authedChild1!.ID);
+
+        // Wrong child name or cross-family PIN must NEVER authenticate
+        Assert.Null(await _authService.AuthenticateChildAsync("p1@example.com", "Omar", "1234"));
+        Assert.Null(await _authService.AuthenticateChildAsync("p1@example.com", "Omar", "5678"));
+        Assert.Null(await _authService.AuthenticateChildAsync("p2@example.com", "Sara", "1234"));
+
+        // 5. Task creation & assignment + ownership isolation
+        var taskRes = await _parentService.CreateTaskAsync(reg1.Data.ID, "Clean Room", "Put toys away", child1Res.Data.ID, 25);
+        Assert.True(taskRes.Succeeded);
+
+        // Parent 2 cannot update or delete Parent 1's task
+        var unauthUpdate = await _parentService.UpdateTaskAsync(reg2.Data.ID, taskRes.Data!.ID, "Hacked", "Hacked", child2Res.Data!.ID, 999);
+        Assert.False(unauthUpdate.Succeeded);
+        var unauthDelete = await _parentService.DeleteTaskAsync(reg2.Data.ID, taskRes.Data.ID);
+        Assert.False(unauthDelete.Succeeded);
+
+        // 6. Child views tasks & marks done
+        var childTasks = await _childService.GetChildTasksAsync(child1Res.Data.ID);
+        Assert.Single(childTasks);
+        var progress = childTasks[0];
+        Assert.Equal(TaskProgressStatus.Assigned, progress.Status);
+
+        var markDone = await _childService.MarkTaskDoneAsync(child1Res.Data.ID, progress.ID);
+        Assert.True(markDone.Succeeded);
+
+        // 7. Parent approves task -> Finnies credited + transaction logged
+        var pending = await _parentService.GetPendingApprovalsAsync(reg1.Data.ID);
+        Assert.Single(pending);
+
+        var approve = await _parentService.ApproveTaskAsync(reg1.Data.ID, progress.ID);
+        Assert.True(approve.Succeeded);
+
+        // Double approval must fail
+        var doubleApprove = await _parentService.ApproveTaskAsync(reg1.Data.ID, progress.ID);
+        Assert.False(doubleApprove.Succeeded);
+
+        var updatedChild = await _childService.GetChildByIdAsync(child1Res.Data.ID);
+        Assert.Equal(25, updatedChild!.Finnies);
+
+        var transactions = await _childService.GetChildTransactionsAsync(child1Res.Data.ID);
+        Assert.Single(transactions);
+        Assert.Equal(25, transactions[0].Amount);
+    }
+
+    [Fact]
+    public async Task ApproveTask_ConcurrentRequests_CreditsOnceAndMaintainsLedgerConsistency()
+    {
+        var p1 = (await _authService.RegisterParentAsync("Parent", "conc@example.com", "StrongPass123")).Data!;
+        var p2 = (await _authService.RegisterParentAsync("Other", "other_conc@example.com", "StrongPass123")).Data!;
+        var child = (await _parentService.CreateChildAsync(p1.ID, "Kid", "1234")).Data!;
+        var task = (await _parentService.CreateTaskAsync(p1.ID, "Sweep", "Sweep floor", child.ID, 50)).Data!;
+        var progress = (await _childService.GetChildTasksAsync(child.ID)).Single();
+
+        // Cannot approve Assigned task
+        var approveAssigned = await _parentService.ApproveTaskAsync(p1.ID, progress.ID);
+        Assert.False(approveAssigned.Succeeded);
+
+        Assert.True((await _childService.MarkTaskDoneAsync(child.ID, progress.ID)).Succeeded);
+
+        // Cross-parent approval must fail
+        var crossParentApprove = await _parentService.ApproveTaskAsync(p2.ID, progress.ID);
+        Assert.False(crossParentApprove.Succeeded);
+
+        // Concurrent approval against SQL Server LocalDB using independent DbContexts
+        var connStr = $"Server=(localdb)\\mssqllocaldb;Database={_dbName};Trusted_Connection=True;MultipleActiveResultSets=true";
+        DContext NewCtx() => new(new DbContextOptionsBuilder<DContext>().UseSqlServer(connStr).Options);
+
+        using var barrier = new Barrier(2);
+        var t1 = Task.Run(async () =>
+        {
+            await using var ctx = NewCtx();
+            var svc = new ParentService(ctx, _childHasher);
+            barrier.SignalAndWait();
+            return await svc.ApproveTaskAsync(p1.ID, progress.ID);
+        });
+        var t2 = Task.Run(async () =>
+        {
+            await using var ctx = NewCtx();
+            var svc = new ParentService(ctx, _childHasher);
+            barrier.SignalAndWait();
+            return await svc.ApproveTaskAsync(p1.ID, progress.ID);
+        });
+
+        var results = await Task.WhenAll(t1, t2);
+        Assert.Equal(1, results.Count(r => r.Succeeded));
+        Assert.Equal(1, results.Count(r => !r.Succeeded));
+
+        await using var verifyCtx = NewCtx();
+        var updatedChild = await verifyCtx.ChildTable.AsNoTracking().FirstAsync(c => c.ID == child.ID);
+        var ledger = await verifyCtx.FinniesTransactionTable.AsNoTracking().Where(t => t.ChildID == child.ID).ToListAsync();
+        Assert.Equal(50, updatedChild.Finnies);
+        Assert.Single(ledger);
+        Assert.Equal(ledger.Sum(t => t.Amount), updatedChild.Finnies);
+    }
+
+    [Fact]
+    public async Task RejectTask_DoesNotCreditFinnies_AndAllowsResubmit()
+    {
+        var p = (await _authService.RegisterParentAsync("Parent", "rej@example.com", "StrongPass123")).Data!;
+        var child = (await _parentService.CreateChildAsync(p.ID, "Kid", "4321")).Data!;
+        await _parentService.CreateTaskAsync(p.ID, "Dishes", "Wash dishes", child.ID, 30);
+        var progress = (await _childService.GetChildTasksAsync(child.ID)).Single();
+
+        Assert.True((await _childService.MarkTaskDoneAsync(child.ID, progress.ID)).Succeeded);
+        Assert.True((await _parentService.RejectTaskAsync(p.ID, progress.ID)).Succeeded);
+
+        var afterRejectChild = await _childService.GetChildByIdAsync(child.ID);
+        var afterRejectTx = await _childService.GetChildTransactionsAsync(child.ID);
+        Assert.Equal(0, afterRejectChild!.Finnies);
+        Assert.Empty(afterRejectTx);
+
+        // Cannot approve a rejected task directly
+        Assert.False((await _parentService.ApproveTaskAsync(p.ID, progress.ID)).Succeeded);
+
+        // Child can re-submit rejected task
+        Assert.True((await _childService.MarkTaskDoneAsync(child.ID, progress.ID)).Succeeded);
+        Assert.True((await _parentService.ApproveTaskAsync(p.ID, progress.ID)).Succeeded);
+
+        await using var verifyCtx = new DContext(new DbContextOptionsBuilder<DContext>()
+            .UseSqlServer($"Server=(localdb)\\mssqllocaldb;Database={_dbName};Trusted_Connection=True;MultipleActiveResultSets=true").Options);
+        var finalChild = await verifyCtx.ChildTable.AsNoTracking().FirstAsync(c => c.ID == child.ID);
+        Assert.Equal(30, finalChild.Finnies);
+        Assert.Single(await verifyCtx.FinniesTransactionTable.AsNoTracking().Where(t => t.ChildID == child.ID).ToListAsync());
+    }
+
+    [Fact]
+    public async Task ChildLogin_HandlesDuplicateNamesAndSamePinAcrossSiblingsSafely()
+    {
+        var p = (await _authService.RegisterParentAsync("Parent", "dupname@example.com", "StrongPass123")).Data!;
+        var c1 = (await _parentService.CreateChildAsync(p.ID, "Ali", "1111")).Data!;
+        var c2 = (await _parentService.CreateChildAsync(p.ID, "Ali", "2222")).Data!;
+        var c3 = (await _parentService.CreateChildAsync(p.ID, "Mona", "1111")).Data!;
+
+        var authC1 = await _authService.AuthenticateChildAsync("dupname@example.com", "ali", "1111");
+        var authC2 = await _authService.AuthenticateChildAsync("dupname@example.com", "ALI", "2222");
+        var authC3 = await _authService.AuthenticateChildAsync("dupname@example.com", "Mona", "1111");
+
+        Assert.Equal(c1.ID, authC1?.ID);
+        Assert.Equal(c2.ID, authC2?.ID);
+        Assert.Equal(c3.ID, authC3?.ID);
+        Assert.Null(await _authService.AuthenticateChildAsync("dupname@example.com", "Mona", "2222"));
+    }
+}

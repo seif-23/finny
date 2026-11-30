@@ -1,0 +1,73 @@
+@model IEnumerable<FinnyApp.DAL.Entities.ChildTaskProgress>
+@using FinnyApp.DAL.Entities
+
+@{
+    ViewData["Title"] = L["MyTasksTitle"].Value;
+}
+
+<header class="page-head">
+    <h1>@L["MyTasksTitle"]</h1>
+    <p class="lede">@L["MyTasksLede"]</p>
+</header>
+
+<partial name="_ChildTabs" />
+
+@if (Model != null && Model.Any())
+{
+    <div class="cards">
+        @foreach (var item in Model)
+        {
+            var badgeClass = item.Status switch
+            {
+                TaskProgressStatus.Done => "badge badge-done",
+                TaskProgressStatus.Approved => "badge badge-approved",
+                TaskProgressStatus.Rejected => "badge badge-rejected",
+                _ => "badge badge-assigned"
+            };
+            var statusText = item.Status switch
+            {
+                TaskProgressStatus.Done => L["StatusDone"].Value,
+                TaskProgressStatus.Approved => L["StatusApproved"].Value,
+                TaskProgressStatus.Rejected => L["StatusRejected"].Value,
+                _ => L["StatusAssigned"].Value
+            };
+
+            <article class="card">
+                <div class="jar-card-head" style="margin-bottom:.5rem;">
+                    <h3>@item.Task.Title</h3>
+                    <span class="@badgeClass">@statusText</span>
+                </div>
+                <p>@item.Task.Description</p>
+                <p class="task-reward">+@item.Task.RewardAmount @L["Finnies"]</p>
+
+                @if (item.Status == TaskProgressStatus.Assigned || item.Status == TaskProgressStatus.Rejected)
+                {
+                    if (item.Status == TaskProgressStatus.Rejected)
+                    {
+                        <p class="field-error" style="margin-top:.5rem;">@L["RejectedRetry"]</p>
+                    }
+                    <form asp-controller="Child" asp-action="CompleteTask" method="post" style="margin-top:.75rem;">
+                        <input type="hidden" name="progressId" value="@item.ID" />
+                        <button type="submit" class="btn btn-primary btn-sm">@L["MarkAsDone"]</button>
+                    </form>
+                }
+                else if (item.Status == TaskProgressStatus.Done)
+                {
+                    <p class="hint" style="margin-top:.75rem;">@L["WaitingApproval"]</p>
+                }
+                else if (item.Status == TaskProgressStatus.Approved)
+                {
+                    <p class="notice" style="margin-top:.75rem;">@L["ApprovedAdded"]</p>
+                }
+            </article>
+        }
+    </div>
+}
+else
+{
+    <div class="empty">
+        <svg aria-hidden="true"><use href="#coin" /></svg>
+        <h2>@L["NoChildTasksTitle"]</h2>
+        <p>@L["NoChildTasksSub"]</p>
+    </div>
+}

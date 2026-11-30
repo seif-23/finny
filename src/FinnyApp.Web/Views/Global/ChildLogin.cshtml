@@ -1,0 +1,49 @@
+@{
+    ViewData["Title"] = L["ChildLoginTitle"].Value;
+}
+@model FinnyApp.Web.Models.ModelViews.ChildLoginViewModel
+
+<div class="auth">
+    <aside class="auth-aside">
+        <svg class="big-coin" aria-hidden="true"><use href="#coin" /></svg>
+        <h2>@L["ChildLoginHero"]</h2>
+        <p>@L["ChildLoginHeroSub"]</p>
+    </aside>
+
+    <section class="auth-card">
+        <div>
+            <h1>@L["ChildLoginTitle"]</h1>
+            <p class="lede">@L["ChildLoginLede"]</p>
+        </div>
+
+        <form class="form" asp-controller="Global" asp-action="ChildLogin" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post">
+            <div asp-validation-summary="ModelOnly" class="field-error"></div>
+
+            <div class="field">
+                <label asp-for="ParentEmail">@L["ParentsEmail"]</label>
+                <input asp-for="ParentEmail" type="email" class="input" autocomplete="email" required />
+                <span asp-validation-for="ParentEmail" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="ChildName">@L["YourName"]</label>
+                <input asp-for="ChildName" type="text" class="input" autocomplete="given-name" required />
+                <span asp-validation-for="ChildName" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="PIN">@L["FourDigitPin"]</label>
+                <input asp-for="PIN" type="password" class="input input-pin" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="••••" required />
+                <span asp-validation-for="PIN" class="field-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">@L["OpenMyFinnies"]</button>
+        </form>
+
+        <p class="auth-alt">@L["AreYouParent"] <a href="~/Login">@L["ParentLogin"]</a></p>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

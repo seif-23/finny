@@ -1,0 +1,33 @@
+@model IEnumerable<FinnyApp.DAL.Entities.Goal>
+
+@{
+    ViewData["Title"] = "My goals";
+}
+
+<header class="page-head">
+    <h1>My goals</h1>
+    <p class="lede">Goals you're working towards.</p>
+</header>
+
+<partial name="_ChildTabs" />
+
+@if (Model != null && Model.Any())
+{
+    <div class="cards">
+        @foreach (var goal in Model)
+        {
+            <article class="card">
+                <h3>@goal.Title</h3>
+                <p>Target: @goal.TaskAmountToFinish tasks</p>
+            </article>
+        }
+    </div>
+}
+else
+{
+    <div class="empty">
+        <svg aria-hidden="true"><use href="#coin" /></svg>
+        <h2>Your goals will show up here</h2>
+        <p>When your parent sets a goal for you, you'll see how close you are on this page.</p>
+    </div>
+}

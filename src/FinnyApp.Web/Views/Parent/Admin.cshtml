@@ -1,0 +1,170 @@
+@{
+    ViewData["Title"] = L["FamilySetupTitle"].Value;
+}
+@model FinnyApp.Web.Models.ModelViews.AdminViewModel
+
+<header class="page-head">
+    <h1>@L["FamilySetupTitle"]</h1>
+    <p class="lede">@L["FamilySetupLede"]</p>
+</header>
+
+<partial name="_ParentTabs" />
+
+<div class="cards">
+
+    <section class="card" aria-labelledby="child-title">
+        <div class="card-head">
+            <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
+            </span>
+            <div>
+                <h3 id="child-title">@L["AddChild"]</h3>
+                <p>@L["AddChildSub"]</p>
+            </div>
+        </div>
+
+        <form class="form" asp-controller="Parent" asp-action="CreateChild" method="post">
+            <div class="field">
+                <label asp-for="CreateChild.Name">@L["ChildName"]</label>
+                <input asp-for="CreateChild.Name" id="child-name" class="input" type="text" autocomplete="off" required />
+                <span asp-validation-for="CreateChild.Name" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="CreateChild.PIN">@L["PIN"]</label>
+                <input asp-for="CreateChild.PIN" id="child-pin" class="input input-pin" type="password" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="••••" required />
+                <span class="hint">@L["PinHint"]</span>
+                <span asp-validation-for="CreateChild.PIN" class="field-error"></span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">@L["AddChildBtn"]</button>
+        </form>
+    </section>
+
+    <section class="card" aria-labelledby="task-title-h">
+        <div class="card-head">
+            <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></svg>
+            </span>
+            <div>
+                <h3 id="task-title-h">@L["CreateTask"]</h3>
+                <p>@L["CreateTaskSub"]</p>
+            </div>
+        </div>
+
+        @if (Model.Children.Any())
+        {
+            <form class="form" asp-controller="Parent" asp-action="CreateTask" method="post">
+                <div class="field">
+                    <label for="Title">@L["TaskTitle"]</label>
+                    <input id="Title" name="Title" class="input" type="text" maxlength="200" autocomplete="off" required />
+                </div>
+                <div class="field">
+                    <label for="Detail">@L["TaskDetails"]</label>
+                    <input id="Detail" name="Detail" class="input" type="text" maxlength="1000" autocomplete="off" required />
+                </div>
+                <div class="field">
+                    <label for="ChildId">@L["AssignToChild"]</label>
+                    <select id="ChildId" name="ChildId" class="input" required>
+                        <option value="">@L["SelectChild"]</option>
+                        @foreach (var child in Model.Children)
+                        {
+                            <option value="@child.ID">@child.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="RewardAmount">@L["RewardFinnies"]</label>
+                    <input id="RewardAmount" name="RewardAmount" class="input" type="number" min="0" value="10" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">@L["CreateTaskBtn"]</button>
+            </form>
+        }
+        else
+        {
+            <p class="hint">@L["AddChildFirstHint"]</p>
+        }
+    </section>
+
+    <section class="card" aria-labelledby="goal-title-h">
+        <div class="card-head">
+            <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M6 21V4" /><path d="M6 5h11l-2.5 4 2.5 4H6" /></svg>
+            </span>
+            <div>
+                <h3 id="goal-title-h">@L["CreateGoal"]</h3>
+                <p>@L["CreateGoalSub"]</p>
+            </div>
+        </div>
+
+        <form class="form" asp-controller="Parent" asp-action="CreateGoal" method="post">
+            <div class="field">
+                <label asp-for="CreateGoal.Title">@L["GoalName"]</label>
+                <input asp-for="CreateGoal.Title" id="goal-name" class="input" type="text" autocomplete="off" required />
+                <span asp-validation-for="CreateGoal.Title" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="CreateGoal.Amount">@L["TasksToFinish"]</label>
+                <div class="stepper" data-stepper>
+                    <button type="button" class="step-btn" data-step="-1" aria-label="-">&minus;</button>
+                    <input asp-for="CreateGoal.Amount" id="goal-amount" class="input" type="number" min="1" inputmode="numeric" required />
+                    <button type="button" class="step-btn" data-step="1" aria-label="+">+</button>
+                </div>
+                <span asp-validation-for="CreateGoal.Amount" class="field-error"></span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">@L["CreateGoalBtn"]</button>
+        </form>
+    </section>
+
+</div>
+
+@if (Model.Children.Any())
+{
+    <section class="section" aria-labelledby="family-children-title">
+        <h2 id="family-children-title">@L["YourChildren"]</h2>
+        <div class="cards">
+            @foreach (var child in Model.Children)
+            {
+                <article class="card">
+                    <h3>@child.Name</h3>
+                    <p class="task-reward">@child.Finnies @L["Finnies"]</p>
+                </article>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.PendingApprovals.Any())
+{
+    <section class="section" aria-labelledby="approval-inbox-title">
+        <h2 id="approval-inbox-title">@L["ApprovalInbox"] (@Model.PendingApprovals.Count)</h2>
+        <div class="cards">
+            @foreach (var item in Model.PendingApprovals)
+            {
+                <article class="card">
+                    <div class="jar-card-head" style="margin-bottom:.5rem;">
+                        <h3>@item.Task.Title</h3>
+                        <span class="badge badge-done">@L["StatusDone"]</span>
+                    </div>
+                    <p>@item.Task.Description</p>
+                    <p><strong>@L["ChildLabel"]:</strong> @item.Child.Name</p>
+                    <p><strong>@L["RewardLabel"]:</strong> @item.Task.RewardAmount @L["Finnies"]</p>
+                    <div class="hero-actions" style="margin-top:1rem;">
+                        <form asp-controller="Parent" asp-action="ApproveTask" method="post">
+                            <input type="hidden" name="progressId" value="@item.ID" />
+                            <input type="hidden" name="returnTo" value="Admin" />
+                            <button type="submit" class="btn btn-primary btn-sm">@L["Approve"]</button>
+                        </form>
+                        <form asp-controller="Parent" asp-action="RejectTask" method="post">
+                            <input type="hidden" name="progressId" value="@item.ID" />
+                            <input type="hidden" name="returnTo" value="Admin" />
+                            <button type="submit" class="btn btn-sm">@L["Reject"]</button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

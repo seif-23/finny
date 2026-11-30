@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BrandName" xml:space="preserve"><value>Finny</value></data>
+  <data name="NavHome" xml:space="preserve"><value>Home</value></data>
+  <data name="NavParents" xml:space="preserve"><value>For parents</value></data>
+  <data name="NavKids" xml:space="preserve"><value>For kids</value></data>
+  <data name="NavMenu" xml:space="preserve"><value>Menu</value></data>
+  <data name="ParentLabel" xml:space="preserve"><value>Parent</value></data>
+  <data name="KidLabel" xml:space="preserve"><value>Kid</value></data>
+  <data name="Logout" xml:space="preserve"><value>Log out</value></data>
+  <data name="KidLogin" xml:space="preserve"><value>Kid log in</value></data>
+  <data name="ParentLogin" xml:space="preserve"><value>Parent log in</value></data>
+  <data name="JoinFinny" xml:space="preserve"><value>Join Finny</value></data>
+  <data name="SwitchLang" xml:space="preserve"><value>العربية</value></data>
+  <data name="FooterTagline" xml:space="preserve"><value>Tasks, goals and Finnies for the whole family.</value></data>
+  <data name="TabFamilySetup" xml:space="preserve"><value>Family setup</value></data>
+  <data name="TabTasks" xml:space="preserve"><value>Tasks</value></data>
+  <data name="TabGoals" xml:space="preserve"><value>Goals</value></data>
+  <data name="TabMyFinnies" xml:space="preserve"><value>My Finnies</value></data>
+  <data name="HeroTitle" xml:space="preserve"><value>Chores become coins. Coins become goals.</value></data>
+  <data name="HeroLede" xml:space="preserve"><value>Finny gives your family one place to set tasks and goals. Your kids finish a task, collect Finnies, and watch the jar fill up.</value></data>
+  <data name="CreateYourFamily" xml:space="preserve"><value>Create your family</value></data>
+  <data name="Login" xml:space="preserve"><value>Log in</value></data>
+  <data name="FamilySetupTitle" xml:space="preserve"><value>Family setup</value></data>
+  <data name="FamilySetupLede" xml:space="preserve"><value>Add your children, assign tasks, approve completed work, and set family goals.</value></data>
+  <data name="AddChild" xml:space="preserve"><value>Add a child</value></data>
+  <data name="AddChildSub" xml:space="preserve"><value>A name and a 4-digit PIN.</value></data>
+  <data name="ChildName" xml:space="preserve"><value>Child's name</value></data>
+  <data name="PIN" xml:space="preserve"><value>PIN</value></data>
+  <data name="PinHint" xml:space="preserve"><value>Your child uses these 4 digits to open their page.</value></data>
+  <data name="AddChildBtn" xml:space="preserve"><value>Add child</value></data>
+  <data name="CreateTask" xml:space="preserve"><value>Create a task</value></data>
+  <data name="CreateTaskSub" xml:space="preserve"><value>Assign a task with a Finnies reward.</value></data>
+  <data name="TaskTitle" xml:space="preserve"><value>Task title</value></data>
+  <data name="TaskDetails" xml:space="preserve"><value>Details</value></data>
+  <data name="AssignToChild" xml:space="preserve"><value>Assign to child</value></data>
+  <data name="SelectChild" xml:space="preserve"><value>Select a child</value></data>
+  <data name="RewardFinnies" xml:space="preserve"><value>Reward (Finnies)</value></data>
+  <data name="CreateTaskBtn" xml:space="preserve"><value>Create task</value></data>
+  <data name="AddChildFirstHint" xml:space="preserve"><value>Add a child first to start assigning tasks.</value></data>
+  <data name="CreateGoal" xml:space="preserve"><value>Create a goal</value></data>
+  <data name="CreateGoalSub" xml:space="preserve"><value>Reached after enough tasks.</value></data>
+  <data name="GoalName" xml:space="preserve"><value>Goal name</value></data>
+  <data name="TasksToFinish" xml:space="preserve"><value>Tasks to finish</value></data>
+  <data name="CreateGoalBtn" xml:space="preserve"><value>Create goal</value></data>
+  <data name="YourChildren" xml:space="preserve"><value>Your children</value></data>
+  <data name="ApprovalInbox" xml:space="preserve"><value>Approval inbox</value></data>
+  <data name="ChildLabel" xml:space="preserve"><value>Child</value></data>
+  <data name="RewardLabel" xml:space="preserve"><value>Reward</value></data>
+  <data name="Finnies" xml:space="preserve"><value>Finnies</value></data>
+  <data name="Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="TasksPageTitle" xml:space="preserve"><value>Tasks</value></data>
+  <data name="TasksPageLede" xml:space="preserve"><value>Create, assign, edit, and approve tasks for your children.</value></data>
+  <data name="YourTasks" xml:space="preserve"><value>Your tasks</value></data>
+  <data name="StatusLabel" xml:space="preserve"><value>Status</value></data>
+  <data name="EditTask" xml:space="preserve"><value>Edit task</value></data>
+  <data name="SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+  <data name="DeleteTask" xml:space="preserve"><value>Delete task</value></data>
+  <data name="NoTasksYet" xml:space="preserve"><value>No tasks yet</value></data>
+  <data name="NoTasksYetSub" xml:space="preserve"><value>Create your first task using the form above.</value></data>
+  <data name="MyTasksTitle" xml:space="preserve"><value>My tasks</value></data>
+  <data name="MyTasksLede" xml:space="preserve"><value>Tasks from your parent. Finish them to earn Finnies.</value></data>
+  <data name="MarkAsDone" xml:space="preserve"><value>Mark as done</value></data>
+  <data name="WaitingApproval" xml:space="preserve"><value>Waiting for parent approval.</value></data>
+  <data name="ApprovedAdded" xml:space="preserve"><value>Approved! Finnies added.</value></data>
+  <data name="RejectedRetry" xml:space="preserve"><value>Returned by parent. You can try again and mark as done.</value></data>
+  <data name="NoChildTasksTitle" xml:space="preserve"><value>Your tasks will show up here</value></data>
+  <data name="NoChildTasksSub" xml:space="preserve"><value>When your parent sets tasks for you, they will be listed on this page.</value></data>
+  <data name="StatusAssigned" xml:space="preserve"><value>Assigned</value></data>
+  <data name="StatusDone" xml:space="preserve"><value>Pending approval</value></data>
+  <data name="StatusApproved" xml:space="preserve"><value>Approved</value></data>
+  <data name="StatusRejected" xml:space="preserve"><value>Returned</value></data>
+  <data name="FourJarsTitle" xml:space="preserve"><value>Your 4 Finnies Jars</value></data>
+  <data name="FourJarsSub" xml:space="preserve"><value>Plan how to use your Finnies across Save, Spend, Give, and Invest.</value></data>
+  <data name="JarSave" xml:space="preserve"><value>Save</value></data>
+  <data name="JarSaveDesc" xml:space="preserve"><value>Put coins aside for bigger goals.</value></data>
+  <data name="JarSpend" xml:space="preserve"><value>Spend</value></data>
+  <data name="JarSpendDesc" xml:space="preserve"><value>Use coins for small treats now.</value></data>
+  <data name="JarGive" xml:space="preserve"><value>Give</value></data>
+  <data name="JarGiveDesc" xml:space="preserve"><value>Share kindness with others.</value></data>
+  <data name="JarInvest" xml:space="preserve"><value>Invest</value></data>
+  <data name="JarInvestDesc" xml:space="preserve"><value>Grow your coins over time.</value></data>
+  <data name="ComingSoon" xml:space="preserve"><value>Coming soon</value></data>
+  <data name="FinniesHistory" xml:space="preserve"><value>Finnies history</value></data>
+  <data name="ChildLoginTitle" xml:space="preserve"><value>Kid log in</value></data>
+  <data name="ChildLoginHero" xml:space="preserve"><value>Kids zone</value></data>
+  <data name="ChildLoginHeroSub" xml:space="preserve"><value>Enter your parent's email, your name, and your 4-digit PIN to see your tasks and Finnies.</value></data>
+  <data name="ChildLoginLede" xml:space="preserve"><value>Ask your parent for their email if you're not sure.</value></data>
+  <data name="ParentsEmail" xml:space="preserve"><value>Parent's email</value></data>
+  <data name="YourName" xml:space="preserve"><value>Your name</value></data>
+  <data name="FourDigitPin" xml:space="preserve"><value>4-digit PIN</value></data>
+  <data name="OpenMyFinnies" xml:space="preserve"><value>Open my Finnies</value></data>
+  <data name="AreYouParent" xml:space="preserve"><value>Are you a parent?</value></data>
+  <data name="HiChild" xml:space="preserve"><value>Hi, {0}!</value></data>
+  <data name="ChildDashboardLede" xml:space="preserve"><value>Finish tasks, collect Finnies, reach your goals.</value></data>
+  <data name="TasksToDo" xml:space="preserve"><value>Tasks to do</value></data>
+  <data name="WaitingForApprovalCount" xml:space="preserve"><value>Waiting for approval</value></data>
+  <data name="ApprovedCountLabel" xml:space="preserve"><value>Approved</value></data>
+  <data name="MyTasksTileDesc" xml:space="preserve"><value>See what your parent asked you to do.</value></data>
+  <data name="MyGoalsTile" xml:space="preserve"><value>My goals</value></data>
+  <data name="MyGoalsTileDesc" xml:space="preserve"><value>See how close you are to each goal.</value></data>
+</root>

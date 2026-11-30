@@ -1,0 +1,83 @@
+@model FinnyApp.Web.Models.ModelViews.ChildDashboardViewModel
+
+@{
+    ViewData["Title"] = L["TabMyFinnies"].Value;
+}
+
+<header class="page-head">
+    <h1>@string.Format(L["HiChild"].Value, Model.Child.Name)</h1>
+    <p class="lede">@L["ChildDashboardLede"]</p>
+</header>
+
+<partial name="_ChildTabs" />
+
+<section class="balance" aria-label="@L["TabMyFinnies"]">
+    <svg aria-hidden="true"><use href="#coin" /></svg>
+    <div>
+        <h2>@Model.Child.Finnies @L["Finnies"]</h2>
+        <p>@L["TasksToDo"]: @Model.AssignedCount &middot; @L["WaitingForApprovalCount"]: @Model.PendingApprovalCount &middot; @L["ApprovedCountLabel"]: @Model.ApprovedCount</p>
+    </div>
+</section>
+
+<div class="tiles">
+    <a class="tile" href="~/Me/Task">
+        <h3>@L["MyTasksTitle"]</h3>
+        <p>@L["MyTasksTileDesc"]</p>
+    </a>
+    <a class="tile" href="~/Me/Goal">
+        <h3>@L["MyGoalsTile"]</h3>
+        <p>@L["MyGoalsTileDesc"]</p>
+    </a>
+</div>
+
+<section class="section" aria-labelledby="jars-title">
+    <h2 id="jars-title">@L["FourJarsTitle"]</h2>
+    <p class="lede" style="margin-bottom:1.25rem;">@L["FourJarsSub"]</p>
+    <div class="jars-grid">
+        <article class="jar-card">
+            <div class="jar-card-head">
+                <h3>@L["JarSave"]</h3>
+                <span class="badge badge-assigned">@L["ComingSoon"]</span>
+            </div>
+            <p>@L["JarSaveDesc"]</p>
+        </article>
+        <article class="jar-card">
+            <div class="jar-card-head">
+                <h3>@L["JarSpend"]</h3>
+                <span class="badge badge-assigned">@L["ComingSoon"]</span>
+            </div>
+            <p>@L["JarSpendDesc"]</p>
+        </article>
+        <article class="jar-card">
+            <div class="jar-card-head">
+                <h3>@L["JarGive"]</h3>
+                <span class="badge badge-assigned">@L["ComingSoon"]</span>
+            </div>
+            <p>@L["JarGiveDesc"]</p>
+        </article>
+        <article class="jar-card">
+            <div class="jar-card-head">
+                <h3>@L["JarInvest"]</h3>
+                <span class="badge badge-assigned">@L["ComingSoon"]</span>
+            </div>
+            <p>@L["JarInvestDesc"]</p>
+        </article>
+    </div>
+</section>
+
+@if (Model.RecentTransactions.Any())
+{
+    <section class="section" aria-labelledby="tx-title">
+        <h2 id="tx-title">@L["FinniesHistory"]</h2>
+        <div class="cards">
+            @foreach (var tx in Model.RecentTransactions)
+            {
+                <article class="card">
+                    <h3>+@tx.Amount @L["Finnies"]</h3>
+                    <p>@tx.Description</p>
+                    <p class="hint">@tx.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</p>
+                </article>
+            }
+        </div>
+    </section>
+}

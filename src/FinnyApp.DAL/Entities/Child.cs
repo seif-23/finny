@@ -1,0 +1,22 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace FinnyApp.DAL.Entities
+{
+    public class Child
+    {
+        public int ID { get; set; }
+        public int ParentID { get; set; }
+
+        [Required]
+        [MaxLength(100)]
+        public required string Name { get; set; }
+
+        [Required]
+        [MaxLength(500)]
+        public required string PIN { get; set; }
+
+        public int Finnies { get; set; }
+
+        public required Parent Parent { get; set; }
+    }
+}
