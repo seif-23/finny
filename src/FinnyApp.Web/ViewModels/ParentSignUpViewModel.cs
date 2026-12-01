@@ -2,7 +2,7 @@
 
 namespace FinnyApp.Web.ViewModels
 {
-    public class UserSignUpViewModel
+    public class ParentSignUpViewModel
     {
         [Required(ErrorMessage = "الاسم مطلوب")]
         [StringLength(50, ErrorMessage = "الاسم لازم يكون أقل من 50 حرف")]

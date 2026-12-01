@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Components.Authorization;
+using FinnyApp.BLL.Services;
 
 namespace FinnyApp.Web.Controllers
 {
@@ -16,11 +17,13 @@ namespace FinnyApp.Web.Controllers
     {
         private readonly DataContext _context;
         private readonly IPasswordHasher<Parent> _hasher;
+        private readonly ParentService _parentService;
 
-        public ParentController(DataContext context, IPasswordHasher<Parent> hasher)
+        public ParentController(DataContext context, IPasswordHasher<Parent> hasher, ParentService parentService)
         {
             _context = context;
             _hasher = hasher;
+            _parentService = parentService;
         }
 
         [HttpGet("/login")]
@@ -30,7 +33,34 @@ namespace FinnyApp.Web.Controllers
         }
 
         [HttpPost("/login")]
-        public async Task<IActionResult> Login(UserLoginViewModel model)
+        public async Task<IActionResult> Login(ParentLoginViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var user = await _parentService.Login(model.Email, model.Password);
+                if (user == null)
+                {
+                    ModelState.AddModelError(string.Empty, "Invalid email or password.");
+                    return View(model);
+                }
+                var claims = new List<Claim>
+                    {
+                        new(ClaimTypes.Name, user.ID.ToString()),
+                        new(ClaimTypes.Email, user.Email)
+                    };
+
+                var identity = new ClaimsIdentity(claims, "FinnyUserCookie");
+                var principal = new ClaimsPrincipal(identity);
+
+                await HttpContext.SignInAsync("FinnyUserCookie", principal);
+                return Content("Login successful");
+            }
+            return View(model);
+        }
+
+        /*
+        [HttpPost("/login")]
+        public async Task<IActionResult> Login(ParentLoginViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -60,7 +90,7 @@ namespace FinnyApp.Web.Controllers
             }
             ModelState.AddModelError(string.Empty, "No User Found!");
             return View();
-        }
+        } */
 
         [HttpGet("/signup")]
         public IActionResult SignUp()
@@ -69,25 +99,17 @@ namespace FinnyApp.Web.Controllers
         }
 
         [HttpPost("/signup")]
-        public IActionResult SignUp(UserSignUpViewModel model)
+        public async Task<IActionResult> SignUp(ParentSignUpViewModel model)
         {
-            if (!ModelState.IsValid)
-                return View(model);
-
-            if (_context.ParentTable.Any(u => u.Email == model.Email))
+            if (ModelState.IsValid)
             {
-                ModelState.AddModelError("Email", "الإيميل مستخدم بالفعل");
-                return View(model);
+                await _parentService.CreateParent(model.Name, model.Email, model.Password);
+                return Content("Sign up successful");
             }
-
-            var user = new Parent { Name = model.Name, Email = model.Email, Password = string.Empty };
-            user.Password = _hasher.HashPassword(user, model.Password);
-
-            _context.ParentTable.Add(user);
-            _context.SaveChanges();
-            return Content("Sign up successful");
+            return View(model);
         }
 
+        /*
         [Authorize(AuthenticationSchemes = "FinnyUserCookie")]
         [HttpGet("/dashboard")]
         public IActionResult Dashboard()
@@ -170,6 +192,6 @@ namespace FinnyApp.Web.Controllers
                 }
             }
             return View(model);
-        }
+        } */
     }
 }

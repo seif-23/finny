@@ -6,11 +6,11 @@ namespace FinnyApp.DAL.Database.Entities
     {
         public int ID { get; set; }
         public int TaskID { get; set; }
-        public int SubUserID { get; set; }
+        public int ChildID { get; set; }
         public bool Status { get; set; }
 
         [DeleteBehavior(DeleteBehavior.Restrict)]
         public required Task Task { get; set; }
-        public required Child SubUser { get; set; }
+        public required Child Child { get; set; }
     }
 }

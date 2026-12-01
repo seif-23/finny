@@ -17,14 +17,14 @@ namespace FinnyApp.Web.Controllers
             _context = context;
         }
 
-        [HttpGet("/sublogin")]
-        public IActionResult SubLogin()
+        [HttpGet("/child/login")]
+        public IActionResult Login()
         {
             return View();
         }
 
-        [HttpPost("/sublogin")]
-        public async Task<IActionResult> SubLogin(SubUserLoginViewModel model)
+        [HttpPost("/child/login")]
+        public async Task<IActionResult> Login(ChildLoginViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -53,7 +53,7 @@ namespace FinnyApp.Web.Controllers
         }
 
         [Authorize(AuthenticationSchemes = "FinnySubUserCookie")]
-        [HttpGet("/Playground")]
+        [HttpGet("/child")]
         public async Task<IActionResult> Playground()
         {
             var tasks = await _context.TaskTable.ToListAsync();

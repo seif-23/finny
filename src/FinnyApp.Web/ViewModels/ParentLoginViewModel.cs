@@ -2,7 +2,7 @@
 
 namespace FinnyApp.Web.ViewModels
 {
-    public class UserLoginViewModel
+    public class ParentLoginViewModel
     {
         public required string Email { get; set; }
         public required string Password { get; set; }

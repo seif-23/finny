@@ -2,7 +2,7 @@
 
 namespace FinnyApp.Web.ViewModels
 {
-    public class SubUserLoginViewModel
+    public class ChildLoginViewModel
     {
         [Required(ErrorMessage = "إيميل ولي الأمر مطلوب")]
         [EmailAddress(ErrorMessage = "صيغة الإيميل غلط")]

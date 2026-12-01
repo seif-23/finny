@@ -21,57 +21,7 @@ namespace FinnyApp.DAL.Database.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.Goal", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<int>("TaskAmountToFinish")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("UserID")
-                        .HasColumnType("int");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("UserID");
-
-                    b.ToTable("GoalTable");
-                });
-
-            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.Reward", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<int>("FinniesCost")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("UserID")
-                        .HasColumnType("int");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("UserID");
-
-                    b.ToTable("RewardTable");
-                });
-
-            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.SubUser", b =>
+            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.Child", b =>
                 {
                     b.Property<int>("ID")
                         .ValueGeneratedOnAdd()
@@ -90,17 +40,17 @@ namespace FinnyApp.DAL.Database.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("UserID")
+                    b.Property<int>("ParentID")
                         .HasColumnType("int");
 
                     b.HasKey("ID");
 
-                    b.HasIndex("UserID");
+                    b.HasIndex("ParentID");
 
-                    b.ToTable("SubUserTable");
+                    b.ToTable("ChildTable");
                 });
 
-            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.Task", b =>
+            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.ChildGoalProgress", b =>
                 {
                     b.Property<int>("ID")
                         .ValueGeneratedOnAdd()
@@ -108,28 +58,102 @@ namespace FinnyApp.DAL.Database.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("ChildID")
+                        .HasColumnType("int");
 
-                    b.Property<int>("RewardAmount")
+                    b.Property<int>("GoalID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TasksProgress")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("ChildID");
+
+                    b.HasIndex("GoalID");
+
+                    b.ToTable("ChildGoalProgressTable");
+                });
+
+            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.ChildRewardSelection", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<int>("ChildID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RewardID")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Status")
+                        .HasColumnType("bit");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("ChildID");
+
+                    b.HasIndex("RewardID");
+
+                    b.ToTable("ChildRewardSelectionTable");
+                });
+
+            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.ChildTaskProgress", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<int>("ChildID")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Status")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("TaskID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("ChildID");
+
+                    b.HasIndex("TaskID");
+
+                    b.ToTable("ChildTaskProgressTable");
+                });
+
+            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.Goal", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<int>("ParentID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TaskAmountToFinish")
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("UserID")
-                        .HasColumnType("int");
-
                     b.HasKey("ID");
 
-                    b.HasIndex("UserID");
+                    b.HasIndex("ParentID");
 
-                    b.ToTable("TaskTable");
+                    b.ToTable("GoalTable");
                 });
 
-            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.User", b =>
+            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.Parent", b =>
                 {
                     b.Property<int>("ID")
                         .ValueGeneratedOnAdd()
@@ -155,174 +179,120 @@ namespace FinnyApp.DAL.Database.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("UserTable");
-                });
-
-            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.suGoalProgress", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<int>("GoalID")
-                        .HasColumnType("int");
-
-                    b.Property<int>("SubUserID")
-                        .HasColumnType("int");
-
-                    b.Property<int>("TasksProgress")
-                        .HasColumnType("int");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("GoalID");
-
-                    b.HasIndex("SubUserID");
-
-                    b.ToTable("suGoalProgressTable");
-                });
-
-            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.suRewardSelection", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<int>("RewardID")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("Status")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("SubUserID")
-                        .HasColumnType("int");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("RewardID");
-
-                    b.HasIndex("SubUserID");
-
-                    b.ToTable("suRewardSelectionTable");
-                });
-
-            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.suTaskProgress", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<bool>("Status")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("SubUserID")
-                        .HasColumnType("int");
-
-                    b.Property<int>("TaskID")
-                        .HasColumnType("int");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("SubUserID");
-
-                    b.HasIndex("TaskID");
-
-                    b.ToTable("suTaskProgressTable");
-                });
-
-            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.Goal", b =>
-                {
-                    b.HasOne("FinnyApp.DAL.Database.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
+                    b.ToTable("ParentTable");
                 });
 
             modelBuilder.Entity("FinnyApp.DAL.Database.Entities.Reward", b =>
                 {
-                    b.HasOne("FinnyApp.DAL.Database.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                    b.Navigation("User");
-                });
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
-            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.SubUser", b =>
-                {
-                    b.HasOne("FinnyApp.DAL.Database.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<int>("FinniesCost")
+                        .HasColumnType("int");
 
-                    b.Navigation("User");
+                    b.Property<int>("ParentID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("ParentID");
+
+                    b.ToTable("RewardTable");
                 });
 
             modelBuilder.Entity("FinnyApp.DAL.Database.Entities.Task", b =>
                 {
-                    b.HasOne("FinnyApp.DAL.Database.Entities.User", "User")
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ParentID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RewardAmount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("ParentID");
+
+                    b.ToTable("TaskTable");
+                });
+
+            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.Child", b =>
+                {
+                    b.HasOne("FinnyApp.DAL.Database.Entities.Parent", "Parent")
                         .WithMany()
-                        .HasForeignKey("UserID")
+                        .HasForeignKey("ParentID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("User");
+                    b.Navigation("Parent");
                 });
 
-            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.suGoalProgress", b =>
+            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.ChildGoalProgress", b =>
                 {
+                    b.HasOne("FinnyApp.DAL.Database.Entities.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("FinnyApp.DAL.Database.Entities.Goal", "Goal")
                         .WithMany()
                         .HasForeignKey("GoalID")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("FinnyApp.DAL.Database.Entities.SubUser", "SubUser")
+                    b.Navigation("Child");
+
+                    b.Navigation("Goal");
+                });
+
+            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.ChildRewardSelection", b =>
+                {
+                    b.HasOne("FinnyApp.DAL.Database.Entities.Child", "Child")
                         .WithMany()
-                        .HasForeignKey("SubUserID")
+                        .HasForeignKey("ChildID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Goal");
-
-                    b.Navigation("SubUser");
-                });
-
-            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.suRewardSelection", b =>
-                {
                     b.HasOne("FinnyApp.DAL.Database.Entities.Reward", "Reward")
                         .WithMany()
                         .HasForeignKey("RewardID")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("FinnyApp.DAL.Database.Entities.SubUser", "SubUser")
-                        .WithMany()
-                        .HasForeignKey("SubUserID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Navigation("Child");
 
                     b.Navigation("Reward");
-
-                    b.Navigation("SubUser");
                 });
 
-            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.suTaskProgress", b =>
+            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.ChildTaskProgress", b =>
                 {
-                    b.HasOne("FinnyApp.DAL.Database.Entities.SubUser", "SubUser")
+                    b.HasOne("FinnyApp.DAL.Database.Entities.Child", "Child")
                         .WithMany()
-                        .HasForeignKey("SubUserID")
+                        .HasForeignKey("ChildID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -332,9 +302,42 @@ namespace FinnyApp.DAL.Database.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("SubUser");
+                    b.Navigation("Child");
 
                     b.Navigation("Task");
+                });
+
+            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.Goal", b =>
+                {
+                    b.HasOne("FinnyApp.DAL.Database.Entities.Parent", "Parent")
+                        .WithMany()
+                        .HasForeignKey("ParentID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.Reward", b =>
+                {
+                    b.HasOne("FinnyApp.DAL.Database.Entities.Parent", "Parent")
+                        .WithMany()
+                        .HasForeignKey("ParentID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("FinnyApp.DAL.Database.Entities.Task", b =>
+                {
+                    b.HasOne("FinnyApp.DAL.Database.Entities.Parent", "Parent")
+                        .WithMany()
+                        .HasForeignKey("ParentID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Parent");
                 });
 #pragma warning restore 612, 618
         }

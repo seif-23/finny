@@ -3,11 +3,11 @@
     public class Task
     {
         public int ID { get; set; }
-        public int UserID { get; set; }
+        public int ParentID { get; set; }
         public string Title { get; set; } = "Add Title";
         public string Description { get; set; } = "Add Description";
         public int RewardAmount { get; set; }
 
-        public required Parent User { get; set; }
+        public required Parent Parent { get; set; }
     }
 }
