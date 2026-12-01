@@ -2,6 +2,7 @@ using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Database.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 
 namespace FinnyApp.BLL.Services
@@ -27,7 +28,7 @@ namespace FinnyApp.BLL.Services
             return parent;
         }
 
-        public async Task<Parent> Login(string email, string password)
+        public async Task<Parent?> Login(string email, string password)
         {
             var user = await _context.ParentTable.FirstOrDefaultAsync(u => u.Email == email);
             if (user != null)
@@ -41,25 +42,21 @@ namespace FinnyApp.BLL.Services
             return null;
         }
 
-        public async Task<Parent> GetParentByEmail(string email)
+        public async Task<Parent?> GetParentById(int id)
         {
-            return await _context.ParentTable.FirstOrDefaultAsync(n => n.Email == email);
-        }
-
-        public async Task<Parent> GetParentById(int id)
-        {
-            return await _context.ParentTable.FirstOrDefaultAsync(n => n.ID == id);
+            var parent = await _context.ParentTable.FirstOrDefaultAsync(p => p.ID == id);
+            return parent;
         }
 
         public async Task<Child> CreateChild(string name, string pin, Parent parent)
         {
             var child = new Child { Name = name, PIN = pin, Parent = parent };
-            _context.ChildTable.Add(child);
+            await _context.ChildTable.AddAsync(child);
             await _context.SaveChangesAsync();
             return child;
         }
 
-        public async Task<DAL.Database.Entities.Task> CreateTask(string? title, string? detail, Parent parent)
+        public async Task<DAL.Database.Entities.Task> CreateTask(string title, string detail, Parent parent)
         {
             var task = new DAL.Database.Entities.Task { Parent = parent, Title = title, Description = detail };
             _context.TaskTable.Add(task);

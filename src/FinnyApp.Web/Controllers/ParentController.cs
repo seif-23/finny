@@ -26,71 +26,12 @@ namespace FinnyApp.Web.Controllers
             _parentService = parentService;
         }
 
-        [HttpGet("/login")]
-        public IActionResult Login()
+        [HttpGet("/dashboard")]
+        [Authorize(AuthenticationSchemes = "FinnyUserCookie")]
+        public IActionResult Dashboard()
         {
             return View();
         }
-
-        [HttpPost("/login")]
-        public async Task<IActionResult> Login(ParentLoginViewModel model)
-        {
-            if (ModelState.IsValid)
-            {
-                var user = await _parentService.Login(model.Email, model.Password);
-                if (user == null)
-                {
-                    ModelState.AddModelError(string.Empty, "Invalid email or password.");
-                    return View(model);
-                }
-                var claims = new List<Claim>
-                    {
-                        new(ClaimTypes.Name, user.ID.ToString()),
-                        new(ClaimTypes.Email, user.Email)
-                    };
-
-                var identity = new ClaimsIdentity(claims, "FinnyUserCookie");
-                var principal = new ClaimsPrincipal(identity);
-
-                await HttpContext.SignInAsync("FinnyUserCookie", principal);
-                return Content("Login successful");
-            }
-            return View(model);
-        }
-
-        /*
-        [HttpPost("/login")]
-        public async Task<IActionResult> Login(ParentLoginViewModel model)
-        {
-            if (!ModelState.IsValid)
-            {
-                return View(model);
-            }
-
-            var user = await _context.ParentTable.FirstOrDefaultAsync(u => u.Email == model.Email);
-
-            if (user != null)
-            {
-                var result = _hasher.VerifyHashedPassword(user, user.Password, model.Password);
-                if (result != PasswordVerificationResult.Failed)
-                {
-                    var claims = new List<Claim>
-                    {
-                        new(ClaimTypes.Name, user.ID.ToString()),
-                        new(ClaimTypes.Email, user.Email)
-                    };
-
-                    var identity = new ClaimsIdentity(claims, "FinnyUserCookie");
-                    var principal = new ClaimsPrincipal(identity);
-
-                    await HttpContext.SignInAsync("FinnyUserCookie", principal);
-
-                    return Content("Login successful");
-                }
-            }
-            ModelState.AddModelError(string.Empty, "No User Found!");
-            return View();
-        } */
 
         [HttpGet("/signup")]
         public IActionResult SignUp()
@@ -109,89 +50,58 @@ namespace FinnyApp.Web.Controllers
             return View(model);
         }
 
-        /*
-        [Authorize(AuthenticationSchemes = "FinnyUserCookie")]
-        [HttpGet("/dashboard")]
-        public IActionResult Dashboard()
+        [HttpGet("/login")]
+        public IActionResult Login()
         {
             return View();
         }
 
-        [Authorize(AuthenticationSchemes = "FinnyUserCookie")]
-        [HttpPost]
-        public async Task<IActionResult> CreateSubUser(DashboardViewModel model)
+        [HttpPost("/login")]
+        public async Task<IActionResult> Login(ParentLoginViewModel model)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                var userId = await HttpContext.AuthenticateAsync("FinnyUserCookie");
-
-                if (userId.Succeeded)
-                {
-                    var ID = userId.Principal?.FindFirst(ClaimTypes.Name)?.Value;
-                    var user = _context.ParentTable.FirstOrDefault(u => u.ID.ToString() == ID);
-                    var subUser = new Child
-                    {
-                        User = user,
-                        Name = model.CreateSubUser.Name,
-                        PIN = model.CreateSubUser.PIN,
-                    };
-                    _context.ChildTable.Add(subUser);
-                    _context.SaveChanges();
-                    return Content("SubUser created successfully");
-                }
+                return View(model);
             }
+            var user = await _parentService.Login(model.Email, model.Password);
+            if (user != null)
+            {
+                var claims = new List<Claim>
+                    {
+                        new(ClaimTypes.Name, user.ID.ToString()),
+                        new(ClaimTypes.Email, user.Email)
+                    };
+
+                var identity = new ClaimsIdentity(claims, "FinnyUserCookie");
+                var principal = new ClaimsPrincipal(identity);
+                await HttpContext.SignInAsync("FinnyUserCookie", principal);
+                return Content("Login successful");
+            }
+            ModelState.AddModelError(string.Empty, "Invalid email or password.");
             return View(model);
         }
 
-        [Authorize(AuthenticationSchemes = "FinnyUserCookie")]
-        [HttpPost]
-        public async Task<IActionResult> CreateSubUserTask(DashboardViewModel model)
+        public async Task<IActionResult> CreateChild(DashboardViewModel model)
         {
-            if (ModelState.IsValid)
+            var userId = await HttpContext.AuthenticateAsync("FinnyUserCookie");
+            var parent = await _parentService.GetParentById(int.Parse(userId.Principal?.FindFirst(ClaimTypes.Name)?.Value ?? "0"));
+            if (parent != null)
             {
-                var userId = await HttpContext.AuthenticateAsync("FinnyUserCookie");
-
-                if (userId.Succeeded)
-                {
-                    var ID = userId.Principal?.FindFirst(ClaimTypes.Name)?.Value;
-                    var user = _context.ParentTable.FirstOrDefault(u => u.ID.ToString() == ID);
-                    var task = new DAL.Database.Entities.Task
-                    {
-                        User = user,
-                        Title = model.CreateTask.Title,
-                        Description = model.CreateTask.Description,
-                    };
-                    _context.TaskTable.Add(task);
-                    _context.SaveChanges();
-                    return Content("Task created successfully");
-                }
+                await _parentService.CreateChild(model.CreateChild.Name, model.CreateChild.PIN, parent);
             }
-            return View(model);
+            
+            return Content("Child created successfully");
         }
 
-        [Authorize(AuthenticationSchemes = "FinnyUserCookie")]
-        [HttpPost]
-        public async Task<IActionResult> CreateSubUserGoal(DashboardViewModel model)
+        public async Task<IActionResult> CreateTask(DashboardViewModel model)
         {
-            if (ModelState.IsValid)
+            var userId = await HttpContext.AuthenticateAsync("FinnyUserCookie");
+            var parent = await _parentService.GetParentById(int.Parse(userId.Principal?.FindFirst(ClaimTypes.Name)?.Value ?? "0"));
+            if (parent != null)
             {
-                var userId = await HttpContext.AuthenticateAsync("FinnyUserCookie");
-
-                if (userId.Succeeded)
-                {
-                    var ID = userId.Principal?.FindFirst(ClaimTypes.Name)?.Value;
-                    var user = _context.ParentTable.FirstOrDefault(u => u.ID.ToString() == ID);
-                    var goal = new DAL.Database.Entities.Goal
-                    {
-                        User = user,
-                        Title = model.CreateGoal.Title
-                    };
-                    _context.GoalTable.Add(goal);
-                    _context.SaveChanges();
-                    return Content("Goal created successfully");
-                }
+                await _parentService.CreateTask(model.CreateTask.Title, model.CreateTask.Description, parent);
             }
-            return View(model);
-        } */
+            return Content("Task created successfully");
+        }
     }
 }

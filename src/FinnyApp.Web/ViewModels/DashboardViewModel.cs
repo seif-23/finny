@@ -2,16 +2,16 @@
 {
     public class DashboardViewModel
     {
-        public CreateSubUser CreateSubUser { get; set; } = new();
+        public CreateChild CreateChild { get; set; } = new();
         public CreateTask CreateTask { get; set; } = new();
         public CreateGoal CreateGoal { get; set; } = new();
 
     }
 
-    public class CreateSubUser
+    public class CreateChild
     {
-        public string? Name { get; set; }
-        public string? PIN { get; set; }
+        public string Name { get; set; } = "Finn";
+        public string PIN { get; set; } = "0000";
     }
 
     public class CreateTask
