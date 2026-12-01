@@ -7,6 +7,6 @@
         public string Title { get; set; } = "Add Title";
         public int TaskAmountToFinish { get; set; }
 
-        public required User User { get; set; }
+        public required Parent User { get; set; }
     }
 }

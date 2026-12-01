@@ -1,6 +1,6 @@
 ﻿namespace FinnyApp.DAL.Database.Entities
 {
-    public class User
+    public class Parent
     {
         public int ID { get; set; }
         public required string Name { get; set; }

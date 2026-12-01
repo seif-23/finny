@@ -9,10 +9,10 @@ using System.Security.Claims;
 
 namespace FinnyApp.Web.Controllers
 {
-    public class SubUserController : Controller
+    public class ChildController : Controller
     {
         private readonly DataContext _context;
-        public SubUserController(DataContext context)
+        public ChildController(DataContext context)
         {
             _context = context;
         }
@@ -31,8 +31,8 @@ namespace FinnyApp.Web.Controllers
                 return View(model);
             }
 
-            var user = await _context.UserTable.AnyAsync(u => u.Email == model.Email);
-            var subUser = await _context.SubUserTable.AnyAsync(u => u.PIN == model.PIN);
+            var user = await _context.ParentTable.AnyAsync(u => u.Email == model.Email);
+            var subUser = await _context.ChildTable.AnyAsync(u => u.PIN == model.PIN);
 
             if (user && subUser)
             {

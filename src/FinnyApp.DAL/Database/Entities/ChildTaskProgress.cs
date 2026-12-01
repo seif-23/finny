@@ -2,15 +2,15 @@
 
 namespace FinnyApp.DAL.Database.Entities
 {
-    public class suRewardSelection
+    public class ChildTaskProgress
     {
         public int ID { get; set; }
+        public int TaskID { get; set; }
         public int SubUserID { get; set; }
-        public int RewardID { get; set; }
         public bool Status { get; set; }
 
-        public required SubUser SubUser { get; set; }
         [DeleteBehavior(DeleteBehavior.Restrict)]
-        public required Reward Reward { get; set; }
+        public required Task Task { get; set; }
+        public required Child SubUser { get; set; }
     }
 }

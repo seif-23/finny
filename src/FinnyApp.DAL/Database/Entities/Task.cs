@@ -8,6 +8,6 @@
         public string Description { get; set; } = "Add Description";
         public int RewardAmount { get; set; }
 
-        public required User User { get; set; }
+        public required Parent User { get; set; }
     }
 }

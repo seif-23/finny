@@ -7,6 +7,6 @@
         public string Title { get; set; } = "Add a Reward Title";
         public int FinniesCost { get; set; }
 
-        public required User User { get; set; }
+        public required Parent User { get; set; }
     }
 }

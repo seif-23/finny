@@ -12,12 +12,12 @@ using Microsoft.AspNetCore.Components.Authorization;
 
 namespace FinnyApp.Web.Controllers
 {
-    public class UserController : Controller
+    public class ParentController : Controller
     {
         private readonly DataContext _context;
-        private readonly IPasswordHasher<User> _hasher;
+        private readonly IPasswordHasher<Parent> _hasher;
 
-        public UserController(DataContext context, IPasswordHasher<User> hasher)
+        public ParentController(DataContext context, IPasswordHasher<Parent> hasher)
         {
             _context = context;
             _hasher = hasher;
@@ -37,7 +37,7 @@ namespace FinnyApp.Web.Controllers
                 return View(model);
             }
 
-            var user = await _context.UserTable.FirstOrDefaultAsync(u => u.Email == model.Email);
+            var user = await _context.ParentTable.FirstOrDefaultAsync(u => u.Email == model.Email);
 
             if (user != null)
             {
@@ -74,16 +74,16 @@ namespace FinnyApp.Web.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            if (_context.UserTable.Any(u => u.Email == model.Email))
+            if (_context.ParentTable.Any(u => u.Email == model.Email))
             {
                 ModelState.AddModelError("Email", "الإيميل مستخدم بالفعل");
                 return View(model);
             }
 
-            var user = new User { Name = model.Name, Email = model.Email, Password = string.Empty };
+            var user = new Parent { Name = model.Name, Email = model.Email, Password = string.Empty };
             user.Password = _hasher.HashPassword(user, model.Password);
 
-            _context.UserTable.Add(user);
+            _context.ParentTable.Add(user);
             _context.SaveChanges();
             return Content("Sign up successful");
         }
@@ -106,14 +106,14 @@ namespace FinnyApp.Web.Controllers
                 if (userId.Succeeded)
                 {
                     var ID = userId.Principal?.FindFirst(ClaimTypes.Name)?.Value;
-                    var user = _context.UserTable.FirstOrDefault(u => u.ID.ToString() == ID);
-                    var subUser = new SubUser
+                    var user = _context.ParentTable.FirstOrDefault(u => u.ID.ToString() == ID);
+                    var subUser = new Child
                     {
                         User = user,
                         Name = model.CreateSubUser.Name,
                         PIN = model.CreateSubUser.PIN,
                     };
-                    _context.SubUserTable.Add(subUser);
+                    _context.ChildTable.Add(subUser);
                     _context.SaveChanges();
                     return Content("SubUser created successfully");
                 }
@@ -132,7 +132,7 @@ namespace FinnyApp.Web.Controllers
                 if (userId.Succeeded)
                 {
                     var ID = userId.Principal?.FindFirst(ClaimTypes.Name)?.Value;
-                    var user = _context.UserTable.FirstOrDefault(u => u.ID.ToString() == ID);
+                    var user = _context.ParentTable.FirstOrDefault(u => u.ID.ToString() == ID);
                     var task = new DAL.Database.Entities.Task
                     {
                         User = user,
@@ -158,7 +158,7 @@ namespace FinnyApp.Web.Controllers
                 if (userId.Succeeded)
                 {
                     var ID = userId.Principal?.FindFirst(ClaimTypes.Name)?.Value;
-                    var user = _context.UserTable.FirstOrDefault(u => u.ID.ToString() == ID);
+                    var user = _context.ParentTable.FirstOrDefault(u => u.ID.ToString() == ID);
                     var goal = new DAL.Database.Entities.Goal
                     {
                         User = user,

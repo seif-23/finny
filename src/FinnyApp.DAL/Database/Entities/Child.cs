@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace FinnyApp.DAL.Database.Entities
 {
-    public class SubUser
+    public class Child
     {
         public int ID { get; set; }
         public int UserID { get; set; }
@@ -11,6 +11,6 @@ namespace FinnyApp.DAL.Database.Entities
         public string Name { get; set; }
         public required string PIN  { get; set; }
         public int Finnies {  get; set; }
-        public required User User { get; set; }
+        public required Parent User { get; set; }
     }
 }

@@ -4,17 +4,12 @@
 @{
 }
 
-@model FinnyApp.Web.ViewModels.UserSignUpViewModel;
+@model FinnyApp.Web.ViewModels.UserLoginViewModel;
 
-<form asp-action="SignUp" asp-controller="User" method="post">
-    <div asp-validation-summary="ModelOnly"></div>
-
-    <label asp-for="Name"></label>
-    <input type="text" asp-for="Name" />
-    <span asp-validation-for="Name"></span>
+<form asp-action="Login" asp-controller="Parent" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <br />
-
-    <label asp-for="Email"></label>
+    <label asp-for="Email">Email</label>
     <input type="email" asp-for="Email" />
     <span asp-validation-for="Email"></span>
     <br />
@@ -23,7 +18,7 @@
     <input type="password" asp-for="Password" />
     <span asp-validation-for="Password"></span>
 
-    <button type="submit">Sign Up</button>
+    <button type="submit">Sign In</button>
 </form>
 
 @section Scripts {
