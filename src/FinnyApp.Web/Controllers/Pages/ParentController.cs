@@ -3,17 +3,19 @@ using FinnyApp.BLL.Services;
 using FinnyApp.Web.Models.ModelViews;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-
+using FinnyApp.Web.Services;
 namespace FinnyApp.Web.Controllers.Pages
 {
     [Authorize(AuthenticationSchemes = "FinnyParentCookie", Roles = "Parent")]
     public class ParentController : Controller
     {
         private readonly ParentService _parentService;
+        private readonly RewardWebService _rewardService;
 
-        public ParentController(ParentService parentService)
+        public ParentController(ParentService parentService, RewardWebService rewardService)
         {
             _parentService = parentService;
+            _rewardService = rewardService;
         }
 
         private int GetParentId()
@@ -231,6 +233,68 @@ namespace FinnyApp.Web.Controllers.Pages
             }
 
             return RedirectToAction(nameof(Goaling));
+        }
+        [Route("/Admin/Rewarding")]
+        [HttpGet]
+        public async Task<IActionResult> Rewarding()
+        {
+            var parentId = GetParentId();
+            var vm = await _rewardService.GetParentRewardsAsync(parentId);
+            return View(vm);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateReward(CreateRewardViewModel model)
+        {
+            var parentId = GetParentId();
+
+            if (!ModelState.IsValid)
+            {
+                TempData["ErrorMessage"] = "Please provide a valid reward title and Finnies cost.";
+                return RedirectToAction(nameof(Rewarding));
+            }
+
+            var result = await _rewardService.CreateRewardAsync(parentId, model.Title, model.FinniesCost);
+            if (!result.Succeeded)
+                TempData["ErrorMessage"] = result.ErrorMessage;
+            else
+                TempData["SuccessMessage"] = "Reward created.";
+
+            return RedirectToAction(nameof(Rewarding));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateReward(EditRewardViewModel model)
+        {
+            var parentId = GetParentId();
+
+            if (!ModelState.IsValid)
+            {
+                TempData["ErrorMessage"] = "Please provide valid reward details.";
+                return RedirectToAction(nameof(Rewarding));
+            }
+
+            var result = await _rewardService.UpdateRewardAsync(parentId, model.RewardId, model.Title, model.FinniesCost);
+            if (!result.Succeeded)
+                TempData["ErrorMessage"] = result.ErrorMessage;
+            else
+                TempData["SuccessMessage"] = "Reward updated.";
+
+            return RedirectToAction(nameof(Rewarding));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteReward(int rewardId)
+        {
+            var parentId = GetParentId();
+            var result = await _rewardService.DeleteRewardAsync(parentId, rewardId);
+
+            if (!result.Succeeded)
+                TempData["ErrorMessage"] = result.ErrorMessage;
+            else
+                TempData["SuccessMessage"] = "Reward deleted.";
+
+            return RedirectToAction(nameof(Rewarding));
         }
     }
 }

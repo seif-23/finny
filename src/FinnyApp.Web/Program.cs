@@ -29,7 +29,7 @@ builder.Services.AddScoped<IPasswordHasher<Child>, PasswordHasher<Child>>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ParentService>();
 builder.Services.AddScoped<ChildService>();
-
+builder.Services.AddScoped<FinnyApp.Web.Services.RewardWebService>();
 builder.Services.AddAuthentication(options =>
     {
         options.DefaultScheme = "FinnyParentCookie";
