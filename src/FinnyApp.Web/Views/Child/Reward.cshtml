@@ -1,0 +1,77 @@
+﻿@model FinnyApp.Web.Models.ModelViews.ChildRewardShopViewModel
+
+@{
+    ViewData["Title"] = "Reward Shop";
+}
+
+<header class="page-head">
+    <h1>Reward Shop</h1>
+    <p class="lede">
+        Your current balance: <strong>@Model.CurrentBalance Finnies</strong>
+    </p>
+</header>
+
+<partial name="_ChildTabs" />
+
+@if (Model.AvailableRewards != null && Model.AvailableRewards.Any())
+{
+    <div class="cards">
+        @foreach (var reward in Model.AvailableRewards)
+        {
+            var canAfford = Model.CurrentBalance >= reward.FinniesCost;
+            var balanceAfter = Model.CurrentBalance - reward.FinniesCost;
+
+            <article class="card">
+                <h3>@reward.Title</h3>
+                <p><strong>Price:</strong> @reward.FinniesCost Finnies</p>
+
+                @if (canAfford)
+                {
+                    <p style="font-size: 0.9rem; opacity: 0.85;">
+                        Balance after purchase: <strong>@balanceAfter Finnies</strong>
+                    </p>
+                    <form asp-action="RedeemReward" method="post" style="margin-top: 0.75rem;">
+                        <input type="hidden" name="rewardId" value="@reward.ID" />
+                        <button type="submit" class="btn btn-primary"
+                                onclick="return confirm('Buy @reward.Title for @reward.FinniesCost Finnies?');">
+                            Redeem Reward
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <p style="font-size: 0.9rem; opacity: 0.75;">
+                        You need <strong>@(reward.FinniesCost - Model.CurrentBalance)</strong> more Finnies.
+                    </p>
+                    <button type="button" class="btn" disabled style="margin-top: 0.75rem; opacity: 0.5; cursor: not-allowed;">
+                        Not enough Finnies
+                    </button>
+                }
+            </article>
+        }
+    </div>
+}
+else
+{
+    <div class="empty">
+        <svg aria-hidden="true"><use href="#coin" /></svg>
+        <h2>No rewards available yet</h2>
+        <p>When your parent adds rewards, you'll be able to redeem your Finnies here.</p>
+    </div>
+}
+
+@if (Model.RedeemedHistory != null && Model.RedeemedHistory.Any())
+{
+    <section style="margin-top: 2rem;">
+        <h2>My Redeemed Rewards</h2>
+        <div class="cards">
+            @foreach (var item in Model.RedeemedHistory)
+            {
+                <article class="card">
+                    <h3>@item.Reward.Title</h3>
+                    <p>Cost: @item.Reward.FinniesCost Finnies — <strong>Redeemed</strong></p>
+                </article>
+            }
+        </div>
+    </section>
+}

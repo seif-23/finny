@@ -1,0 +1,67 @@
+﻿@model FinnyApp.Web.Models.ModelViews.ParentRewardsPageViewModel
+
+@{
+    ViewData["Title"] = "Rewards";
+}
+
+<header class="page-head">
+    <h1>Rewards</h1>
+    <p class="lede">Create and manage rewards your children can buy with their Finnies.</p>
+</header>
+
+<partial name="_ParentTabs" />
+
+<section class="card" style="margin-bottom: 1.5rem;">
+    <h3>Add a new reward</h3>
+    <form asp-action="CreateReward" method="post" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end; margin-top: 0.75rem;">
+        <div style="flex: 2; min-width: 200px;">
+            <label for="Title" style="display: block; margin-bottom: 0.25rem;">Reward Title</label>
+            <input type="text" id="Title" name="Title" class="form-control" placeholder="e.g. Extra 30 mins gaming" required maxlength="100" />
+        </div>
+        <div style="flex: 1; min-width: 140px;">
+            <label for="FinniesCost" style="display: block; margin-bottom: 0.25rem;">Cost (Finnies)</label>
+            <input type="number" id="FinniesCost" name="FinniesCost" class="form-control" placeholder="50" min="1" required />
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary">Create Reward</button>
+        </div>
+    </form>
+</section>
+
+@if (Model.Rewards != null && Model.Rewards.Any())
+{
+    <div class="cards">
+        @foreach (var reward in Model.Rewards)
+        {
+            <article class="card">
+                <form asp-action="UpdateReward" method="post" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <input type="hidden" name="RewardId" value="@reward.ID" />
+                    <div>
+                        <label style="font-size: 0.85rem;">Title</label>
+                        <input type="text" name="Title" value="@reward.Title" class="form-control" required maxlength="100" />
+                    </div>
+                    <div>
+                        <label style="font-size: 0.85rem;">Cost (Finnies)</label>
+                        <input type="number" name="FinniesCost" value="@reward.FinniesCost" class="form-control" min="1" required />
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <button type="submit" formaction="@Url.Action("DeleteReward")" name="rewardId" value="@reward.ID"
+                                class="btn btn-outline-danger"
+                                onclick="return confirm('Delete this reward?');">
+                            Delete
+                        </button>
+                    </div>
+                </form>
+            </article>
+        }
+    </div>
+}
+else
+{
+    <div class="empty">
+        <svg aria-hidden="true"><use href="#coin" /></svg>
+        <h2>Your reward list will show up here</h2>
+        <p>Add rewards above so your children can redeem the Finnies they earn.</p>
+    </div>
+}

@@ -4,17 +4,20 @@ using FinnyApp.DAL.Entities;
 using FinnyApp.Web.Models.ModelViews;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-
+using FinnyApp.Web.Services;
 namespace FinnyApp.Web.Controllers.Pages
 {
     [Authorize(AuthenticationSchemes = "FinnyChildCookie", Roles = "Child")]
     public class ChildController : Controller
     {
         private readonly ChildService _childService;
+        private readonly RewardWebService _rewardService;
 
-        public ChildController(ChildService childService)
+        public ChildController(ChildService childService, RewardWebService rewardService)
         {
             _childService = childService;
+            _rewardService = rewardService;
+          
         }
 
         private int GetChildId()
@@ -89,5 +92,27 @@ namespace FinnyApp.Web.Controllers.Pages
             var goals = await _childService.GetFamilyGoalsAsync(childId);
             return View(goals);
         }
-    }
+        [Route("/Me/Reward")]
+        [HttpGet]
+        public async Task<IActionResult> Reward()
+        {
+            var childId = GetChildId();
+            var vm = await _rewardService.GetChildRewardShopAsync(childId);
+            return View(vm);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> RedeemReward(int rewardId)
+        {
+            var childId = GetChildId();
+            var result = await _rewardService.RedeemRewardAsync(childId, rewardId);
+
+            if (!result.Succeeded)
+                TempData["ErrorMessage"] = result.ErrorMessage;
+            else
+                TempData["SuccessMessage"] = $"Reward redeemed! Your new balance is {result.Data} Finnies.";
+
+            return RedirectToAction(nameof(Reward));
+        }
+    } 
 }
