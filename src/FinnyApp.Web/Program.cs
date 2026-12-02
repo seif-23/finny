@@ -1,4 +1,7 @@
 using FinnyApp.BLL.Services;
+using FinnyApp.BLL.Services.Interfaces;
+using FinnyApp.DAL.Repositories.Classes;
+using FinnyApp.DAL.Repositories.Interfaces;
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Entities;
 using FinnyApp.Web;
@@ -29,6 +32,10 @@ builder.Services.AddScoped<IPasswordHasher<Child>, PasswordHasher<Child>>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ParentService>();
 builder.Services.AddScoped<ChildService>();
+builder.Services.AddScoped<IJarRepository, JarRepository>();
+builder.Services.AddScoped<IJarService, JarService>();
+builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 builder.Services.AddAuthentication(options =>
     {
