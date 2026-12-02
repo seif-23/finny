@@ -62,14 +62,14 @@
                     <input id="Detail" name="Detail" class="input" type="text" maxlength="1000" autocomplete="off" required />
                 </div>
                 <div class="field">
-                    <label for="ChildId">@L["AssignToChild"]</label>
-                    <select id="ChildId" name="ChildId" class="input" required>
-                        <option value="">@L["SelectChild"]</option>
-                        @foreach (var child in Model.Children)
-                        {
-                            <option value="@child.ID">@child.Name</option>
-                        }
-                    </select>
+                    <label>@L["AssignToChild"]</label>
+                    @foreach (var child in Model.Children)
+                    {
+                        <label style="display:flex; align-items:center; gap:.5rem; font-weight:normal;">
+                            <input type="checkbox" name="ChildIds" value="@child.ID" />
+                            @child.Name
+                        </label>
+                    }
                 </div>
                 <div class="field">
                     <label for="RewardAmount">@L["RewardFinnies"]</label>

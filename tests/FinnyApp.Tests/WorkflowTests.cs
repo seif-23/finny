@@ -46,6 +46,88 @@ public class WorkflowTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task CreateTaskForChildren_AssignsOnlySelectedChildren_AndRejectsInvalidSelections()
+    {
+        var p1 = (await _authService.RegisterParentAsync("Parent", "multi@example.com", "StrongPass123")).Data!;
+        var p2 = (await _authService.RegisterParentAsync("Other", "multi_other@example.com", "StrongPass123")).Data!;
+        var kid1 = (await _parentService.CreateChildAsync(p1.ID, "Kid One", "1234")).Data!;
+        var kid2 = (await _parentService.CreateChildAsync(p1.ID, "Kid Two", "5678")).Data!;
+        var kid3 = (await _parentService.CreateChildAsync(p1.ID, "Kid Three", "9012")).Data!;
+        var strangerKid = (await _parentService.CreateChildAsync(p2.ID, "Stranger", "3456")).Data!;
+
+        // One task assigned to two children at once
+        var created = await _parentService.CreateTaskForChildrenAsync(
+            p1.ID, "Clean Room", "Put toys away", new[] { kid1.ID, kid2.ID }, 20);
+        Assert.True(created.Succeeded);
+
+        var kid1Tasks = await _childService.GetChildTasksAsync(kid1.ID);
+        var kid2Tasks = await _childService.GetChildTasksAsync(kid2.ID);
+        var kid3Tasks = await _childService.GetChildTasksAsync(kid3.ID);
+
+        Assert.Single(kid1Tasks);
+        Assert.Single(kid2Tasks);
+        Assert.Empty(kid3Tasks);
+        Assert.Equal(TaskProgressStatus.Assigned, kid1Tasks[0].Status);
+
+        // Empty selection is rejected
+        var none = await _parentService.CreateTaskForChildrenAsync(
+            p1.ID, "Nobody", "No child selected", Array.Empty<int>(), 5);
+        Assert.False(none.Succeeded);
+
+        // A child from another family is rejected, and no task is created at all
+        var tasksBefore = await _context.TaskTable.CountAsync();
+        var cross = await _parentService.CreateTaskForChildrenAsync(
+            p1.ID, "Hack", "Other family child", new[] { kid1.ID, strangerKid.ID }, 5);
+        Assert.False(cross.Succeeded);
+        Assert.Equal(tasksBefore, await _context.TaskTable.CountAsync());
+        Assert.Empty(await _childService.GetChildTasksAsync(strangerKid.ID));
+    }
+
+    [Fact]
+    public async Task AssignTaskToChildren_IsIdempotent_KeepsProgress_AndUniqueIndexBlocksDuplicates()
+    {
+        var p1 = (await _authService.RegisterParentAsync("Parent", "assign@example.com", "StrongPass123")).Data!;
+        var p2 = (await _authService.RegisterParentAsync("Other", "assign_other@example.com", "StrongPass123")).Data!;
+        var kid1 = (await _parentService.CreateChildAsync(p1.ID, "Kid One", "1234")).Data!;
+        var kid2 = (await _parentService.CreateChildAsync(p1.ID, "Kid Two", "5678")).Data!;
+        var strangerKid = (await _parentService.CreateChildAsync(p2.ID, "Stranger", "3456")).Data!;
+
+        // Task starts assigned to kid1 only, and kid1 completes it
+        var task = (await _parentService.CreateTaskAsync(p1.ID, "Dishes", "Wash dishes", kid1.ID, 15)).Data!;
+        var progress = (await _childService.GetChildTasksAsync(kid1.ID)).Single();
+        Assert.True((await _childService.MarkTaskDoneAsync(kid1.ID, progress.ID)).Succeeded);
+
+        // Assign to kid1 (already has it) and kid2 (new)
+        var assign = await _parentService.AssignTaskToChildrenAsync(p1.ID, task.ID, new[] { kid1.ID, kid2.ID });
+        Assert.True(assign.Succeeded);
+
+        // kid1 keeps one record and his progress is NOT reset
+        var kid1Tasks = await _childService.GetChildTasksAsync(kid1.ID);
+        Assert.Single(kid1Tasks);
+        Assert.Equal(TaskProgressStatus.Done, kid1Tasks[0].Status);
+
+        // kid2 received the task
+        var kid2Tasks = await _childService.GetChildTasksAsync(kid2.ID);
+        Assert.Single(kid2Tasks);
+        Assert.Equal(TaskProgressStatus.Assigned, kid2Tasks[0].Status);
+
+        // Calling again changes nothing
+        var again = await _parentService.AssignTaskToChildrenAsync(p1.ID, task.ID, new[] { kid1.ID, kid2.ID });
+        Assert.True(again.Succeeded);
+        Assert.Equal(2, await _context.ChildTaskProgressTable.CountAsync(p => p.TaskID == task.ID));
+
+        // Another parent cannot assign this task, and a stranger's child is rejected
+        Assert.False((await _parentService.AssignTaskToChildrenAsync(p2.ID, task.ID, new[] { strangerKid.ID })).Succeeded);
+        Assert.False((await _parentService.AssignTaskToChildrenAsync(p1.ID, task.ID, new[] { strangerKid.ID })).Succeeded);
+
+        // The unique index rejects a direct duplicate insert
+        var taskEntity = await _context.TaskTable.FirstAsync(t => t.ID == task.ID);
+        var kid1Entity = await _context.ChildTable.FirstAsync(c => c.ID == kid1.ID);
+        _context.ChildTaskProgressTable.Add(new ChildTaskProgress { Task = taskEntity, Child = kid1Entity });
+        await Assert.ThrowsAsync<DbUpdateException>(() => _context.SaveChangesAsync());
+    }
+
+    [Fact]
     public async Task EndToEnd_Auth_Task_Approval_And_Finnies_Ledger()
     {
         // 1. Parent registration + password hashing + unique email check

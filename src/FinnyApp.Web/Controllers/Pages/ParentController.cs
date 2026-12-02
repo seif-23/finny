@@ -92,11 +92,11 @@ namespace FinnyApp.Web.Controllers.Pages
                 return RedirectToAction(nameof(Tasking));
             }
 
-            var result = await _parentService.CreateTaskAsync(
+            var result = await _parentService.CreateTaskForChildrenAsync(
                 parentId,
                 model.Title,
                 model.Detail,
-                model.ChildId,
+                model.ChildIds,
                 model.RewardAmount);
 
             if (!result.Succeeded)

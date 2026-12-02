@@ -12,8 +12,8 @@ namespace FinnyApp.Web.Models.ModelViews
         [StringLength(1000, ErrorMessage = "Description must be 1000 characters or fewer.")]
         public string Detail { get; set; } = string.Empty;
 
-        [Range(1, int.MaxValue, ErrorMessage = "Please select a child.")]
-        public int ChildId { get; set; }
+        [MinLength(1, ErrorMessage = "Please select at least one child.")]
+        public List<int> ChildIds { get; set; } = new();
 
         [Range(0, 100000, ErrorMessage = "Reward must be 0 or more Finnies.")]
         public int RewardAmount { get; set; }
