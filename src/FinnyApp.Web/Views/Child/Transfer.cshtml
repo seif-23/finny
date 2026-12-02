@@ -1,0 +1,180 @@
+﻿@model FinnyApp.Web.Models.JarTransferPageViewModel
+@{
+    ViewData["Title"] = "Transfer Between Jars";
+    bool isAr = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+}
+
+<div class="container py-4" dir="@(isAr ? "rtl" : "ltr")">
+    <partial name="_ChildTabs" />
+
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+        <div>
+            <h2 class="fw-bold mb-1">🫙 @(isAr ? "التحويل بين البرطمانات" : "Transfer Between Jars")</h2>
+            <p class="text-muted mb-0">
+                @(isAr ? "انقل عملات Finnies بين برطماناتك الأربعة بسهولة" : "Move your Finnies easily across your four jars")
+            </p>
+        </div>
+        <div class="badge bg-primary fs-6 px-3 py-2 rounded-pill">
+            @(isAr ? "إجمالي الرصيد:" : "Total Balance:") <span id="totalBalance">@Model.TotalBalance</span> Finnies
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            ✅ @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            ⚠️ @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+        @foreach (var jar in Model.Jars)
+        {
+            <div class="col-6 col-md-3">
+                <div class="card h-100 border-@jar.ColorClass shadow-sm rounded-4 text-center p-3">
+                    <div class="fs-1 mb-2">@jar.Icon</div>
+                    <h5 class="fw-bold mb-1">@jar.DisplayName</h5>
+                    <span class="badge bg-@jar.ColorClass bg-opacity-10 text-@jar.ColorClass mb-2">@jar.Percentage%</span>
+                    <div class="fs-4 fw-bold text-dark mt-auto">
+                        @jar.Balance <small class="fs-6 text-muted">Finnies</small>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+                <h5 class="fw-bold mb-3">@(isAr ? "تفاصيل التحويل" : "Transfer Details")</h5>
+                <form action="/Me/Transfer" method="post" id="transferForm">
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="SourceJar" class="form-label fw-semibold">
+                                @(isAr ? "من برطمان (المصدر)" : "From Jar (Source)")
+                            </label>
+                            <select asp-for="SourceJar" class="form-select form-select-lg rounded-3" id="sourceJarSelect">
+                                @foreach (var jar in Model.Jars)
+                                {
+                                    <option value="@jar.Type" data-balance="@jar.Balance">@jar.Icon @jar.DisplayName (@jar.Balance)</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="DestinationJar" class="form-label fw-semibold">
+                                @(isAr ? "إلى برطمان (الوجهة)" : "To Jar (Destination)")
+                            </label>
+                            <select asp-for="DestinationJar" class="form-select form-select-lg rounded-3" id="destJarSelect">
+                                @foreach (var jar in Model.Jars)
+                                {
+                                    <option value="@jar.Type" data-balance="@jar.Balance">@jar.Icon @jar.DisplayName (@jar.Balance)</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Amount" class="form-label fw-semibold">
+                                @(isAr ? "المبلغ (Finnies)" : "Amount (Finnies)")
+                            </label>
+                            <input asp-for="Amount" type="number" step="1" min="1" class="form-control form-control-lg rounded-3" id="amountInput" placeholder="e.g. 20" />
+                            <span asp-validation-for="Amount" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold" id="submitTransferBtn">
+                            🔄 @(isAr ? "تأكيد التحويل" : "Confirm Transfer")
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 bg-light rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-3">📊 @(isAr ? "معاينة الرصيد قبل وبعد" : "Balance Preview (Before & After)")</h5>
+
+                <div class="p-3 bg-white rounded-3 mb-3 border">
+                    <div class="text-muted small mb-1">@(isAr ? "البرطمان المصدر:" : "Source Jar:") <strong id="previewSourceName">-</strong></div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>@(isAr ? "قبل:" : "Before:") <strong id="previewSourceBefore">0</strong></span>
+                        <span>➡️</span>
+                        <span class="text-danger fw-bold">@(isAr ? "بعد:" : "After:") <span id="previewSourceAfter">0</span></span>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-white rounded-3 mb-3 border">
+                    <div class="text-muted small mb-1">@(isAr ? "البرطمان الوجهة:" : "Destination Jar:") <strong id="previewDestName">-</strong></div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>@(isAr ? "قبل:" : "Before:") <strong id="previewDestBefore">0</strong></span>
+                        <span>➡️</span>
+                        <span class="text-success fw-bold">@(isAr ? "بعد:" : "After:") <span id="previewDestAfter">0</span></span>
+                    </div>
+                </div>
+
+                <div id="previewWarning" class="alert alert-warning small py-2 d-none mb-0"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const sourceSelect = document.getElementById('sourceJarSelect');
+        const destSelect = document.getElementById('destJarSelect');
+        const amountInput = document.getElementById('amountInput');
+        const submitBtn = document.getElementById('submitTransferBtn');
+        const warningBox = document.getElementById('previewWarning');
+
+        function updatePreview() {
+            const srcOpt = sourceSelect.options[sourceSelect.selectedIndex];
+            const dstOpt = destSelect.options[destSelect.selectedIndex];
+            const srcBal = parseFloat(srcOpt.getAttribute('data-balance')) || 0;
+            const dstBal = parseFloat(dstOpt.getAttribute('data-balance')) || 0;
+            const amt = parseFloat(amountInput.value) || 0;
+
+            document.getElementById('previewSourceName').textContent = srcOpt.value;
+            document.getElementById('previewDestName').textContent = dstOpt.value;
+            document.getElementById('previewSourceBefore').textContent = srcBal;
+            document.getElementById('previewDestBefore').textContent = dstBal;
+
+            const newSrc = srcBal - amt;
+            const newDst = dstBal + amt;
+
+            document.getElementById('previewSourceAfter').textContent = newSrc >= 0 ? newSrc : 0;
+            document.getElementById('previewDestAfter').textContent = newDst;
+
+            warningBox.classList.add('d-none');
+            submitBtn.disabled = false;
+
+            if (srcOpt.value === dstOpt.value) {
+                warningBox.textContent = "Source and destination jars must be different.";
+                warningBox.classList.remove('d-none');
+                submitBtn.disabled = true;
+            } else if (amt > srcBal) {
+                warningBox.textContent = "Insufficient balance in " + srcOpt.value + " jar.";
+                warningBox.classList.remove('d-none');
+                submitBtn.disabled = true;
+            } else if (amt <= 0) {
+                submitBtn.disabled = true;
+            }
+        }
+
+        sourceSelect.addEventListener('change', updatePreview);
+        destSelect.addEventListener('change', updatePreview);
+        amountInput.addEventListener('input', updatePreview);
+        updatePreview();
+    </script>
+}

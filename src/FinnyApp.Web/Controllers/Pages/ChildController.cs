@@ -1,7 +1,9 @@
 using System.Security.Claims;
 using FinnyApp.BLL.Services;
 using FinnyApp.DAL.Entities;
+using FinnyApp.Web.Models;
 using FinnyApp.Web.Models.ModelViews;
+using FinnyApp.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,10 +13,12 @@ namespace FinnyApp.Web.Controllers.Pages
     public class ChildController : Controller
     {
         private readonly ChildService _childService;
+        private readonly JarTransferWebService _jarTransferService;
 
-        public ChildController(ChildService childService)
+        public ChildController(ChildService childService, JarTransferWebService jarTransferService)
         {
             _childService = childService;
+            _jarTransferService = jarTransferService;
         }
 
         private int GetChildId()
@@ -88,6 +92,45 @@ namespace FinnyApp.Web.Controllers.Pages
             var childId = GetChildId();
             var goals = await _childService.GetFamilyGoalsAsync(childId);
             return View(goals);
+        }
+
+        [Route("/Me/Transfer")]
+        [HttpGet]
+        public IActionResult Transfer()
+        {
+            var childId = GetChildId();
+            var vm = new JarTransferPageViewModel
+            {
+                Jars = _jarTransferService.GetChildJars(childId),
+                SourceJar = "Spend",
+                DestinationJar = "Save"
+            };
+            return View(vm);
+        }
+
+        [Route("/Me/Transfer")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Transfer(JarTransferPageViewModel model)
+        {
+            var childId = GetChildId();
+
+            if (!ModelState.IsValid)
+            {
+                model.Jars = _jarTransferService.GetChildJars(childId);
+                return View(model);
+            }
+
+            var result = _jarTransferService.Transfer(childId, model.SourceJar, model.DestinationJar, model.Amount);
+            if (!result.Succeeded)
+            {
+                TempData["ErrorMessage"] = result.Message;
+                model.Jars = _jarTransferService.GetChildJars(childId);
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = result.Message;
+            return RedirectToAction(nameof(Transfer));
         }
     }
 }
