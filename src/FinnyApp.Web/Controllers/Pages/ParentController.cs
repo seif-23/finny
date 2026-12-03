@@ -1,3 +1,4 @@
+
 using System.Security.Claims;
 using FinnyApp.BLL.Services;
 using FinnyApp.Web.Models.ModelViews;
@@ -205,22 +206,32 @@ namespace FinnyApp.Web.Controllers.Pages
         public async Task<IActionResult> Goaling()
         {
             var parentId = GetParentId();
-            var goals = await _parentService.GetParentGoalsAsync(parentId);
+
+            ViewBag.Children = await _parentService.GetParentChildrenAsync(parentId);
+
+            var goals = await _parentService.GetParentGoalProgressAsync(parentId);
+
             return View(goals);
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateGoal([Bind(Prefix = "CreateGoal")] CreateGoalViewModel model)
+        public async Task<IActionResult> CreateGoal(
+            [Bind(Prefix = "CreateGoal")] CreateGoalViewModel model)
         {
             var parentId = GetParentId();
 
             if (!ModelState.IsValid)
             {
-                TempData["ErrorMessage"] = "Please provide a valid goal title and task count.";
+                TempData["ErrorMessage"] = "Please provide valid goal details and select a child.";
                 return RedirectToAction(nameof(Admin));
             }
 
-            var result = await _parentService.CreateGoalAsync(parentId, model.Title, model.Amount);
+            var result = await _parentService.CreateGoalAsync(
+                parentId,
+                model.Title,
+                model.Amount,
+                model.ChildId);
+
             if (!result.Succeeded)
             {
                 TempData["ErrorMessage"] = result.ErrorMessage;
@@ -228,6 +239,53 @@ namespace FinnyApp.Web.Controllers.Pages
             else
             {
                 TempData["SuccessMessage"] = "Goal created.";
+            }
+
+            return RedirectToAction(nameof(Goaling));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateGoal(
+            int goalId,
+            string title,
+            int amount,
+            int childId)
+        {
+            var parentId = GetParentId();
+
+            var result = await _parentService.UpdateGoalAsync(
+                parentId,
+                goalId,
+                title,
+                amount,
+                childId);
+
+            if (!result.Succeeded)
+            {
+                TempData["ErrorMessage"] = result.ErrorMessage;
+            }
+            else
+            {
+                TempData["SuccessMessage"] = "Goal updated.";
+            }
+
+            return RedirectToAction(nameof(Goaling));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteGoal(int goalId)
+        {
+            var parentId = GetParentId();
+
+            var result = await _parentService.DeleteGoalAsync(parentId, goalId);
+
+            if (!result.Succeeded)
+            {
+                TempData["ErrorMessage"] = result.ErrorMessage;
+            }
+            else
+            {
+                TempData["SuccessMessage"] = "Goal deleted.";
             }
 
             return RedirectToAction(nameof(Goaling));

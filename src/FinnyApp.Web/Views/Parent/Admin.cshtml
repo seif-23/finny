@@ -1,7 +1,8 @@
+@model FinnyApp.Web.Models.ModelViews.AdminViewModel
+
 @{
     ViewData["Title"] = L["FamilySetupTitle"].Value;
 }
-@model FinnyApp.Web.Models.ModelViews.AdminViewModel
 
 <header class="page-head">
     <h1>@L["FamilySetupTitle"]</h1>
@@ -11,7 +12,6 @@
 <partial name="_ParentTabs" />
 
 <div class="cards">
-
     <section class="card" aria-labelledby="child-title">
         <div class="card-head">
             <span class="card-icon" aria-hidden="true">
@@ -95,25 +95,42 @@
             </div>
         </div>
 
-        <form class="form" asp-controller="Parent" asp-action="CreateGoal" method="post">
-            <div class="field">
-                <label asp-for="CreateGoal.Title">@L["GoalName"]</label>
-                <input asp-for="CreateGoal.Title" id="goal-name" class="input" type="text" autocomplete="off" required />
-                <span asp-validation-for="CreateGoal.Title" class="field-error"></span>
-            </div>
-            <div class="field">
-                <label asp-for="CreateGoal.Amount">@L["TasksToFinish"]</label>
-                <div class="stepper" data-stepper>
-                    <button type="button" class="step-btn" data-step="-1" aria-label="-">&minus;</button>
-                    <input asp-for="CreateGoal.Amount" id="goal-amount" class="input" type="number" min="1" inputmode="numeric" required />
-                    <button type="button" class="step-btn" data-step="1" aria-label="+">+</button>
+        @if (Model.Children.Any())
+        {
+            <form class="form" asp-controller="Parent" asp-action="CreateGoal" method="post">
+                <div class="field">
+                    <label asp-for="CreateGoal.Title">@L["GoalName"]</label>
+                    <input asp-for="CreateGoal.Title" id="goal-name" class="input" type="text" autocomplete="off" required />
+                    <span asp-validation-for="CreateGoal.Title" class="field-error"></span>
                 </div>
-                <span asp-validation-for="CreateGoal.Amount" class="field-error"></span>
-            </div>
-            <button type="submit" class="btn btn-primary btn-block">@L["CreateGoalBtn"]</button>
-        </form>
+                <div class="field">
+                    <label asp-for="CreateGoal.Amount">@L["TasksToFinish"]</label>
+                    <div class="stepper" data-stepper>
+                        <button type="button" class="step-btn" data-step="-1" aria-label="-">&minus;</button>
+                        <input asp-for="CreateGoal.Amount" id="goal-amount" class="input" type="number" min="1" inputmode="numeric" required />
+                        <button type="button" class="step-btn" data-step="1" aria-label="+">+</button>
+                    </div>
+                    <span asp-validation-for="CreateGoal.Amount" class="field-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="CreateGoal.ChildId">@L["AssignToChild"]</label>
+                    <select asp-for="CreateGoal.ChildId" class="input" required>
+                        <option value="">@L["SelectChild"]</option>
+                        @foreach (var child in Model.Children)
+                        {
+                            <option value="@child.ID">@child.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="CreateGoal.ChildId" class="field-error"></span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">@L["CreateGoalBtn"]</button>
+            </form>
+        }
+        else
+        {
+            <p class="hint">@L["AddChildFirstHint"]</p>
+        }
     </section>
-
 </div>
 
 @if (Model.Children.Any())
