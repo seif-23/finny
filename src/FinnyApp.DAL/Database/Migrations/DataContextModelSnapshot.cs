@@ -136,10 +136,10 @@ namespace FinnyApp.DAL.Database.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
-                    b.Property<int>("ParentID")
+                    b.Property<int>("FinTarget")
                         .HasColumnType("int");
 
-                    b.Property<int>("TaskAmountToFinish")
+                    b.Property<int>("ParentID")
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
@@ -222,10 +222,10 @@ namespace FinnyApp.DAL.Database.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("ParentID")
+                    b.Property<int>("FinAmount")
                         .HasColumnType("int");
 
-                    b.Property<int>("RewardAmount")
+                    b.Property<int>("ParentID")
                         .HasColumnType("int");
 
                     b.Property<string>("Title")

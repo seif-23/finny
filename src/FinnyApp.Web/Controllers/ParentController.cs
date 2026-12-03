@@ -121,7 +121,7 @@ namespace FinnyApp.Web.Controllers
                 await _parentService.CreateChild(model.CreateChild.Name, model.CreateChild.PIN, parent);
             }
             
-            return Content("Child created successfully");
+            return RedirectToAction("Dashboard", "Parent");
         }
 
         public async Task<IActionResult> CreateTask(DashboardViewModel model)
@@ -132,7 +132,31 @@ namespace FinnyApp.Web.Controllers
             {
                 await _parentService.CreateTask(model.CreateTask.Title, model.CreateTask.Description, parent);
             }
-            return Content("Task created successfully");
+            return RedirectToAction("Dashboard", "Parent");
+        }
+
+        public async Task<IActionResult> CreateGoal(DashboardViewModel model, List<string> childIds)
+        {
+            var userId = await HttpContext.AuthenticateAsync("ParentCookie");
+            var parent = await _parentService.GetParentById(int.Parse(userId.Principal?.FindFirst(ClaimTypes.Name)?.Value ?? "0"));
+            if (parent != null)
+            {
+                var createdGoal = await _parentService.CreateGoal(model.CreateGoal.Title, model.CreateGoal.Target, parent);
+                
+                foreach (var id in childIds)
+                {
+                    if (int.TryParse(id, out int childId))
+                    {
+                        var child = await _context.ChildTable.FirstOrDefaultAsync(c => c.ID == childId);
+                        if (child != null)
+                        {
+                            _context.ChildGoalProgressTable.Add(new ChildGoalProgress { Child = child, Goal = createdGoal });
+                            await _context.SaveChangesAsync();
+                        }
+                    }
+                }
+            }
+            return RedirectToAction("Dashboard", "Parent");
         }
     }
 }

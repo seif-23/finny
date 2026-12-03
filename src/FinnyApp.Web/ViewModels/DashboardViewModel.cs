@@ -8,6 +8,8 @@ namespace FinnyApp.Web.ViewModels
         public PostTask CreateTask { get; set; } = new();
         public PostGoal CreateGoal { get; set; } = new();
         public GetChildren GetChildren { get; set; } = new();
+        public GetTasks GetTasks { get; set; } = new();
+        public GetGoals GetGoals { get; set; } = new();
 
     }
 
@@ -31,11 +33,22 @@ namespace FinnyApp.Web.ViewModels
     {
         public string? Title { get; set; }
         public int Target { get; set; }
+        public List<int> cID { get; set; } = new();
     }
 
     // Get ViewModels
     public class GetChildren
     {
         public List<FinnyApp.DAL.Database.Entities.Child> Children { get; set; } = new();
+    }
+
+    public class GetTasks
+    {
+        public List<FinnyApp.DAL.Database.Entities.Task> Tasks { get; set; } = new();
+    }
+
+    public class GetGoals
+    {
+        public List<FinnyApp.DAL.Database.Entities.Goal> Goals { get; set; } = new();
     }
 }

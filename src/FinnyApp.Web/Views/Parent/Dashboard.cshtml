@@ -83,6 +83,16 @@
     <li>nn</li>
 </ul>
 
+<br />
+
+<ul>
+    @foreach (var goal in Model.GetGoals.Goals)
+    {
+        <li>@goal.Title</li>
+    }
+    <li>nn</li>
+</ul>
+
 
 <style>
     /* Uniform input sizing and no-JS selectable pill buttons matching site.css */
@@ -230,10 +240,10 @@
                         <input type="checkbox" name="ChildIds" value="all" />
                         <span>All</span>
                     </label>
-                    @foreach (var child in childrenData)
+                    @foreach (var child in Model.GetChildren.Children)
                     {
                         <label class="pill-option">
-                            <input type="checkbox" name="ChildIds" value="@child.Id" checked="@(child.Id == 1 || child.Id == 2)" />
+                            <input type="checkbox" name="ChildIds" value="@child.ID" />
                             <span>@child.Name</span>
                         </label>
                     }
