@@ -29,6 +29,9 @@ builder.Services.AddScoped<IPasswordHasher<Child>, PasswordHasher<Child>>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ParentService>();
 builder.Services.AddScoped<ChildService>();
+builder.Services.AddScoped<JarService>();
+builder.Services.AddScoped<SandboxService>();
+builder.Services.AddHostedService<SandboxPriceBackgroundService>();
 
 builder.Services.AddAuthentication(options =>
     {

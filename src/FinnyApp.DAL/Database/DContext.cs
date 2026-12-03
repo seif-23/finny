@@ -14,6 +14,9 @@ namespace FinnyApp.DAL.Database
         public DbSet<ChildRewardSelection> ChildRewardSelectionTable { get; set; }
         public DbSet<ChildTaskProgress> ChildTaskProgressTable { get; set; }
         public DbSet<FinniesTransaction> FinniesTransactionTable { get; set; }
+        public DbSet<Jar> JarTable { get; set; }
+        public DbSet<Asset> AssetTable { get; set; }
+        public DbSet<Holding> HoldingTable { get; set; }
 
         public DContext(DbContextOptions<DContext> options) : base(options)
         {

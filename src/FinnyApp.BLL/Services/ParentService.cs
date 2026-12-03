@@ -264,6 +264,8 @@ namespace FinnyApp.BLL.Services
                 return ServiceResult.Fail("Child account was not found.");
             }
 
+            await new JarService(_context).DistributeAsync(submission.ChildID, submission.RewardAmount);
+
             _context.FinniesTransactionTable.Add(new FinniesTransaction
             {
                 ChildID = submission.ChildID,
@@ -324,6 +326,89 @@ namespace FinnyApp.BLL.Services
                 await _context.Entry(trackedProgress).ReloadAsync();
             }
 
+            return ServiceResult.Success();
+        }
+
+        public async Task<List<Reward>> GetParentRewardsAsync(int parentId)
+        {
+            return await _context.RewardTable
+                .Where(r => r.ParentID == parentId)
+                .OrderBy(r => r.Title)
+                .ToListAsync();
+        }
+
+        public async Task<ServiceResult<Reward>> CreateRewardAsync(int parentId, string title, int finniesCost)
+        {
+            var parent = await _context.ParentTable.FirstOrDefaultAsync(p => p.ID == parentId);
+            if (parent == null)
+            {
+                return ServiceResult<Reward>.Fail("Parent account was not found.");
+            }
+
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                return ServiceResult<Reward>.Fail("Reward title is required.");
+            }
+
+            if (finniesCost <= 0)
+            {
+                return ServiceResult<Reward>.Fail("Reward cost must be greater than zero.");
+            }
+
+            var reward = new Reward
+            {
+                Parent = parent,
+                Title = title.Trim(),
+                FinniesCost = finniesCost
+            };
+
+            _context.RewardTable.Add(reward);
+            await _context.SaveChangesAsync();
+            return ServiceResult<Reward>.Success(reward);
+        }
+
+        public async Task<ServiceResult> UpdateRewardAsync(int parentId, int rewardId, string title, int finniesCost)
+        {
+            var reward = await _context.RewardTable
+                .FirstOrDefaultAsync(r => r.ID == rewardId && r.ParentID == parentId);
+
+            if (reward == null)
+            {
+                return ServiceResult.Fail("Reward was not found.");
+            }
+
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                return ServiceResult.Fail("Reward title is required.");
+            }
+
+            if (finniesCost <= 0)
+            {
+                return ServiceResult.Fail("Reward cost must be greater than zero.");
+            }
+
+            reward.Title = title.Trim();
+            reward.FinniesCost = finniesCost;
+            await _context.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+
+        public async Task<ServiceResult> DeleteRewardAsync(int parentId, int rewardId)
+        {
+            var reward = await _context.RewardTable
+                .FirstOrDefaultAsync(r => r.ID == rewardId && r.ParentID == parentId);
+
+            if (reward == null)
+            {
+                return ServiceResult.Fail("Reward was not found.");
+            }
+
+            var selections = await _context.ChildRewardSelectionTable
+                .Where(s => s.RewardID == rewardId)
+                .ToListAsync();
+            _context.ChildRewardSelectionTable.RemoveRange(selections);
+            _context.RewardTable.Remove(reward);
+            await _context.SaveChangesAsync();
             return ServiceResult.Success();
         }
 

@@ -120,6 +120,14 @@ public class WorkflowTests : IAsyncLifetime
         var updatedChild = await _childService.GetChildByIdAsync(child1Res.Data.ID);
         Assert.Equal(25, updatedChild!.Finnies);
 
+        var jarService = new JarService(_context);
+        var jars = await jarService.GetJarsAsync(child1Res.Data.ID);
+        Assert.Equal(25, jars.Sum(j => j.Balance));
+        Assert.Equal(10, jars.Single(j => j.Type == JarType.Save).Balance);
+        Assert.Equal(7, jars.Single(j => j.Type == JarType.Spend).Balance);
+        Assert.Equal(2, jars.Single(j => j.Type == JarType.Give).Balance);
+        Assert.Equal(6, jars.Single(j => j.Type == JarType.Invest).Balance);
+
         var transactions = await _childService.GetChildTransactionsAsync(child1Res.Data.ID);
         Assert.Single(transactions);
         Assert.Equal(25, transactions[0].Amount);
@@ -204,6 +212,59 @@ public class WorkflowTests : IAsyncLifetime
         var finalChild = await verifyCtx.ChildTable.AsNoTracking().FirstAsync(c => c.ID == child.ID);
         Assert.Equal(30, finalChild.Finnies);
         Assert.Single(await verifyCtx.FinniesTransactionTable.AsNoTracking().Where(t => t.ChildID == child.ID).ToListAsync());
+    }
+
+    [Fact]
+    public async Task RewardRedeem_DeductsFinniesOnceAndCreatesSelectionAndLedgerEntry()
+    {
+        var parent = (await _authService.RegisterParentAsync("Reward Parent", "reward@example.com", "StrongPass123")).Data!;
+        var child = (await _parentService.CreateChildAsync(parent.ID, "Reward Kid", "1234")).Data!;
+
+        await _parentService.CreateTaskAsync(parent.ID, "Reward Task", "Earn reward money", child.ID, 100);
+        var progress = (await _childService.GetChildTasksAsync(child.ID)).Single();
+        Assert.True((await _childService.MarkTaskDoneAsync(child.ID, progress.ID)).Succeeded);
+        Assert.True((await _parentService.ApproveTaskAsync(parent.ID, progress.ID)).Succeeded);
+
+        var reward = (await _parentService.CreateRewardAsync(parent.ID, "Movie Night", 80)).Data!;
+        Assert.True((await _childService.RedeemRewardAsync(child.ID, reward.ID)).Succeeded);
+
+        var updatedChild = await _childService.GetChildByIdAsync(child.ID);
+        Assert.Equal(20, updatedChild!.Finnies);
+
+        var selections = await _context.ChildRewardSelectionTable.Where(s => s.ChildID == child.ID).ToListAsync();
+        Assert.Single(selections);
+        Assert.Equal(reward.ID, selections[0].RewardID);
+
+        var ledger = await _childService.GetChildTransactionsAsync(child.ID);
+        Assert.Equal(2, ledger.Count);
+        Assert.Contains(ledger, t => t.Amount == -80);
+
+        Assert.False((await _childService.RedeemRewardAsync(child.ID, reward.ID)).Succeeded);
+    }
+
+    [Fact]
+    public async Task Sandbox_BuyAndSell_UsesInvestJarAndTracksHoldings()
+    {
+        var parent = (await _authService.RegisterParentAsync("Sandbox Parent", "sandbox@example.com", "StrongPass123")).Data!;
+        var child = (await _parentService.CreateChildAsync(parent.ID, "Sandbox Kid", "1234")).Data!;
+
+        var jarService = new JarService(_context);
+        await jarService.GetJarsAsync(child.ID);
+        var investJar = await _context.JarTable.SingleAsync(j => j.ChildID == child.ID && j.Type == JarType.Invest);
+        investJar.Balance = 100;
+        await _context.SaveChangesAsync();
+
+        var sandbox = new SandboxService(_context);
+        var asset = (await sandbox.GetAssetsAsync()).First();
+
+        Assert.True((await sandbox.BuyAsync(child.ID, asset.ID, 1m)).Succeeded);
+        Assert.Single(await sandbox.GetHoldingsAsync(child.ID));
+
+        Assert.True((await sandbox.SellAsync(child.ID, asset.ID, 1m)).Succeeded);
+        Assert.Empty(await sandbox.GetHoldingsAsync(child.ID));
+
+        var updatedInvestJar = await _context.JarTable.SingleAsync(j => j.ChildID == child.ID && j.Type == JarType.Invest);
+        Assert.True(updatedInvestJar.Balance >= 90);
     }
 
     [Fact]

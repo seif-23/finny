@@ -66,6 +66,56 @@ namespace FinnyApp.BLL.Services
                 .ToListAsync();
         }
 
+        public async Task<ServiceResult> RedeemRewardAsync(int childId, int rewardId)
+        {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            var child = await _context.ChildTable
+                .FirstOrDefaultAsync(c => c.ID == childId);
+            if (child == null)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail("Child account was not found.");
+            }
+
+            var reward = await _context.RewardTable
+                .FirstOrDefaultAsync(r => r.ID == rewardId && r.ParentID == child.ParentID);
+            if (reward == null)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail("Reward was not found.");
+            }
+
+            if (child.Finnies < reward.FinniesCost)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail("Not enough Finnies to redeem this reward.");
+            }
+
+            child.Finnies -= reward.FinniesCost;
+            _context.ChildRewardSelectionTable.Add(new ChildRewardSelection
+            {
+                Child = child,
+                ChildID = childId,
+                Reward = reward,
+                RewardID = rewardId,
+                Status = true
+            });
+            _context.FinniesTransactionTable.Add(new FinniesTransaction
+            {
+                Child = child,
+                ChildID = childId,
+                Amount = -reward.FinniesCost,
+                Description = $"Redeemed reward: {reward.Title}",
+                CreatedAt = DateTime.UtcNow,
+                TaskID = null
+            });
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return ServiceResult.Success();
+        }
+
         public async Task<List<FinniesTransaction>> GetChildTransactionsAsync(int childId)
         {
             return await _context.FinniesTransactionTable
