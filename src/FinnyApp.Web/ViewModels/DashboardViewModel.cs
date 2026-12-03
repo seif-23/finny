@@ -10,6 +10,7 @@ namespace FinnyApp.Web.ViewModels
         public GetChildren GetChildren { get; set; } = new();
         public GetTasks GetTasks { get; set; } = new();
         public GetGoals GetGoals { get; set; } = new();
+        public GetChildGoalProgress GetChildGoalProgress { get; set; } = new();
 
     }
 
@@ -50,5 +51,10 @@ namespace FinnyApp.Web.ViewModels
     public class GetGoals
     {
         public List<FinnyApp.DAL.Database.Entities.Goal> Goals { get; set; } = new();
+    }
+
+    public class GetChildGoalProgress
+    {
+        public int ChildId { get; set; }
     }
 }

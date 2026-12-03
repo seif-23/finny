@@ -28,16 +28,19 @@ namespace FinnyApp.Web.Controllers
 
         [HttpGet("/dashboard")]
         [Authorize(AuthenticationSchemes = "ParentCookie")]
-        public async Task<IActionResult> Dashboard(DashboardViewModel model)
+        public async Task<IActionResult> Dashboard(DashboardViewModel model, int childId)
         {
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
+
             var userId = await HttpContext.AuthenticateAsync("ParentCookie");
             var children = await _parentService.GetParentChildren(userId.Principal?.FindFirst(ClaimTypes.Name)?.Value ?? "0");
 
             model.GetChildren.Children = children;
+
+            model.GetChildGoalProgress.ChildId = childId;
             return View(model);
         }
 
@@ -156,6 +159,11 @@ namespace FinnyApp.Web.Controllers
                     }
                 }
             }
+            return RedirectToAction("Dashboard", "Parent");
+        }
+
+        public async Task<IActionResult> GetInfo()
+        {
             return RedirectToAction("Dashboard", "Parent");
         }
     }
