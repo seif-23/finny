@@ -350,8 +350,8 @@
             <div class="balance" style="margin-bottom: 1.5rem;">
                 <svg aria-hidden="true"><use href="#coin" /></svg>
                 <div style="flex: 1;">
-                    <h3>@child.Name — @selectedChild.Balance Finnies</h3>
-                    <p>Active goal: <strong>@selectedChild.ActiveGoal</strong> (@selectedChild.Saved / @selectedChild.Target Finnies · @selectedChild.Percent%)</p>
+                    <h3>@child.Name — @child.Finnies Finnies</h3>
+                    <p>Active goal: <strong>@selectedChild.ActiveGoal</strong> (@child.Finnies / @selectedChild.Target Finnies · @selectedChild.Percent%)</p>
                     <div class="progress" style="margin-top: 0.6rem; background: rgba(255,255,255,0.16); border-color: #fff;">
                         <span style="width: @(selectedChild.Percent)%;"></span>
                     </div>
@@ -368,7 +368,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h3>@selectedChild.Name's tasks</h3>
+                        <h3>@child.Name's tasks</h3>
                         <p>Completing a task adds its Finnies directly to the linked goal.</p>
                     </div>
                 </div>
@@ -436,7 +436,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h3>@selectedChild.Name's goals</h3>
+                        <h3>@child.Name's goals</h3>
                         <p>Progress updates automatically as linked tasks are completed.</p>
                     </div>
                 </div>
