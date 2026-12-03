@@ -70,15 +70,14 @@ namespace FinnyApp.BLL.Services
             return verification != PasswordVerificationResult.Failed ? parent : null;
         }
 
-        public async Task<Child?> AuthenticateChildAsync(string parentEmail, string childName, string pin)
+        public async Task<Child?> AuthenticateChildAsync(string parentEmail, string pin)
         {
-            if (string.IsNullOrWhiteSpace(parentEmail) || string.IsNullOrWhiteSpace(childName) || string.IsNullOrWhiteSpace(pin))
+            if (string.IsNullOrWhiteSpace(parentEmail) || string.IsNullOrWhiteSpace(pin))
             {
                 return null;
             }
 
             var normalizedEmail = parentEmail.Trim().ToLowerInvariant();
-            var normalizedChildName = childName.Trim().ToLowerInvariant();
             var parent = await _context.ParentTable
                 .FirstOrDefaultAsync(p => p.Email.ToLower() == normalizedEmail);
 
@@ -87,21 +86,29 @@ namespace FinnyApp.BLL.Services
                 return null;
             }
 
-            // Strictly scope child lookup to the parent's family and matching child name (supports duplicate names).
-            var matchingChildren = await _context.ChildTable
-                .Where(c => c.ParentID == parent.ID && c.Name.ToLower() == normalizedChildName)
+            var children = await _context.ChildTable
+                .Where(c => c.ParentID == parent.ID)
                 .ToListAsync();
 
-            foreach (var child in matchingChildren)
+            Child? matchingChild = null;
+
+            foreach (var child in children)
             {
                 var verification = _childHasher.VerifyHashedPassword(child, child.PIN, pin);
-                if (verification != PasswordVerificationResult.Failed)
+                if (verification == PasswordVerificationResult.Failed)
                 {
-                    return child;
+                    continue;
                 }
+
+                if (matchingChild != null)
+                {
+                    return null;
+                }
+
+                matchingChild = child;
             }
 
-            return null;
+            return matchingChild;
         }
     }
 }

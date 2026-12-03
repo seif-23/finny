@@ -140,14 +140,14 @@
             @foreach (var item in Model.PendingApprovals)
             {
                 <article class="card">
-                    <div class="jar-card-head" style="margin-bottom:.5rem;">
+                    <div class="jar-card-head">
                         <h3>@item.Task.Title</h3>
                         <span class="badge badge-done">@L["StatusDone"]</span>
                     </div>
                     <p>@item.Task.Description</p>
                     <p><strong>@L["ChildLabel"]:</strong> @item.Child.Name</p>
                     <p><strong>@L["RewardLabel"]:</strong> @item.Task.RewardAmount @L["Finnies"]</p>
-                    <div class="hero-actions" style="margin-top:1rem;">
+                    <div class="card-actions">
                         <form asp-controller="Parent" asp-action="ApproveTask" method="post">
                             <input type="hidden" name="progressId" value="@item.ID" />
                             <input type="hidden" name="returnTo" value="Admin" />

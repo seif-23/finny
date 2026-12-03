@@ -97,10 +97,9 @@
   <data name="FinniesHistory" xml:space="preserve"><value>سجل عملات فيني</value></data>
   <data name="ChildLoginTitle" xml:space="preserve"><value>دخول الطفل</value></data>
   <data name="ChildLoginHero" xml:space="preserve"><value>منطقة الأطفال</value></data>
-  <data name="ChildLoginHeroSub" xml:space="preserve"><value>أدخل بريد ولي الأمر واسمك ورمز PIN من 4 أرقام لعرض مهامك وعملات فيني.</value></data>
+  <data name="ChildLoginHeroSub" xml:space="preserve"><value>أدخل بريد ولي الأمر ورمز PIN من 4 أرقام لعرض مهامك وعملات فيني.</value></data>
   <data name="ChildLoginLede" xml:space="preserve"><value>اسأل والدك عن بريده الإلكتروني إذا لم تكن متأكداً.</value></data>
   <data name="ParentsEmail" xml:space="preserve"><value>بريد ولي الأمر</value></data>
-  <data name="YourName" xml:space="preserve"><value>اسمك</value></data>
   <data name="FourDigitPin" xml:space="preserve"><value>رمز PIN من 4 أرقام</value></data>
   <data name="OpenMyFinnies" xml:space="preserve"><value>افتح عملاتي</value></data>
   <data name="AreYouParent" xml:space="preserve"><value>هل أنت ولي أمر؟</value></data>

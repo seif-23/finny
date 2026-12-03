@@ -47,6 +47,19 @@ namespace FinnyApp.BLL.Services
                 return ServiceResult<Child>.Fail("PIN must be exactly 4 digits.");
             }
 
+            var existingChildren = await _context.ChildTable
+                .Where(c => c.ParentID == parentId)
+                .ToListAsync();
+
+            foreach (var existingChild in existingChildren)
+            {
+                var verification = _childHasher.VerifyHashedPassword(existingChild, existingChild.PIN, pin ?? string.Empty);
+                if (verification != PasswordVerificationResult.Failed)
+                {
+                    return ServiceResult<Child>.Fail("This PIN is already assigned to another child.");
+                }
+            }
+
             var child = new Child
             {
                 Name = name.Trim(),
