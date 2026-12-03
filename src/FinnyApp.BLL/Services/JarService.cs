@@ -69,26 +69,64 @@ namespace FinnyApp.BLL.Services
                 .Where(j => j.ChildID == childId)
                 .ToListAsync();
 
-            var save = jars.First(j => j.Type == JarType.Save);
-            var spend = jars.First(j => j.Type == JarType.Spend);
-            var give = jars.First(j => j.Type == JarType.Give);
-            var invest = jars.First(j => j.Type == JarType.Invest);
-
-            var saveAmount = amount * save.Percentage / 100;
-            var spendAmount = amount * spend.Percentage / 100;
-            var giveAmount = amount * give.Percentage / 100;
+            var saveAmount = amount * jars.Single(j => j.Type == JarType.Save).Percentage / 100;
+            var spendAmount = amount * jars.Single(j => j.Type == JarType.Spend).Percentage / 100;
+            var giveAmount = amount * jars.Single(j => j.Type == JarType.Give).Percentage / 100;
             var investAmount = amount - saveAmount - spendAmount - giveAmount;
 
-            save.Balance += saveAmount;
-            spend.Balance += spendAmount;
-            give.Balance += giveAmount;
-            invest.Balance += investAmount;
+            foreach (var (type, share) in new[]
+            {
+                (JarType.Save, saveAmount),
+                (JarType.Spend, spendAmount),
+                (JarType.Give, giveAmount),
+                (JarType.Invest, investAmount)
+            })
+            {
+                var jar = jars.Single(j => j.Type == type);
+                jar.Balance += share;
+            }
 
             await _context.SaveChangesAsync();
         }
 
+        public async Task<ServiceResult> UpdatePercentagesAsync(int childId, int save, int spend, int give, int invest)
+        {
+            if (save < 0 || spend < 0 || give < 0 || invest < 0 || save + spend + give + invest != 100)
+            {
+                return ServiceResult.Fail("Jar percentages must be non-negative and total exactly 100%.");
+            }
+
+            await EnsureJarsAsync(childId);
+            await _context.SaveChangesAsync();
+            var jars = await _context.JarTable.Where(jar => jar.ChildID == childId).ToListAsync();
+            if (jars.Count != 4)
+            {
+                return ServiceResult.Fail("Child jars could not be loaded.");
+            }
+
+            foreach (var jar in jars)
+            {
+                jar.Percentage = jar.Type switch
+                {
+                    JarType.Save => save,
+                    JarType.Spend => spend,
+                    JarType.Give => give,
+                    JarType.Invest => invest,
+                    _ => throw new InvalidOperationException("Unknown jar type.")
+                };
+            }
+
+            await _context.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+
         public async Task<ServiceResult> TransferAsync(int childId, JarType sourceType, JarType destinationType, int amount)
         {
+            if (!Enum.IsDefined(sourceType) || !Enum.IsDefined(destinationType))
+            {
+                return ServiceResult.Fail("Select valid source and destination jars.");
+            }
+
             if (amount <= 0)
             {
                 return ServiceResult.Fail("Transfer amount must be greater than zero.");
@@ -121,12 +159,31 @@ namespace FinnyApp.BLL.Services
                 return ServiceResult.Fail("The source jar does not have enough Finnies.");
             }
 
-            source.Balance -= amount;
-            destination.Balance += amount;
+            var debitedRows = await _context.JarTable
+                .Where(jar => jar.ID == source.ID && jar.Balance >= amount)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(jar => jar.Balance, jar => jar.Balance - amount));
+            if (debitedRows == 0)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail("The source jar does not have enough Finnies.");
+            }
 
-            await _context.SaveChangesAsync();
+            await _context.JarTable
+                .Where(jar => jar.ID == destination.ID)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(jar => jar.Balance, jar => jar.Balance + amount));
+
             await transaction.CommitAsync();
             return ServiceResult.Success();
+        }
+
+        public async Task<bool> DebitSpendJarAsync(int childId, int amount)
+        {
+            await EnsureJarsAsync(childId);
+            await _context.SaveChangesAsync();
+            var debitedRows = await _context.JarTable
+                .Where(jar => jar.ChildID == childId && jar.Type == JarType.Spend && jar.Balance >= amount)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(jar => jar.Balance, jar => jar.Balance - amount));
+            return debitedRows == 1;
         }
     }
 }

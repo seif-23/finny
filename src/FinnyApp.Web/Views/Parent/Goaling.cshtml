@@ -1,34 +1,54 @@
-@model IEnumerable<FinnyApp.DAL.Entities.Goal>
-
+@model FinnyApp.Web.Models.ModelViews.GoalManagementViewModel
 @{
     ViewData["Title"] = "Goals";
 }
-
 <header class="page-head">
     <h1>Goals</h1>
-    <p class="lede">Every goal you've set for your children.</p>
+    <p class="lede">Set task-completion goals for each child and track approved progress.</p>
 </header>
-
 <partial name="_ParentTabs" />
-
-@if (Model != null && Model.Any())
+@if (Model.Children.Count > 0)
 {
-    <div class="cards">
-        @foreach (var goal in Model)
+    <section class="card">
+        <h2>Create a goal</h2>
+        <form class="form" asp-controller="Parent" asp-action="CreateGoal" method="post">
+            <div class="field"><label for="Title">Goal title</label><input class="input" id="Title" name="Title" maxlength="200" required /></div>
+            <div class="field"><label for="Amount">Approved tasks to complete</label><input class="input" id="Amount" name="Amount" type="number" min="1" value="1" required /></div>
+            <div class="field"><label for="ChildId">Child</label><select class="input" id="ChildId" name="ChildId" required><option value="">Select a child</option>@foreach (var child in Model.Children){<option value="@child.ID">@child.Name</option>}</select></div>
+            <button class="btn btn-primary" type="submit">Create goal</button>
+        </form>
+    </section>
+    <section class="section">
+        <h2>Family goals</h2>
+        @if (Model.Goals.Count > 0)
         {
-            <article class="card">
-                <h3>@goal.Title</h3>
-                <p>Target: @goal.TaskAmountToFinish tasks</p>
-            </article>
+            <div class="cards">
+                @foreach (var item in Model.Goals)
+                {
+                    var percent = item.Goal.TaskAmountToFinish == 0 ? 0 : Math.Min(100, item.TasksProgress * 100 / item.Goal.TaskAmountToFinish);
+                    <article class="card">
+                        <h3>@item.Goal.Title</h3>
+                        <p>@item.Child.Name: @item.TasksProgress / @item.Goal.TaskAmountToFinish approved tasks</p>
+                        <div class="progress" role="progressbar" aria-label="@item.Goal.Title" aria-valuemin="0" aria-valuemax="@item.Goal.TaskAmountToFinish" aria-valuenow="@item.TasksProgress"><span style="width:@percent%"></span></div>
+                        <form class="form task-status" asp-controller="Parent" asp-action="UpdateGoal" method="post">
+                            <input type="hidden" name="goalId" value="@item.GoalID" />
+                            <div class="field"><label for="title-@item.GoalID">Title</label><input class="input" id="title-@item.GoalID" name="title" value="@item.Goal.Title" maxlength="200" required /></div>
+                            <div class="field"><label for="amount-@item.GoalID">Task target</label><input class="input" id="amount-@item.GoalID" name="amount" type="number" min="1" value="@item.Goal.TaskAmountToFinish" required /></div>
+                            <div class="field"><label for="child-@item.GoalID">Child</label><select class="input" id="child-@item.GoalID" name="childId" required>@foreach (var child in Model.Children){<option value="@child.ID" selected="@(child.ID == item.ChildID)">@child.Name</option>}</select></div>
+                            <button class="btn btn-primary btn-sm" type="submit">Update</button>
+                        </form>
+                        <form class="task-delete-form" asp-controller="Parent" asp-action="DeleteGoal" method="post"><input type="hidden" name="goalId" value="@item.GoalID" /><button class="btn btn-sm" type="submit">Delete</button></form>
+                    </article>
+                }
+            </div>
         }
-    </div>
+        else
+        {
+            <div class="empty"><h2>No goals yet</h2><p>Create a goal for one of your children.</p></div>
+        }
+    </section>
 }
 else
 {
-    <div class="empty">
-        <svg aria-hidden="true"><use href="#coin" /></svg>
-        <h2>Your goal list will show up here</h2>
-        <p>This page lists the goals you've created. You can create new ones from Family setup.</p>
-        <a class="btn btn-primary" href="~/Admin">Create a goal</a>
-    </div>
+    <div class="empty"><h2>Add a child first</h2><p>Goals can be created after you add a child.</p></div>
 }

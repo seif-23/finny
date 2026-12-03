@@ -110,6 +110,17 @@
                 </div>
                 <span asp-validation-for="CreateGoal.Amount" class="field-error"></span>
             </div>
+            <div class="field">
+                <label asp-for="CreateGoal.ChildId">@L["AssignToChild"]</label>
+                <select asp-for="CreateGoal.ChildId" class="input" required>
+                    <option value="">@L["SelectChild"]</option>
+                    @foreach (var child in Model.Children)
+                    {
+                        <option value="@child.ID">@child.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="CreateGoal.ChildId" class="field-error"></span>
+            </div>
             <button type="submit" class="btn btn-primary btn-block">@L["CreateGoalBtn"]</button>
         </form>
     </section>

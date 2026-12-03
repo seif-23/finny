@@ -10,5 +10,8 @@ namespace FinnyApp.Web.Models.ModelViews
 
         [Range(1, 1000, ErrorMessage = "Tasks to finish must be at least 1.")]
         public int Amount { get; set; } = 1;
+
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a child.")]
+        public int ChildId { get; set; }
     }
 }

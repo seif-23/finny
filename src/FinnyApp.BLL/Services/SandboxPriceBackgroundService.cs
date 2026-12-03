@@ -31,6 +31,13 @@ namespace FinnyApp.BLL.Services
                     var change = 1 + ((_random.NextDouble() * 2 - 1) * volatility);
                     var newPrice = decimal.Round(asset.Price * (decimal)change, 2);
                     asset.Price = Math.Max(0.01m, newPrice);
+                    context.AssetPriceHistoryTable.Add(new FinnyApp.DAL.Entities.AssetPriceHistory
+                    {
+                        AssetID = asset.ID,
+                        Asset = asset,
+                        Price = asset.Price,
+                        RecordedAt = DateTime.UtcNow
+                    });
                 }
 
                 await context.SaveChangesAsync(stoppingToken);

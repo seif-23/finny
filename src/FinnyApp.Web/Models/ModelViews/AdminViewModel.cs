@@ -9,5 +9,6 @@ namespace FinnyApp.Web.Models.ModelViews
         public CreateGoalViewModel CreateGoal { get; set; } = new();
         public List<Child> Children { get; set; } = [];
         public List<ChildTaskProgress> PendingApprovals { get; set; } = [];
+        public List<Reward> Rewards { get; set; } = [];
     }
 }

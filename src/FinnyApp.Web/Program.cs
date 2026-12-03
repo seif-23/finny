@@ -31,6 +31,10 @@ builder.Services.AddScoped<ParentService>();
 builder.Services.AddScoped<ChildService>();
 builder.Services.AddScoped<JarService>();
 builder.Services.AddScoped<SandboxService>();
+builder.Services.AddScoped<GamificationService>();
+builder.Services.AddScoped<ParentDashboardService>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddHostedService<SandboxPriceBackgroundService>();
 
 builder.Services.AddAuthentication(options =>

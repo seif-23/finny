@@ -21,6 +21,40 @@ namespace FinnyApp.BLL.Services
             return await _context.AssetTable.OrderBy(a => a.Symbol).ToListAsync();
         }
 
+        public async Task<Dictionary<int, IReadOnlyList<AssetPriceHistory>>> GetPriceHistoryAsync()
+        {
+            var assets = await GetAssetsAsync();
+            foreach (var asset in assets)
+            {
+                if (!await _context.AssetPriceHistoryTable.AnyAsync(history => history.AssetID == asset.ID))
+                {
+                    _context.AssetPriceHistoryTable.Add(new AssetPriceHistory
+                    {
+                        AssetID = asset.ID,
+                        Asset = asset,
+                        Price = asset.Price
+                    });
+                }
+            }
+
+            await _context.SaveChangesAsync();
+            var history = await _context.AssetPriceHistoryTable
+                .Where(item => assets.Select(asset => asset.ID).Contains(item.AssetID))
+                .OrderBy(item => item.RecordedAt)
+                .ToListAsync();
+            return history
+                .GroupBy(item => item.AssetID)
+                .ToDictionary(group => group.Key, group => (IReadOnlyList<AssetPriceHistory>)group.TakeLast(60).ToList());
+        }
+
+        public async Task<(decimal Value, decimal ProfitLoss)> GetPortfolioSummaryAsync(int childId)
+        {
+            var holdings = await GetHoldingsAsync(childId);
+            var value = holdings.Sum(holding => holding.Quantity * holding.Asset.Price);
+            var cost = holdings.Sum(holding => holding.Quantity * holding.AverageCost);
+            return (value, value - cost);
+        }
+
         public async Task EnsureAssetsAsync()
         {
             if (await _context.AssetTable.AnyAsync())
@@ -61,13 +95,20 @@ namespace FinnyApp.BLL.Services
             var cost = decimal.Round(asset.Price * quantity, 2);
             var costInFinnies = (int)decimal.Ceiling(cost);
 
-            if (investJar == null || investJar.Balance < costInFinnies)
+            if (investJar == null)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail("Invest jar was not found.");
+            }
+
+            var debitedRows = await _context.JarTable
+                .Where(jar => jar.ID == investJar.ID && jar.Balance >= costInFinnies)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(jar => jar.Balance, jar => jar.Balance - costInFinnies));
+            if (debitedRows == 0)
             {
                 await transaction.RollbackAsync();
                 return ServiceResult.Fail("The Invest jar does not have enough Finnies.");
             }
-
-            investJar.Balance -= costInFinnies;
 
             var holding = await _context.HoldingTable
                 .FirstOrDefaultAsync(h => h.ChildID == childId && h.AssetID == assetId);
@@ -108,7 +149,7 @@ namespace FinnyApp.BLL.Services
                 .Include(h => h.Asset)
                 .FirstOrDefaultAsync(h => h.ChildID == childId && h.AssetID == assetId);
 
-            if (holding == null || holding.Quantity < quantity)
+            if (holding == null)
             {
                 await transaction.RollbackAsync();
                 return ServiceResult.Fail("Not enough holdings to sell.");
@@ -122,16 +163,25 @@ namespace FinnyApp.BLL.Services
                 return ServiceResult.Fail("Invest jar was not found.");
             }
 
-            var proceeds = (int)decimal.Floor(holding.Asset.Price * quantity);
-            holding.Quantity -= quantity;
-            investJar.Balance += proceeds;
-
-            if (holding.Quantity == 0)
+            var soldRows = await _context.HoldingTable
+                .Where(item => item.ID == holding.ID && item.Quantity >= quantity)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.Quantity, item => item.Quantity - quantity));
+            if (soldRows == 0)
             {
-                _context.HoldingTable.Remove(holding);
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail("Not enough holdings to sell.");
             }
 
-            await _context.SaveChangesAsync();
+            var proceeds = (int)decimal.Floor(holding.Asset.Price * quantity);
+            await _context.JarTable
+                .Where(jar => jar.ID == investJar.ID)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(jar => jar.Balance, jar => jar.Balance + proceeds));
+            await _context.HoldingTable
+                .Where(item => item.ID == holding.ID && item.Quantity == 0)
+                .ExecuteDeleteAsync();
+
+            await transaction.CommitAsync();
+            return ServiceResult.Success();
             await transaction.CommitAsync();
             return ServiceResult.Success();
         }
@@ -139,6 +189,7 @@ namespace FinnyApp.BLL.Services
         public async Task<List<Holding>> GetHoldingsAsync(int childId)
         {
             return await _context.HoldingTable
+                .AsNoTracking()
                 .Include(h => h.Asset)
                 .Where(h => h.ChildID == childId)
                 .OrderBy(h => h.Asset.Symbol)

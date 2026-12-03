@@ -16,6 +16,10 @@ namespace FinnyApp.DAL.Entities
         public required string PIN { get; set; }
 
         public int Finnies { get; set; }
+        public int ExperiencePoints { get; set; }
+        public int Level { get; set; } = 1;
+        public int CurrentStreak { get; set; }
+        public DateTime? LastApprovedAt { get; set; }
 
         public required Parent Parent { get; set; }
     }

@@ -49,6 +49,30 @@ namespace FinnyApp.DAL.Migrations
                     b.ToTable("AssetTable");
                 });
 
+            modelBuilder.Entity("FinnyApp.DAL.Entities.AssetPriceHistory", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<int>("AssetID")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("AssetID", "RecordedAt");
+
+                    b.ToTable("AssetPriceHistoryTable");
+                });
+
             modelBuilder.Entity("FinnyApp.DAL.Entities.Child", b =>
                 {
                     b.Property<int>("ID")
@@ -57,10 +81,22 @@ namespace FinnyApp.DAL.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
+                    b.Property<int>("CurrentStreak")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExperiencePoints")
+                        .HasColumnType("int");
+
                     b.Property<int>("Finnies")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasDefaultValue(0);
+
+                    b.Property<DateTime?>("LastApprovedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -82,6 +118,33 @@ namespace FinnyApp.DAL.Migrations
                     b.ToTable("ChildTable");
                 });
 
+            modelBuilder.Entity("FinnyApp.DAL.Entities.ChildBadge", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<DateTime>("AwardedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ChildID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("ChildID", "Code")
+                        .IsUnique();
+
+                    b.ToTable("ChildBadgeTable");
+                });
+
             modelBuilder.Entity("FinnyApp.DAL.Entities.ChildGoalProgress", b =>
                 {
                     b.Property<int>("ID")
@@ -101,9 +164,10 @@ namespace FinnyApp.DAL.Migrations
 
                     b.HasKey("ID");
 
-                    b.HasIndex("ChildID");
-
                     b.HasIndex("GoalID");
+
+                    b.HasIndex("ChildID", "GoalID")
+                        .IsUnique();
 
                     b.ToTable("ChildGoalProgressTable");
                 });
@@ -208,6 +272,9 @@ namespace FinnyApp.DAL.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
+                    b.Property<int?>("ChildID")
+                        .HasColumnType("int");
+
                     b.Property<int>("ParentID")
                         .HasColumnType("int");
 
@@ -219,6 +286,8 @@ namespace FinnyApp.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("ID");
+
+                    b.HasIndex("ChildID");
 
                     b.HasIndex("ParentID");
 
@@ -249,7 +318,8 @@ namespace FinnyApp.DAL.Migrations
 
                     b.HasIndex("AssetID");
 
-                    b.HasIndex("ChildID");
+                    b.HasIndex("ChildID", "AssetID")
+                        .IsUnique();
 
                     b.ToTable("HoldingTable");
                 });
@@ -368,6 +438,17 @@ namespace FinnyApp.DAL.Migrations
                     b.ToTable("TaskTable");
                 });
 
+            modelBuilder.Entity("FinnyApp.DAL.Entities.AssetPriceHistory", b =>
+                {
+                    b.HasOne("FinnyApp.DAL.Entities.Asset", "Asset")
+                        .WithMany()
+                        .HasForeignKey("AssetID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Asset");
+                });
+
             modelBuilder.Entity("FinnyApp.DAL.Entities.Child", b =>
                 {
                     b.HasOne("FinnyApp.DAL.Entities.Parent", "Parent")
@@ -377,6 +458,17 @@ namespace FinnyApp.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("FinnyApp.DAL.Entities.ChildBadge", b =>
+                {
+                    b.HasOne("FinnyApp.DAL.Entities.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Child");
                 });
 
             modelBuilder.Entity("FinnyApp.DAL.Entities.ChildGoalProgress", b =>
@@ -456,11 +548,17 @@ namespace FinnyApp.DAL.Migrations
 
             modelBuilder.Entity("FinnyApp.DAL.Entities.Goal", b =>
                 {
+                    b.HasOne("FinnyApp.DAL.Entities.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildID");
+
                     b.HasOne("FinnyApp.DAL.Entities.Parent", "Parent")
                         .WithMany()
                         .HasForeignKey("ParentID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Child");
 
                     b.Navigation("Parent");
                 });

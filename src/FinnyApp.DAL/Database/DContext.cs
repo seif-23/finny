@@ -17,6 +17,8 @@ namespace FinnyApp.DAL.Database
         public DbSet<Jar> JarTable { get; set; }
         public DbSet<Asset> AssetTable { get; set; }
         public DbSet<Holding> HoldingTable { get; set; }
+        public DbSet<ChildBadge> ChildBadgeTable { get; set; }
+        public DbSet<AssetPriceHistory> AssetPriceHistoryTable { get; set; }
 
         public DContext(DbContextOptions<DContext> options) : base(options)
         {
@@ -26,6 +28,21 @@ namespace FinnyApp.DAL.Database
         {
             base.OnModelCreating(modelBuilder);
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(DContext).Assembly);
+            modelBuilder.Entity<ChildGoalProgress>()
+                .HasIndex(progress => new { progress.ChildID, progress.GoalID })
+                .IsUnique();
+            modelBuilder.Entity<ChildBadge>()
+                .Property(badge => badge.Code)
+                .HasMaxLength(50)
+                .IsRequired();
+            modelBuilder.Entity<ChildBadge>()
+                .HasIndex(badge => new { badge.ChildID, badge.Code })
+                .IsUnique();
+            modelBuilder.Entity<AssetPriceHistory>()
+                .HasIndex(history => new { history.AssetID, history.RecordedAt });
+            modelBuilder.Entity<Holding>()
+                .HasIndex(holding => new { holding.ChildID, holding.AssetID })
+                .IsUnique();
         }
     }
 }
