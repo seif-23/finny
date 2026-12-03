@@ -77,5 +77,15 @@ namespace FinnyApp.BLL.Services
             return children;
         }
 
+        public async Task<List<Goal>> GetGoals(int childID)
+        {
+            var goals = await _context.GoalTable
+                .Join(_context.ChildTable, g => g.ParentID, c => c.ID, (g, c) => new { Goal = g, Child = c })
+                .Where(j => j.Child.ID == childID)
+                .Select(j => j.Goal)
+                .ToListAsync();
+            return goals;
+        }
+
     } 
 }

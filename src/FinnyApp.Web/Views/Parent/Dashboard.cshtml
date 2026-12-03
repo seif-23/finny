@@ -5,6 +5,10 @@
 
 @model FinnyApp.Web.ViewModels.DashboardViewModel;
 
+@{
+    var goals = Model.GetGoals.Goals;
+    var goalsArr = goals.ToArray();
+}
 
 @{
     ViewData["Title"] = "Family Setup";
@@ -442,21 +446,21 @@
                 </div>
 
                 <div>
-                    @for (var i = 0; i < childGoals.Length; i++)
+                    @for (var i = 0; i < goalsArr.Length; i++)
                     {
-                        var goal = childGoals[i];
-                        var isLast = i == childGoals.Length - 1;
+                        var goal = goalsArr[i];
+                        var isLast = i == goalsArr.Length - 1;
                         var rowPadding = isLast ? "padding-top: 0.85rem;" : "padding-block: 0.85rem; border-bottom: 1px solid var(--line);";
 
-                        if (editingGoalId == goal.Id)
+                        if (editingGoalId == goal.ID)
                         {
                             <form asp-action="UpdateGoal" asp-controller="Parent" method="post"
                                   style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; @rowPadding">
-                                <input type="hidden" name="GoalId" value="@goal.Id" />
+                                <input type="hidden" name="GoalId" value="@goal.ID" />
                                 <input type="hidden" name="ChildId" value="@selectedChild.Id" />
                                 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; flex: 1;">
                                     <input class="input" name="Title" type="text" value="@goal.Title" required style="flex: 1; min-width: 180px; height: 42px; padding: 0 0.75rem;" />
-                                    <input class="input" name="TargetAmount" type="number" min="1" step="1" value="@goal.Target" required style="width: 105px; height: 42px; padding: 0 0.75rem;" />
+                                    <input class="input" name="TargetAmount" type="number" min="1" step="1" value="@goal.FinTarget" required style="width: 105px; height: 42px; padding: 0 0.75rem;" />
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                                     <button type="submit" class="btn btn-sm btn-primary">Save</button>
@@ -470,15 +474,15 @@
                                 <div style="display: grid; gap: 0.35rem; flex: 1; min-width: 220px;">
                                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;">
                                         <strong>@goal.Title</strong>
-                                        <span class="hint">@goal.Saved / @goal.Target Finnies (@goal.Percent%)</span>
+                                        <span class="hint">@goal.ID / @goal.FinTarget Finnies (@goal.FinTarget%)</span>
                                     </div>
-                                    <div class="progress" style="max-width: 280px;"><span style="width: @(goal.Percent)%;"></span></div>
+                                    <div class="progress" style="max-width: 280px;"><span style="width: @(goal.FinTarget)%;"></span></div>
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <a class="btn btn-sm" asp-action="Dashboard" asp-controller="Parent" asp-route-childId="@selectedChild.Id" asp-route-editGoalId="@goal.Id">Edit</a>
+                                    <a class="btn btn-sm" asp-action="Dashboard" asp-controller="Parent" asp-route-childId="@child.ID" asp-route-editGoalId="@goal.ID">Edit</a>
                                     <form asp-action="DeleteGoal" asp-controller="Parent" method="post" style="margin: 0;">
-                                        <input type="hidden" name="GoalId" value="@goal.Id" />
-                                        <input type="hidden" name="ChildId" value="@selectedChild.Id" />
+                                        <input type="hidden" name="GoalId" value="@goal.ID" />
+                                        <input type="hidden" name="ChildId" value="@child.ID" />
                                         <button type="submit" class="btn btn-sm" style="border-color: var(--berry); color: var(--berry);">Delete</button>
                                     </form>
                                 </div>

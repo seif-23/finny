@@ -39,6 +39,7 @@ namespace FinnyApp.Web.Controllers
             var children = await _parentService.GetParentChildren(userId.Principal?.FindFirst(ClaimTypes.Name)?.Value ?? "0");
 
             model.GetChildren.Children = children;
+            model.GetGoals.Goals = await _parentService.GetGoals(childId);
 
             model.GetChildGoalProgress.ChildId = childId;
             return View(model);
