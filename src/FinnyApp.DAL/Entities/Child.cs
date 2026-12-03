@@ -18,5 +18,7 @@ namespace FinnyApp.DAL.Entities
         public int Finnies { get; set; }
 
         public required Parent Parent { get; set; }
+
+        public List<Jar> Jars { get; set; } = new List<Jar>();
     }
 }
