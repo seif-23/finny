@@ -111,4 +111,255 @@
   <data name="MyTasksTileDesc" xml:space="preserve"><value>شاهد ما طلب منك والدك إنجازه.</value></data>
   <data name="MyGoalsTile" xml:space="preserve"><value>أهدافي</value></data>
   <data name="MyGoalsTileDesc" xml:space="preserve"><value>شاهد مدى قربك من كل هدف.</value></data>
+  <data name="RewardsTab" xml:space="preserve"><value>المكافآت</value></data>
+  <data name="JarSettingsTab" xml:space="preserve"><value>إعدادات الحصالات</value></data>
+  <data name="MainNavigation" xml:space="preserve"><value>التنقل الرئيسي</value></data>
+  <data name="DashboardLede" xml:space="preserve"><value>ملخص النشاط الأسبوعي وحسابات أفراد عائلتك.</value></data>
+  <data name="DashboardTab" xml:space="preserve"><value>لوحة العائلة</value></data>
+  <data name="TransferTab" xml:space="preserve"><value>تحويل</value></data>
+  <data name="SandboxTab" xml:space="preserve"><value>سوق التدريب</value></data>
+  <data name="ParentSections" xml:space="preserve"><value>أقسام ولي الأمر</value></data>
+  <data name="ChildSections" xml:space="preserve"><value>أقسام الطفل</value></data>
+  <data name="LanguageSwitch" xml:space="preserve"><value>تغيير اللغة</value></data>
+  <data name="Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="WelcomeBack" xml:space="preserve"><value>مرحباً بعودتك</value></data>
+  <data name="LoginIntro" xml:space="preserve"><value>مهام عائلتك وأهدافها وعملات فيني في انتظارك.</value></data>
+  <data name="ParentLoginTitle" xml:space="preserve"><value>دخول ولي الأمر</value></data>
+  <data name="LoginPrompt" xml:space="preserve"><value>أدخل بريدك الإلكتروني وكلمة المرور للمتابعة.</value></data>
+  <data name="Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Password" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="ShowPassword" xml:space="preserve"><value>إظهار</value></data>
+  <data name="HidePassword" xml:space="preserve"><value>إخفاء</value></data>
+  <data name="LoginButton" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="AreYouAChild" xml:space="preserve"><value>هل أنت طفل؟</value></data>
+  <data name="ChildPinLogin" xml:space="preserve"><value>دخول الطفل برمز PIN</value></data>
+  <data name="NewToFinny" xml:space="preserve"><value>هل أنت جديد في فيني؟</value></data>
+  <data name="CreateAccount" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="JoinAsideTitle" xml:space="preserve"><value>ابدأ حصالة عائلتك</value></data>
+  <data name="JoinAsideText" xml:space="preserve"><value>أنشئ حساب ولي أمر، ثم أضف أطفالك ومهامهم وأهدافهم.</value></data>
+  <data name="CreateAccountTitle" xml:space="preserve"><value>أنشئ حسابك</value></data>
+  <data name="UnderAMinute" xml:space="preserve"><value>لن يستغرق الأمر دقيقة.</value></data>
+  <data name="YourName" xml:space="preserve"><value>اسمك</value></data>
+  <data name="AtLeastEightCharacters" xml:space="preserve"><value>8 أحرف على الأقل.</value></data>
+  <data name="AlreadyHaveAccount" xml:space="preserve"><value>لديك حساب بالفعل؟</value></data>
+  <data name="CreateAccountButton" xml:space="preserve"><value>إنشاء الحساب</value></data>
+  <data name="HomeTitle" xml:space="preserve"><value>المهام تصبح عملات</value></data>
+  <data name="InteractiveExample" xml:space="preserve"><value>مثال تفاعلي</value></data>
+  <data name="TrySampleFamily" xml:space="preserve"><value>جرّب المثال لهذه العائلة</value></data>
+  <data name="TodaysTask" xml:space="preserve"><value>مهمة اليوم</value></data>
+  <data name="DemoTask1" xml:space="preserve"><value>رتّب سريرك</value></data>
+  <data name="DemoTask2" xml:space="preserve"><value>أطعم القطة</value></data>
+  <data name="DemoTask3" xml:space="preserve"><value>جهّز حقيبتك المدرسية</value></data>
+  <data name="DemoTask4" xml:space="preserve"><value>اسقِ النباتات</value></data>
+  <data name="DemoTask5" xml:space="preserve"><value>جهّز المائدة</value></data>
+  <data name="DemoTask6" xml:space="preserve"><value>اقرأ لمدة 15 دقيقة</value></data>
+  <data name="MarkAsDoneDemo" xml:space="preserve"><value>تم الإنجاز</value></data>
+  <data name="GoalProgress" xml:space="preserve"><value>تقدم الهدف</value></data>
+  <data name="DemoGoalStatus" xml:space="preserve"><value>الهدف: دراجة. أُنجزت {0} من أصل {1} مهام.</value></data>
+  <data name="DemoGoalUnlocked" xml:space="preserve"><value>تم تحقيق هدف الدراجة! أُنجزت {0} من أصل {1} مهام.</value></data>
+  <data name="AllTasksDone" xml:space="preserve"><value>اكتملت جميع المهام</value></data>
+  <data name="StartOver" xml:space="preserve"><value>ابدأ من جديد</value></data>
+  <data name="HowItWorks" xml:space="preserve"><value>كيف يعمل التطبيق</value></data>
+  <data name="SetItUp" xml:space="preserve"><value>ابدأ الإعداد</value></data>
+  <data name="HomeStep1" xml:space="preserve"><value>أضف طفلك باستخدام رمز PIN من 4 أرقام، ثم اكتب مهام عائلتك وأهدافها.</value></data>
+  <data name="FinishTasks" xml:space="preserve"><value>أنجز المهام</value></data>
+  <data name="HomeStep2" xml:space="preserve"><value>يكسب طفلك عملات فيني عند إنجاز كل مهمة، ليرى نتيجة جهده.</value></data>
+  <data name="ReachTheGoal" xml:space="preserve"><value>حقق الهدف</value></data>
+  <data name="HomeStep3" xml:space="preserve"><value>يُحسب الهدف بعدد المهام المنجزة. وعند اكتمال العدد يتحقق الهدف.</value></data>
+  <data name="HomeCtaTitle" xml:space="preserve"><value>ابدأ حصالة عائلتك اليوم.</value></data>
+  <data name="HomeCtaButton" xml:space="preserve"><value>أنشئ عائلتك</value></data>
+  <data name="GoalsTitle" xml:space="preserve"><value>الأهداف</value></data>
+  <data name="GoalsLede" xml:space="preserve"><value>حدد أهداف إنجاز المهام لكل طفل وتابع التقدم المعتمد.</value></data>
+  <data name="CreateGoalHeading" xml:space="preserve"><value>إنشاء هدف</value></data>
+  <data name="GoalTitleLabel" xml:space="preserve"><value>عنوان الهدف</value></data>
+  <data name="ApprovedTasksToComplete" xml:space="preserve"><value>المهام المعتمدة المطلوبة</value></data>
+  <data name="CreateGoalButton" xml:space="preserve"><value>إنشاء الهدف</value></data>
+  <data name="FamilyGoals" xml:space="preserve"><value>أهداف العائلة</value></data>
+  <data name="ApprovedTasks" xml:space="preserve"><value>مهام معتمدة</value></data>
+  <data name="TaskTarget" xml:space="preserve"><value>عدد المهام المستهدف</value></data>
+  <data name="Update" xml:space="preserve"><value>تحديث</value></data>
+  <data name="Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="NoGoalsYet" xml:space="preserve"><value>لا توجد أهداف بعد</value></data>
+  <data name="CreateGoalForChild" xml:space="preserve"><value>أنشئ هدفاً لأحد أطفالك.</value></data>
+  <data name="AddChildFirst" xml:space="preserve"><value>أضف طفلاً أولاً</value></data>
+  <data name="AddChildForGoals" xml:space="preserve"><value>يمكنك إنشاء الأهداف بعد إضافة طفل.</value></data>
+  <data name="JarSettingsTitle" xml:space="preserve"><value>إعدادات الحصالات</value></data>
+  <data name="JarSettingsLede" xml:space="preserve"><value>حدد توزيع عملات فيني لكل طفل. يجب أن يكون مجموع النسب 100٪.</value></data>
+  <data name="CurrentBalances" xml:space="preserve"><value>الأرصدة الحالية</value></data>
+  <data name="UpdateAllocation" xml:space="preserve"><value>تحديث التوزيع</value></data>
+  <data name="SavePercent" xml:space="preserve"><value>ادخار ٪</value></data>
+  <data name="SpendPercent" xml:space="preserve"><value>إنفاق ٪</value></data>
+  <data name="GivePercent" xml:space="preserve"><value>عطاء ٪</value></data>
+  <data name="InvestPercent" xml:space="preserve"><value>استثمار ٪</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>حفظ الإعدادات</value></data>
+  <data name="JarSettingsAfterChild" xml:space="preserve"><value>ستظهر إعدادات الحصالات بعد إضافة طفل.</value></data>
+  <data name="RewardsTitle" xml:space="preserve"><value>المكافآت</value></data>
+  <data name="RewardsLede" xml:space="preserve"><value>أنشئ مكافآت يمكن لأطفالك استبدالها بعملات فيني.</value></data>
+  <data name="CreateReward" xml:space="preserve"><value>إنشاء مكافأة</value></data>
+  <data name="RewardName" xml:space="preserve"><value>اسم المكافأة</value></data>
+  <data name="FinniesCost" xml:space="preserve"><value>تكلفة عملات فيني</value></data>
+  <data name="CreateRewardButton" xml:space="preserve"><value>إنشاء المكافأة</value></data>
+  <data name="AvailableRewards" xml:space="preserve"><value>المكافآت المتاحة</value></data>
+  <data name="Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="NoRewardsYet" xml:space="preserve"><value>لا توجد مكافآت بعد</value></data>
+  <data name="CreateRewardForChildren" xml:space="preserve"><value>أنشئ مكافأة ليستبدلها أطفالك.</value></data>
+  <data name="MyGoals" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="GoalsYouAreWorkingTowards" xml:space="preserve"><value>الأهداف التي تعمل على تحقيقها.</value></data>
+  <data name="GoalComplete" xml:space="preserve"><value>اكتمل الهدف!</value></data>
+  <data name="YourGoalsAppearHere" xml:space="preserve"><value>ستظهر أهدافك هنا</value></data>
+  <data name="ChildGoalsEmpty" xml:space="preserve"><value>عندما يحدد لك ولي أمرك هدفاً، سترى مدى قربك من تحقيقه هنا.</value></data>
+  <data name="RewardShop" xml:space="preserve"><value>متجر المكافآت</value></data>
+  <data name="RewardShopLede" xml:space="preserve"><value>لديك {0} من عملات فيني. استبدل المكافآت من رصيد حصالة الإنفاق.</value></data>
+  <data name="Redeem" xml:space="preserve"><value>استبدال</value></data>
+  <data name="NoRewardsAvailable" xml:space="preserve"><value>لا توجد مكافآت متاحة</value></data>
+  <data name="AskParentToAddReward" xml:space="preserve"><value>اطلب من ولي أمرك إضافة مكافأة إلى المتجر.</value></data>
+  <data name="RedeemedRewards" xml:space="preserve"><value>مكافآتي المستبدلة</value></data>
+  <data name="TransferTitle" xml:space="preserve"><value>تحويل عملات فيني</value></data>
+  <data name="TransferLede" xml:space="preserve"><value>انقل عملات فيني بين حصالاتك. لا يمكن أن يصبح رصيد الحصالة سالباً.</value></data>
+  <data name="MakeTransfer" xml:space="preserve"><value>إجراء تحويل</value></data>
+  <data name="From" xml:space="preserve"><value>من</value></data>
+  <data name="To" xml:space="preserve"><value>إلى</value></data>
+  <data name="Amount" xml:space="preserve"><value>الكمية</value></data>
+  <data name="TransferButton" xml:space="preserve"><value>تحويل</value></data>
+  <data name="SandboxTitle" xml:space="preserve"><value>سوق الاستثمار التجريبي</value></data>
+  <data name="SandboxLede" xml:space="preserve"><value>استثمر عملات فيني من حصالة الاستثمار. تتغير الأسعار كل دقيقة في هذا السوق التدريبي.</value></data>
+  <data name="FinniesAvailableToInvest" xml:space="preserve"><value>عملات فيني متاحة للاستثمار</value></data>
+  <data name="PortfolioValue" xml:space="preserve"><value>قيمة المحفظة</value></data>
+  <data name="ProfitLoss" xml:space="preserve"><value>الربح/الخسارة</value></data>
+  <data name="AvailableAssets" xml:space="preserve"><value>الأصول المتاحة</value></data>
+  <data name="Price" xml:space="preserve"><value>السعر</value></data>
+  <data name="Risk" xml:space="preserve"><value>المخاطر</value></data>
+  <data name="PriceHistory" xml:space="preserve"><value>سجل الأسعار</value></data>
+  <data name="Holding" xml:space="preserve"><value>الكمية المملوكة</value></data>
+  <data name="BuyQuantity" xml:space="preserve"><value>كمية الشراء</value></data>
+  <data name="Buy" xml:space="preserve"><value>شراء</value></data>
+  <data name="SellQuantity" xml:space="preserve"><value>كمية البيع</value></data>
+  <data name="Sell" xml:space="preserve"><value>بيع</value></data>
+  <data name="InvestmentValue" xml:space="preserve"><value>قيمة الاستثمار</value></data>
+  <data name="ProfitLossShort" xml:space="preserve"><value>الربح/الخسارة</value></data>
+  <data name="TasksApprovedLast7Days" xml:space="preserve"><value>المهام المعتمدة خلال آخر 7 أيام</value></data>
+  <data name="EarnedLast7Days" xml:space="preserve"><value>المكتسب خلال آخر 7 أيام</value></data>
+  <data name="Children" xml:space="preserve"><value>الأطفال</value></data>
+  <data name="JarBalances" xml:space="preserve"><value>أرصدة الحصالات</value></data>
+  <data name="GoalProgressLabel" xml:space="preserve"><value>تقدم الهدف</value></data>
+  <data name="TasksApprovedThisWeek" xml:space="preserve"><value>مهام معتمدة هذا الأسبوع</value></data>
+  <data name="NoGoalsAssigned" xml:space="preserve"><value>لم يتم تعيين أهداف بعد.</value></data>
+  <data name="Investments" xml:space="preserve"><value>الاستثمارات</value></data>
+  <data name="NoChildrenYet" xml:space="preserve"><value>لا يوجد أطفال بعد</value></data>
+  <data name="AddChildToStart" xml:space="preserve"><value>أضف طفلاً لبدء متابعة تقدم العائلة.</value></data>
+  <data name="BackToHome" xml:space="preserve"><value>العودة إلى الرئيسية</value></data>
+  <data name="UnexpectedErrorTitle" xml:space="preserve"><value>حدث خطأ ما</value></data>
+  <data name="UnexpectedErrorText" xml:space="preserve"><value>حدث خطأ غير متوقع أثناء معالجة طلبك.</value></data>
+  <data name="TaskCreated" xml:space="preserve"><value>تم إنشاء المهمة وتعيينها.</value></data>
+  <data name="TaskUpdated" xml:space="preserve"><value>تم تحديث المهمة.</value></data>
+  <data name="TaskDeleted" xml:space="preserve"><value>تم حذف المهمة.</value></data>
+  <data name="TaskApprovedToast" xml:space="preserve"><value>تم اعتماد المهمة وإضافة عملات فيني.</value></data>
+  <data name="TaskRejectedToast" xml:space="preserve"><value>أُعيدت المهمة إلى الطفل.</value></data>
+  <data name="GoalCreatedToast" xml:space="preserve"><value>تم إنشاء الهدف.</value></data>
+  <data name="GoalUpdatedToast" xml:space="preserve"><value>تم تحديث الهدف.</value></data>
+  <data name="GoalDeletedToast" xml:space="preserve"><value>تم حذف الهدف.</value></data>
+  <data name="RewardCreatedToast" xml:space="preserve"><value>تم إنشاء المكافأة.</value></data>
+  <data name="RewardUpdatedToast" xml:space="preserve"><value>تم تحديث المكافأة.</value></data>
+  <data name="RewardDeletedToast" xml:space="preserve"><value>تم حذف المكافأة.</value></data>
+  <data name="JarUpdatedToast" xml:space="preserve"><value>تم تحديث توزيع الحصالات.</value></data>
+  <data name="RewardRedeemedToast" xml:space="preserve"><value>تم استبدال المكافأة.</value></data>
+  <data name="FinniesTransferredToast" xml:space="preserve"><value>تم تحويل عملات فيني.</value></data>
+  <data name="TaskSentForApprovalToast" xml:space="preserve"><value>أحسنت! أُرسلت مهمتك إلى ولي أمرك للموافقة.</value></data>
+  <data name="AssetBoughtToast" xml:space="preserve"><value>تم شراء الأصل.</value></data>
+  <data name="AssetSoldToast" xml:space="preserve"><value>تم بيع الأصل.</value></data>
+  <data name="TaskValidationError" xml:space="preserve"><value>يرجى تعبئة جميع حقول المهمة المطلوبة بشكل صحيح.</value></data>
+  <data name="GoalValidationError" xml:space="preserve"><value>يرجى إدخال عنوان هدف صحيح وعدد مهام صالح.</value></data>
+  <data name="SelectValidAssetQuantity" xml:space="preserve"><value>أدخل أصلاً وكمية صالحين.</value></data>
+  <data name="ChildOutsideFamily" xml:space="preserve"><value>الطفل المحدد لا ينتمي إلى عائلتك.</value></data>
+  <data name="RegistrationFailed" xml:space="preserve"><value>تعذر إكمال التسجيل.</value></data>
+  <data name="InvalidEmailPassword" xml:space="preserve"><value>البريد الإلكتروني أو كلمة المرور غير صحيحة.</value></data>
+  <data name="InvalidParentEmailPin" xml:space="preserve"><value>بريد ولي الأمر أو رمز PIN المكوّن من 4 أرقام غير صحيح.</value></data>
+  <data name="NameRequired" xml:space="preserve"><value>الاسم مطلوب.</value></data>
+  <data name="NameLengthJoin" xml:space="preserve"><value>يجب أن يتراوح الاسم بين حرفين و100 حرف.</value></data>
+  <data name="EmailRequired" xml:space="preserve"><value>البريد الإلكتروني مطلوب.</value></data>
+  <data name="EmailInvalid" xml:space="preserve"><value>يرجى إدخال عنوان بريد إلكتروني صالح.</value></data>
+  <data name="EmailMaxLength" xml:space="preserve"><value>يجب ألا يتجاوز البريد الإلكتروني 100 حرف.</value></data>
+  <data name="PasswordRequired" xml:space="preserve"><value>كلمة المرور مطلوبة.</value></data>
+  <data name="PasswordMinLength" xml:space="preserve"><value>يجب ألا تقل كلمة المرور عن 8 أحرف.</value></data>
+  <data name="ChildNameRequired" xml:space="preserve"><value>اسم الطفل مطلوب.</value></data>
+  <data name="ChildNameMaxLength" xml:space="preserve"><value>يجب ألا يتجاوز الاسم 100 حرف.</value></data>
+  <data name="PinRequired" xml:space="preserve"><value>رمز PIN المكوّن من 4 أرقام مطلوب.</value></data>
+  <data name="PinExactLength" xml:space="preserve"><value>يجب أن يتكون رمز PIN من 4 أرقام بالضبط.</value></data>
+  <data name="GoalTitleRequired" xml:space="preserve"><value>عنوان الهدف مطلوب.</value></data>
+  <data name="TitleMaxLength" xml:space="preserve"><value>يجب ألا يتجاوز العنوان 200 حرف.</value></data>
+  <data name="TasksAtLeastOne" xml:space="preserve"><value>يجب أن يكون عدد المهام المطلوبة واحداً على الأقل.</value></data>
+  <data name="SelectChildError" xml:space="preserve"><value>يرجى اختيار طفل.</value></data>
+  <data name="TaskTitleRequired" xml:space="preserve"><value>عنوان المهمة مطلوب.</value></data>
+  <data name="TaskDescriptionRequired" xml:space="preserve"><value>وصف المهمة مطلوب.</value></data>
+  <data name="DescriptionMaxLength" xml:space="preserve"><value>يجب ألا يتجاوز الوصف 1000 حرف.</value></data>
+  <data name="RewardAtLeastZero" xml:space="preserve"><value>يجب ألا تقل المكافأة عن صفر من عملات فيني.</value></data>
+  <data name="ParentEmailRequired" xml:space="preserve"><value>بريد ولي الأمر الإلكتروني مطلوب.</value></data>
+  <data name="PinIsRequired" xml:space="preserve"><value>رمز PIN مطلوب.</value></data>
+  <data name="Level" xml:space="preserve"><value>المستوى</value></data>
+  <data name="ExperiencePoints" xml:space="preserve"><value>نقطة خبرة</value></data>
+  <data name="DayStreak" xml:space="preserve"><value>يوم متواصل</value></data>
+  <data name="LevelProgress" xml:space="preserve"><value>التقدم في المستوى</value></data>
+  <data name="TransferBetweenJars" xml:space="preserve"><value>التحويل بين الحصالات</value></data>
+  <data name="Badges" xml:space="preserve"><value>الشارات</value></data>
+  <data name="Utc" xml:space="preserve"><value>التوقيت العالمي المنسق</value></data>
+  <data name="ChildAddedToast" xml:space="preserve"><value>تمت إضافة {0} إلى عائلتك.</value></data>
+  <data name="This email is already registered." xml:space="preserve"><value>هذا البريد الإلكتروني مسجل بالفعل.</value></data>
+  <data name="Parent account was not found." xml:space="preserve"><value>لم يتم العثور على حساب ولي الأمر.</value></data>
+  <data name="Child name is required." xml:space="preserve"><value>اسم الطفل مطلوب.</value></data>
+  <data name="PIN must be exactly 4 digits." xml:space="preserve"><value>يجب أن يتكون رمز PIN من 4 أرقام بالضبط.</value></data>
+  <data name="This PIN is already assigned to another child." xml:space="preserve"><value>رمز PIN هذا مستخدم لطفل آخر بالفعل.</value></data>
+  <data name="Selected child does not belong to your family." xml:space="preserve"><value>الطفل المحدد لا ينتمي إلى عائلتك.</value></data>
+  <data name="Reward amount cannot be negative." xml:space="preserve"><value>لا يمكن أن تكون المكافأة سالبة.</value></data>
+  <data name="Task was not found." xml:space="preserve"><value>لم يتم العثور على المهمة.</value></data>
+  <data name="Task submission was not found." xml:space="preserve"><value>لم يتم العثور على إرسال المهمة.</value></data>
+  <data name="Only completed tasks waiting for approval can be approved." xml:space="preserve"><value>يمكن اعتماد المهام المكتملة التي تنتظر الموافقة فقط.</value></data>
+  <data name="Child account was not found." xml:space="preserve"><value>لم يتم العثور على حساب الطفل.</value></data>
+  <data name="Only completed tasks waiting for approval can be rejected." xml:space="preserve"><value>يمكن رفض المهام المكتملة التي تنتظر الموافقة فقط.</value></data>
+  <data name="Reward title is required." xml:space="preserve"><value>اسم المكافأة مطلوب.</value></data>
+  <data name="Reward cost must be greater than zero." xml:space="preserve"><value>يجب أن تكون تكلفة المكافأة أكبر من صفر.</value></data>
+  <data name="Reward was not found." xml:space="preserve"><value>لم يتم العثور على المكافأة.</value></data>
+  <data name="Goal title is required and must be 200 characters or fewer." xml:space="preserve"><value>عنوان الهدف مطلوب ويجب ألا يتجاوز 200 حرف.</value></data>
+  <data name="Goal target must be at least 1 task." xml:space="preserve"><value>يجب أن يكون الهدف مهمة واحدة على الأقل.</value></data>
+  <data name="Provide a valid goal title and a positive task target." xml:space="preserve"><value>أدخل عنوان هدف صالحاً وعدداً موجباً للمهام.</value></data>
+  <data name="This task cannot be marked as done in its current state." xml:space="preserve"><value>لا يمكن تحديد هذه المهمة كمكتملة في حالتها الحالية.</value></data>
+  <data name="Not enough Finnies to redeem this reward." xml:space="preserve"><value>لا تملك ما يكفي من عملات فيني لاستبدال هذه المكافأة.</value></data>
+  <data name="Jar percentages must be non-negative and total exactly 100%." xml:space="preserve"><value>يجب ألا تكون نسب الحصالات سالبة وأن يكون مجموعها 100٪ تماماً.</value></data>
+  <data name="Child jars could not be loaded." xml:space="preserve"><value>تعذر تحميل حصالات الطفل.</value></data>
+  <data name="Select valid source and destination jars." xml:space="preserve"><value>اختر حصالة مصدر وحصالة وجهة صالحتين.</value></data>
+  <data name="Transfer amount must be greater than zero." xml:space="preserve"><value>يجب أن تكون كمية التحويل أكبر من صفر.</value></data>
+  <data name="Source and destination jars must be different." xml:space="preserve"><value>يجب أن تكون حصالة المصدر مختلفة عن حصالة الوجهة.</value></data>
+  <data name="Jar account was not found." xml:space="preserve"><value>لم يتم العثور على حساب الحصالة.</value></data>
+  <data name="The source jar does not have enough Finnies." xml:space="preserve"><value>لا تحتوي حصالة المصدر على عملات فيني كافية.</value></data>
+  <data name="Quantity must be greater than zero." xml:space="preserve"><value>يجب أن تكون الكمية أكبر من صفر.</value></data>
+  <data name="Child or asset was not found." xml:space="preserve"><value>لم يتم العثور على الطفل أو الأصل.</value></data>
+  <data name="Invest jar was not found." xml:space="preserve"><value>لم يتم العثور على حصالة الاستثمار.</value></data>
+  <data name="The Invest jar does not have enough Finnies." xml:space="preserve"><value>لا تحتوي حصالة الاستثمار على عملات فيني كافية.</value></data>
+  <data name="Not enough holdings to sell." xml:space="preserve"><value>لا تملك كمية كافية للبيع.</value></data>
+  <data name="Child's name is required." xml:space="preserve"><value>اسم الطفل مطلوب.</value></data>
+  <data name="Name must be 100 characters or fewer." xml:space="preserve"><value>يجب ألا يتجاوز الاسم 100 حرف.</value></data>
+  <data name="4-digit PIN is required." xml:space="preserve"><value>رمز PIN المكوّن من 4 أرقام مطلوب.</value></data>
+  <data name="Name is required." xml:space="preserve"><value>الاسم مطلوب.</value></data>
+  <data name="Name must be between 2 and 100 characters." xml:space="preserve"><value>يجب أن يتراوح الاسم بين حرفين و100 حرف.</value></data>
+  <data name="Email is required." xml:space="preserve"><value>البريد الإلكتروني مطلوب.</value></data>
+  <data name="Please enter a valid email address." xml:space="preserve"><value>يرجى إدخال عنوان بريد إلكتروني صالح.</value></data>
+  <data name="Email must be 100 characters or fewer." xml:space="preserve"><value>يجب ألا يتجاوز البريد الإلكتروني 100 حرف.</value></data>
+  <data name="Password is required." xml:space="preserve"><value>كلمة المرور مطلوبة.</value></data>
+  <data name="Password must be at least 8 characters." xml:space="preserve"><value>يجب ألا تقل كلمة المرور عن 8 أحرف.</value></data>
+  <data name="Goal title is required." xml:space="preserve"><value>عنوان الهدف مطلوب.</value></data>
+  <data name="Title must be 200 characters or fewer." xml:space="preserve"><value>يجب ألا يتجاوز العنوان 200 حرف.</value></data>
+  <data name="Tasks to finish must be at least 1." xml:space="preserve"><value>يجب إكمال مهمة واحدة على الأقل.</value></data>
+  <data name="Task title is required." xml:space="preserve"><value>عنوان المهمة مطلوب.</value></data>
+  <data name="Task description is required." xml:space="preserve"><value>وصف المهمة مطلوب.</value></data>
+  <data name="Description must be 1000 characters or fewer." xml:space="preserve"><value>يجب ألا يتجاوز الوصف 1000 حرف.</value></data>
+  <data name="Reward must be 0 or more Finnies." xml:space="preserve"><value>يجب ألا تقل المكافأة عن صفر من عملات فيني.</value></data>
+  <data name="Parent email is required." xml:space="preserve"><value>بريد ولي الأمر الإلكتروني مطلوب.</value></data>
+  <data name="PIN is required." xml:space="preserve"><value>رمز PIN مطلوب.</value></data>
+  <data name="Goal was not found." xml:space="preserve"><value>لم يتم العثور على الهدف.</value></data>
+  <data name="Please select an asset." xml:space="preserve"><value>يرجى اختيار أصل.</value></data>
+  <data name="Quantity must be between 0.01 and 1000000." xml:space="preserve"><value>يجب أن تتراوح الكمية بين 0.01 و1000000.</value></data>
+  <data name="Task ID must be positive." xml:space="preserve"><value>يجب أن يكون رقم المهمة موجباً.</value></data>
+  <data name="Please select a source jar." xml:space="preserve"><value>يرجى اختيار حصالة المصدر.</value></data>
+  <data name="Please select a destination jar." xml:space="preserve"><value>يرجى اختيار حصالة الوجهة.</value></data>
+  <data name="Please select a child." xml:space="preserve"><value>يرجى اختيار طفل.</value></data>
+  <data name="Transfer amount must be at least 1." xml:space="preserve"><value>يجب ألا تقل كمية التحويل عن 1.</value></data>
 </root>

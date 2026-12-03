@@ -512,3 +512,24 @@ select.input { min-height: 3.15rem; }
 [dir="rtl"] .nav-user {
     text-align: start;
 }
+
+html[lang="ar"] body {
+    font-family: Tahoma, Arial, sans-serif;
+}
+
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] h3,
+html[lang="ar"] .task-title {
+    letter-spacing: normal;
+}
+
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="number"],
+[dir="rtl"] .input-pin {
+    direction: ltr;
+}
+
+[dir="rtl"] .input-pin {
+    text-align: center;
+}

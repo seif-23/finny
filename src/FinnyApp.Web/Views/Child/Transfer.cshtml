@@ -1,28 +1,44 @@
 @model FinnyApp.Web.Models.ModelViews.JarTransferViewModel
 @{
-    ViewData["Title"] = "Transfer Finnies";
+    ViewData["Title"] = L["TransferTitle"].Value;
 }
 <header class="page-head">
-    <h1>Transfer Finnies</h1>
-    <p class="lede">Move Finnies between your jars. Transfers cannot make a jar balance negative.</p>
+    <h1>@L["TransferTitle"]</h1>
+    <p class="lede">@L["TransferLede"]</p>
 </header>
 <partial name="_ChildTabs" />
 <section class="card">
-    <h2>Current balances</h2>
+    <h2>@L["CurrentBalances"]</h2>
     <div class="cards">
         @foreach (var jar in Model.Jars)
         {
-            <article class="card"><h3>@jar.Type</h3><p>@jar.Balance Finnies</p></article>
+            <article class="card"><h3>@L["Jar" + jar.Type]</h3><p>@jar.Balance @L["Finnies"]</p></article>
         }
     </div>
 </section>
 <section class="section card">
-    <h2>Make a transfer</h2>
+    <h2>@L["MakeTransfer"]</h2>
     <form class="form" asp-controller="Child" asp-action="Transfer" method="post">
         <div asp-validation-summary="ModelOnly" class="field-error"></div>
-        <div class="field"><label asp-for="Source">From</label><select class="input" asp-for="Source" asp-items="Html.GetEnumSelectList<FinnyApp.DAL.Entities.JarType>()"></select></div>
-        <div class="field"><label asp-for="Destination">To</label><select class="input" asp-for="Destination" asp-items="Html.GetEnumSelectList<FinnyApp.DAL.Entities.JarType>()"></select></div>
-        <div class="field"><label asp-for="Amount">Amount</label><input class="input" asp-for="Amount" type="number" min="1" required /><span asp-validation-for="Amount" class="field-error"></span></div>
-        <button class="btn btn-primary" type="submit">Transfer</button>
+        <div class="field">
+            <label asp-for="Source">@L["From"]</label>
+            <select class="input" asp-for="Source">
+                @foreach (var jarType in Enum.GetValues<JarType>())
+                {
+                    <option value="@jarType">@L["Jar" + jarType]</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label asp-for="Destination">@L["To"]</label>
+            <select class="input" asp-for="Destination">
+                @foreach (var jarType in Enum.GetValues<JarType>())
+                {
+                    <option value="@jarType">@L["Jar" + jarType]</option>
+                }
+            </select>
+        </div>
+        <div class="field"><label asp-for="Amount">@L["Amount"]</label><input class="input" asp-for="Amount" type="number" min="1" required /><span asp-validation-for="Amount" class="field-error"></span></div>
+        <button class="btn btn-primary" type="submit">@L["TransferButton"]</button>
     </form>
 </section>

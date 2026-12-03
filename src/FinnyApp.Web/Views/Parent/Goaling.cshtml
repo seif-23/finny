@@ -1,25 +1,25 @@
 @model FinnyApp.Web.Models.ModelViews.GoalManagementViewModel
 @{
-    ViewData["Title"] = "Goals";
+    ViewData["Title"] = L["GoalsTitle"].Value;
 }
 <header class="page-head">
-    <h1>Goals</h1>
-    <p class="lede">Set task-completion goals for each child and track approved progress.</p>
+    <h1>@L["GoalsTitle"]</h1>
+    <p class="lede">@L["GoalsLede"]</p>
 </header>
 <partial name="_ParentTabs" />
 @if (Model.Children.Count > 0)
 {
     <section class="card">
-        <h2>Create a goal</h2>
+        <h2>@L["CreateGoalHeading"]</h2>
         <form class="form" asp-controller="Parent" asp-action="CreateGoal" method="post">
-            <div class="field"><label for="Title">Goal title</label><input class="input" id="Title" name="Title" maxlength="200" required /></div>
-            <div class="field"><label for="Amount">Approved tasks to complete</label><input class="input" id="Amount" name="Amount" type="number" min="1" value="1" required /></div>
-            <div class="field"><label for="ChildId">Child</label><select class="input" id="ChildId" name="ChildId" required><option value="">Select a child</option>@foreach (var child in Model.Children){<option value="@child.ID">@child.Name</option>}</select></div>
-            <button class="btn btn-primary" type="submit">Create goal</button>
+            <div class="field"><label for="Title">@L["GoalTitleLabel"]</label><input class="input" id="Title" name="Title" maxlength="200" required /></div>
+            <div class="field"><label for="Amount">@L["ApprovedTasksToComplete"]</label><input class="input" id="Amount" name="Amount" type="number" min="1" value="1" required /></div>
+            <div class="field"><label for="ChildId">@L["ChildLabel"]</label><select class="input" id="ChildId" name="ChildId" required><option value="">@L["SelectChild"]</option>@foreach (var child in Model.Children){<option value="@child.ID">@child.Name</option>}</select></div>
+            <button class="btn btn-primary" type="submit">@L["CreateGoalButton"]</button>
         </form>
     </section>
     <section class="section">
-        <h2>Family goals</h2>
+        <h2>@L["FamilyGoals"]</h2>
         @if (Model.Goals.Count > 0)
         {
             <div class="cards">
@@ -28,27 +28,27 @@
                     var percent = item.Goal.TaskAmountToFinish == 0 ? 0 : Math.Min(100, item.TasksProgress * 100 / item.Goal.TaskAmountToFinish);
                     <article class="card">
                         <h3>@item.Goal.Title</h3>
-                        <p>@item.Child.Name: @item.TasksProgress / @item.Goal.TaskAmountToFinish approved tasks</p>
+                        <p>@item.Child.Name: @item.TasksProgress / @item.Goal.TaskAmountToFinish @L["ApprovedTasks"]</p>
                         <div class="progress" role="progressbar" aria-label="@item.Goal.Title" aria-valuemin="0" aria-valuemax="@item.Goal.TaskAmountToFinish" aria-valuenow="@item.TasksProgress"><span style="width:@percent%"></span></div>
                         <form class="form task-status" asp-controller="Parent" asp-action="UpdateGoal" method="post">
                             <input type="hidden" name="goalId" value="@item.GoalID" />
-                            <div class="field"><label for="title-@item.GoalID">Title</label><input class="input" id="title-@item.GoalID" name="title" value="@item.Goal.Title" maxlength="200" required /></div>
-                            <div class="field"><label for="amount-@item.GoalID">Task target</label><input class="input" id="amount-@item.GoalID" name="amount" type="number" min="1" value="@item.Goal.TaskAmountToFinish" required /></div>
-                            <div class="field"><label for="child-@item.GoalID">Child</label><select class="input" id="child-@item.GoalID" name="childId" required>@foreach (var child in Model.Children){<option value="@child.ID" selected="@(child.ID == item.ChildID)">@child.Name</option>}</select></div>
-                            <button class="btn btn-primary btn-sm" type="submit">Update</button>
+                            <div class="field"><label for="title-@item.GoalID">@L["GoalTitleLabel"]</label><input class="input" id="title-@item.GoalID" name="title" value="@item.Goal.Title" maxlength="200" required /></div>
+                            <div class="field"><label for="amount-@item.GoalID">@L["TaskTarget"]</label><input class="input" id="amount-@item.GoalID" name="amount" type="number" min="1" value="@item.Goal.TaskAmountToFinish" required /></div>
+                            <div class="field"><label for="child-@item.GoalID">@L["ChildLabel"]</label><select class="input" id="child-@item.GoalID" name="childId" required>@foreach (var child in Model.Children){<option value="@child.ID" selected="@(child.ID == item.ChildID)">@child.Name</option>}</select></div>
+                            <button class="btn btn-primary btn-sm" type="submit">@L["Update"]</button>
                         </form>
-                        <form class="task-delete-form" asp-controller="Parent" asp-action="DeleteGoal" method="post"><input type="hidden" name="goalId" value="@item.GoalID" /><button class="btn btn-sm" type="submit">Delete</button></form>
+                        <form class="task-delete-form" asp-controller="Parent" asp-action="DeleteGoal" method="post"><input type="hidden" name="goalId" value="@item.GoalID" /><button class="btn btn-sm" type="submit">@L["Delete"]</button></form>
                     </article>
                 }
             </div>
         }
         else
         {
-            <div class="empty"><h2>No goals yet</h2><p>Create a goal for one of your children.</p></div>
+            <div class="empty"><h2>@L["NoGoalsYet"]</h2><p>@L["CreateGoalForChild"]</p></div>
         }
     </section>
 }
 else
 {
-    <div class="empty"><h2>Add a child first</h2><p>Goals can be created after you add a child.</p></div>
+    <div class="empty"><h2>@L["AddChildFirst"]</h2><p>@L["AddChildForGoals"]</p></div>
 }

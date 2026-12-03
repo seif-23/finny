@@ -4,7 +4,7 @@ namespace FinnyApp.Web.Models.ModelViews
 {
     public class EditTaskViewModel
     {
-        [Range(1, int.MaxValue)]
+        [Range(1, int.MaxValue, ErrorMessage = "Task ID must be positive.")]
         public int TaskId { get; set; }
 
         [Required(ErrorMessage = "Task title is required.")]

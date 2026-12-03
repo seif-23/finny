@@ -34,9 +34,10 @@
         btn.addEventListener('click', function () {
             var show = input.type === 'password';
             input.type = show ? 'text' : 'password';
-            btn.textContent = show ? 'Hide' : 'Show';
+            var label = show ? btn.getAttribute('data-hide-label') : btn.getAttribute('data-show-label');
+            btn.textContent = label;
             btn.setAttribute('aria-pressed', String(show));
-            btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            btn.setAttribute('aria-label', label);
         });
     });
 
@@ -94,14 +95,7 @@
     var demo = document.querySelector('[data-demo]');
     if (demo) {
         var SVG_NS = 'http://www.w3.org/2000/svg';
-        var tasks = [
-            'Make your bed',
-            'Feed the cat',
-            'Pack your school bag',
-            'Water the plants',
-            'Set the table',
-            'Read for 15 minutes'
-        ];
+        var tasks = JSON.parse(demo.getAttribute('data-tasks') || '[]');
         // Where each coin lands inside the jar (x, y, tilt).
         var spots = [
             [46, 194, -6], [90, 196, 4], [134, 194, 7],
@@ -122,17 +116,23 @@
         var progress = demo.querySelector('[data-demo-progress]');
         var bar = progress.querySelector('span');
         var status = demo.querySelector('[data-demo-status]');
+        var taskDoneLabel = demo.getAttribute('data-task-done');
+        var allDoneLabel = demo.getAttribute('data-all-done');
+        var startOverLabel = demo.getAttribute('data-start-over');
+        var goalStatusTemplate = demo.getAttribute('data-goal-status');
+        var goalUnlockedTemplate = demo.getAttribute('data-goal-unlocked');
+        var formatStatus = function (template) {
+            return template.replace('{0}', done).replace('{1}', goal);
+        };
 
         var render = function () {
             balance.textContent = String(done * reward);
             bar.style.width = (done / goal * 100) + '%';
             progress.setAttribute('aria-valuenow', String(done));
             var finished = done >= goal;
-            taskEl.textContent = finished ? 'All tasks done' : tasks[done % tasks.length];
-            button.textContent = finished ? 'Start over' : 'Mark as done';
-            status.textContent = finished
-                ? 'Scooter unlocked! ' + done + ' of ' + goal + ' tasks done.'
-                : 'Goal: Scooter. ' + done + ' of ' + goal + ' tasks done.';
+            taskEl.textContent = finished ? allDoneLabel : tasks[done % tasks.length];
+            button.textContent = finished ? startOverLabel : taskDoneLabel;
+            status.textContent = formatStatus(finished ? goalUnlockedTemplate : goalStatusTemplate);
         };
 
         var dropCoin = function (index) {

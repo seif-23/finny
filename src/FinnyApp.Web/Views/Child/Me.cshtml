@@ -16,8 +16,8 @@
     <div>
         <h2>@Model.Child.Finnies @L["Finnies"]</h2>
         <p>@L["TasksToDo"]: @Model.AssignedCount &middot; @L["WaitingForApprovalCount"]: @Model.PendingApprovalCount &middot; @L["ApprovedCountLabel"]: @Model.ApprovedCount</p>
-        <p>Level @Model.Child.Level · @Model.Child.ExperiencePoints XP · @Model.Child.CurrentStreak day streak</p>
-        <div class="progress" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@(Model.Child.ExperiencePoints % 100)"><span style="width:@(Model.Child.ExperiencePoints % 100)%"></span></div>
+        <p>@L["Level"] @Model.Child.Level · @Model.Child.ExperiencePoints @L["ExperiencePoints"] · @Model.Child.CurrentStreak @L["DayStreak"]</p>
+        <div class="progress" role="progressbar" aria-label="@L["LevelProgress"]" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@(Model.Child.ExperiencePoints % 100)"><span style="width:@(Model.Child.ExperiencePoints % 100)%"></span></div>
     </div>
 </section>
 
@@ -66,16 +66,16 @@
         </article>
     </div>
     <div class="hero-actions">
-        <a class="btn btn-sm" href="~/Me/Transfer">Transfer between jars</a>
-        <a class="btn btn-sm" href="~/Me/Sandbox">Investment sandbox</a>
-        <a class="btn btn-sm" href="~/Me/Rewards">Reward shop</a>
+        <a class="btn btn-sm" href="~/Me/Transfer">@L["TransferBetweenJars"]</a>
+        <a class="btn btn-sm" href="~/Me/Sandbox">@L["SandboxTitle"]</a>
+        <a class="btn btn-sm" href="~/Me/Rewards">@L["RewardShop"]</a>
     </div>
 </section>
 
 @if (Model.Badges.Count > 0)
 {
     <section class="section">
-        <h2>Badges</h2>
+        <h2>@L["Badges"]</h2>
         <div class="cards">
             @foreach (var badge in Model.Badges)
             {
@@ -95,7 +95,7 @@
                 <article class="card">
                     <h3>+@tx.Amount @L["Finnies"]</h3>
                     <p>@tx.Description</p>
-                    <p class="hint">@tx.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</p>
+                    <p class="hint">@tx.CreatedAt.ToString("yyyy-MM-dd HH:mm") @L["Utc"]</p>
                 </article>
             }
         </div>

@@ -49,7 +49,7 @@
             <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="header-menu">@L["NavMenu"]</button>
 
             <div class="header-menu" id="header-menu">
-                <nav class="nav" aria-label="Main">
+                <nav class="nav" aria-label="@L["MainNavigation"]">
                     <a class="nav-link@(onHome ? " is-active" : "")" href="~/" aria-current="@(onHome ? "page" : null)">@L["NavHome"]</a>
                     <a class="nav-link@(onParents ? " is-active" : "")" href="~/Admin" aria-current="@(onParents ? "page" : null)">@L["NavParents"]</a>
                     <a class="nav-link@(onKids ? " is-active" : "")" href="~/Me" aria-current="@(onKids ? "page" : null)">@L["NavKids"]</a>
@@ -58,7 +58,7 @@
                     <form class="header-form" asp-controller="Global" asp-action="SetLanguage" method="post">
                         <input type="hidden" name="culture" value="@targetCulture" />
                         <input type="hidden" name="returnUrl" value="@returnUrl" />
-                        <button type="submit" class="btn btn-sm" aria-label="Switch language">@L["SwitchLang"]</button>
+                        <button type="submit" class="btn btn-sm" aria-label="@L["LanguageSwitch"]">@L["SwitchLang"]</button>
                     </form>
 
                     @if (isAuthenticated)
@@ -86,14 +86,14 @@
         {
             <div class="toast toast-success" role="status" data-toast>
                 <span>@toastSuccess</span>
-                <button type="button" class="toast-close" data-toast-close aria-label="Close">&times;</button>
+                <button type="button" class="toast-close" data-toast-close aria-label="@L["Close"]">&times;</button>
             </div>
         }
         @if (TempData["ErrorMessage"] is string toastError)
         {
             <div class="toast toast-error" role="alert" data-toast>
                 <span>@toastError</span>
-                <button type="button" class="toast-close" data-toast-close aria-label="Close">&times;</button>
+                <button type="button" class="toast-close" data-toast-close aria-label="@L["Close"]">&times;</button>
             </div>
         }
     </div>

@@ -2,6 +2,7 @@ using FinnyApp.BLL.Services;
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Entities;
 using FinnyApp.Web;
+using FinnyApp.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;

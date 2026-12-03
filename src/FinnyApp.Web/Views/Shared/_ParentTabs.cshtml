@@ -2,11 +2,11 @@
     var path = (Context.Request.Path.Value ?? "/").TrimEnd('/');
     bool On(string p) => path.Equals(p, StringComparison.OrdinalIgnoreCase);
 }
-<nav class="tabs" aria-label="Parent sections">
+<nav class="tabs" aria-label="@L["ParentSections"]">
     <a class="tab@(On("/Admin") ? " is-active" : "")" href="~/Admin" aria-current="@(On("/Admin") ? "page" : null)">@L["TabFamilySetup"]</a>
     <a class="tab@(On("/Admin/Tasking") ? " is-active" : "")" href="~/Admin/Tasking" aria-current="@(On("/Admin/Tasking") ? "page" : null)">@L["TabTasks"]</a>
     <a class="tab@(On("/Admin/Goaling") ? " is-active" : "")" href="~/Admin/Goaling" aria-current="@(On("/Admin/Goaling") ? "page" : null)">@L["TabGoals"]</a>
-    <a class="tab@(On("/Admin/Rewards") ? " is-active" : "")" href="~/Admin/Rewards" aria-current="@(On("/Admin/Rewards") ? "page" : null)">Rewards</a>
-    <a class="tab@(On("/Admin/Jars") ? " is-active" : "")" href="~/Admin/Jars" aria-current="@(On("/Admin/Jars") ? "page" : null)">Jar settings</a>
-    <a class="tab@(On("/Admin/Dashboard") ? " is-active" : "")" href="~/Admin/Dashboard" aria-current="@(On("/Admin/Dashboard") ? "page" : null)">Dashboard</a>
+    <a class="tab@(On("/Admin/Rewards") ? " is-active" : "")" href="~/Admin/Rewards" aria-current="@(On("/Admin/Rewards") ? "page" : null)">@L["RewardsTab"]</a>
+    <a class="tab@(On("/Admin/Jars") ? " is-active" : "")" href="~/Admin/Jars" aria-current="@(On("/Admin/Jars") ? "page" : null)">@L["JarSettingsTab"]</a>
+    <a class="tab@(On("/Admin/Dashboard") ? " is-active" : "")" href="~/Admin/Dashboard" aria-current="@(On("/Admin/Dashboard") ? "page" : null)">@L["DashboardTab"]</a>
 </nav>

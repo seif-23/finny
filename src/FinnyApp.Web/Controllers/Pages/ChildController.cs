@@ -1,9 +1,11 @@
-using System.Security.Claims;
 using FinnyApp.BLL.Services;
 using FinnyApp.DAL.Entities;
+using FinnyApp.Web;
 using FinnyApp.Web.Models.ModelViews;
+using FinnyApp.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace FinnyApp.Web.Controllers.Pages
 {
@@ -15,20 +17,25 @@ namespace FinnyApp.Web.Controllers.Pages
         private readonly SandboxService _sandboxService;
         private readonly GamificationService _gamificationService;
         private readonly ICurrentUserService _currentUser;
+        private readonly IStringLocalizer<SharedResource> _localizer;
 
         public ChildController(
             ChildService childService,
             JarService jarService,
             SandboxService sandboxService,
             GamificationService gamificationService,
-            ICurrentUserService currentUser)
+            ICurrentUserService currentUser,
+            IStringLocalizer<SharedResource> localizer)
         {
             _childService = childService;
             _jarService = jarService;
             _sandboxService = sandboxService;
             _gamificationService = gamificationService;
             _currentUser = currentUser;
+            _localizer = localizer;
         }
+
+        private string LocalizeError(string? message) => _localizer[message ?? "UnexpectedErrorText"].Value;
 
         private int GetChildId() => _currentUser.UserId
             ?? throw new InvalidOperationException("Authenticated child ID claim is missing.");
@@ -82,11 +89,11 @@ namespace FinnyApp.Web.Controllers.Pages
 
             if (!result.Succeeded)
             {
-                TempData["ErrorMessage"] = result.ErrorMessage;
+                TempData["ErrorMessage"] = LocalizeError(result.ErrorMessage);
             }
             else
             {
-                TempData["SuccessMessage"] = "Great job! Your task was sent to your parent for approval.";
+                TempData["SuccessMessage"] = _localizer["TaskSentForApprovalToast"].Value;
             }
 
             return RedirectToAction(nameof(Task));
@@ -124,7 +131,9 @@ namespace FinnyApp.Web.Controllers.Pages
         public async Task<IActionResult> RedeemReward(int rewardId)
         {
             var result = await _childService.RedeemRewardAsync(GetChildId(), rewardId);
-            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Reward redeemed." : result.ErrorMessage;
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
+                ? _localizer["RewardRedeemedToast"].Value
+                : LocalizeError(result.ErrorMessage);
             return RedirectToAction(nameof(Rewards));
         }
 
@@ -145,7 +154,9 @@ namespace FinnyApp.Web.Controllers.Pages
             }
 
             var result = await _jarService.TransferAsync(GetChildId(), model.Source, model.Destination, model.Amount);
-            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Finnies transferred." : result.ErrorMessage;
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
+                ? _localizer["FinniesTransferredToast"].Value
+                : LocalizeError(result.ErrorMessage);
             return RedirectToAction(nameof(Transfer));
         }
 
@@ -161,12 +172,14 @@ namespace FinnyApp.Web.Controllers.Pages
         {
             if (!ModelState.IsValid)
             {
-                TempData["ErrorMessage"] = "Enter a valid asset and quantity.";
+                TempData["ErrorMessage"] = _localizer["SelectValidAssetQuantity"].Value;
                 return RedirectToAction(nameof(Sandbox));
             }
 
             var result = await _sandboxService.BuyAsync(GetChildId(), model.AssetId, model.Quantity);
-            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Asset purchased." : result.ErrorMessage;
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
+                ? _localizer["AssetBoughtToast"].Value
+                : LocalizeError(result.ErrorMessage);
             return RedirectToAction(nameof(Sandbox));
         }
 
@@ -175,12 +188,14 @@ namespace FinnyApp.Web.Controllers.Pages
         {
             if (!ModelState.IsValid)
             {
-                TempData["ErrorMessage"] = "Enter a valid asset and quantity.";
+                TempData["ErrorMessage"] = _localizer["SelectValidAssetQuantity"].Value;
                 return RedirectToAction(nameof(Sandbox));
             }
 
             var result = await _sandboxService.SellAsync(GetChildId(), model.AssetId, model.Quantity);
-            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Asset sold." : result.ErrorMessage;
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
+                ? _localizer["AssetSoldToast"].Value
+                : LocalizeError(result.ErrorMessage);
             return RedirectToAction(nameof(Sandbox));
         }
 

@@ -1,12 +1,11 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 
-namespace FinnyApp.BLL.Services;
+namespace FinnyApp.Web.Services;
 
 public interface ICurrentUserService
 {
     int? UserId { get; }
-    string? Role { get; }
 }
 
 public class CurrentUserService : ICurrentUserService
@@ -26,6 +25,4 @@ public class CurrentUserService : ICurrentUserService
             return int.TryParse(value, out var userId) ? userId : null;
         }
     }
-
-    public string? Role => _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.Role);
 }

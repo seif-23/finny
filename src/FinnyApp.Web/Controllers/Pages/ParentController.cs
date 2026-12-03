@@ -1,10 +1,12 @@
 
-using System.Security.Claims;
 using FinnyApp.BLL.Services;
 using FinnyApp.DAL.Entities;
+using FinnyApp.Web;
 using FinnyApp.Web.Models.ModelViews;
+using FinnyApp.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace FinnyApp.Web.Controllers.Pages
 {
@@ -15,18 +17,23 @@ namespace FinnyApp.Web.Controllers.Pages
         private readonly JarService _jarService;
         private readonly ParentDashboardService _dashboardService;
         private readonly ICurrentUserService _currentUser;
+        private readonly IStringLocalizer<SharedResource> _localizer;
 
         public ParentController(
             ParentService parentService,
             JarService jarService,
             ParentDashboardService dashboardService,
-            ICurrentUserService currentUser)
+            ICurrentUserService currentUser,
+            IStringLocalizer<SharedResource> localizer)
         {
             _parentService = parentService;
             _jarService = jarService;
             _dashboardService = dashboardService;
             _currentUser = currentUser;
+            _localizer = localizer;
         }
+
+        private string LocalizeError(string? message) => _localizer[message ?? "UnexpectedErrorText"].Value;
 
         private int GetParentId() => _currentUser.UserId
             ?? throw new InvalidOperationException("Authenticated parent ID claim is missing.");
@@ -64,11 +71,11 @@ namespace FinnyApp.Web.Controllers.Pages
             var result = await _parentService.CreateChildAsync(parentId, model.Name, model.PIN);
             if (!result.Succeeded)
             {
-                TempData["ErrorMessage"] = result.ErrorMessage;
+                TempData["ErrorMessage"] = LocalizeError(result.ErrorMessage);
             }
             else
             {
-                TempData["SuccessMessage"] = $"{result.Data!.Name} was added to your family.";
+                TempData["SuccessMessage"] = _localizer["ChildAddedToast", result.Data!.Name].Value;
             }
 
             return RedirectToAction(nameof(Admin));
@@ -92,7 +99,7 @@ namespace FinnyApp.Web.Controllers.Pages
 
             if (!ModelState.IsValid)
             {
-                TempData["ErrorMessage"] = "Please fill in all required task fields correctly.";
+                TempData["ErrorMessage"] = _localizer["TaskValidationError"].Value;
                 return RedirectToAction(nameof(Tasking));
             }
 
@@ -105,11 +112,11 @@ namespace FinnyApp.Web.Controllers.Pages
 
             if (!result.Succeeded)
             {
-                TempData["ErrorMessage"] = result.ErrorMessage;
+                TempData["ErrorMessage"] = LocalizeError(result.ErrorMessage);
             }
             else
             {
-                TempData["SuccessMessage"] = "Task created and assigned.";
+                TempData["SuccessMessage"] = _localizer["TaskCreated"].Value;
             }
 
             return RedirectToAction(nameof(Tasking));
@@ -122,7 +129,7 @@ namespace FinnyApp.Web.Controllers.Pages
 
             if (!ModelState.IsValid)
             {
-                TempData["ErrorMessage"] = "Please fill in all required task fields correctly.";
+                TempData["ErrorMessage"] = _localizer["TaskValidationError"].Value;
                 return RedirectToAction(nameof(Tasking));
             }
 
@@ -136,11 +143,11 @@ namespace FinnyApp.Web.Controllers.Pages
 
             if (!result.Succeeded)
             {
-                TempData["ErrorMessage"] = result.ErrorMessage;
+                TempData["ErrorMessage"] = LocalizeError(result.ErrorMessage);
             }
             else
             {
-                TempData["SuccessMessage"] = "Task updated.";
+                TempData["SuccessMessage"] = _localizer["TaskUpdated"].Value;
             }
 
             return RedirectToAction(nameof(Tasking));
@@ -154,11 +161,11 @@ namespace FinnyApp.Web.Controllers.Pages
 
             if (!result.Succeeded)
             {
-                TempData["ErrorMessage"] = result.ErrorMessage;
+                TempData["ErrorMessage"] = LocalizeError(result.ErrorMessage);
             }
             else
             {
-                TempData["SuccessMessage"] = "Task deleted.";
+                TempData["SuccessMessage"] = _localizer["TaskDeleted"].Value;
             }
 
             return RedirectToAction(nameof(Tasking));
@@ -172,11 +179,11 @@ namespace FinnyApp.Web.Controllers.Pages
 
             if (!result.Succeeded)
             {
-                TempData["ErrorMessage"] = result.ErrorMessage;
+                TempData["ErrorMessage"] = LocalizeError(result.ErrorMessage);
             }
             else
             {
-                TempData["SuccessMessage"] = "Task approved and Finnies awarded.";
+                TempData["SuccessMessage"] = _localizer["TaskApprovedToast"].Value;
             }
 
             return returnTo == nameof(Admin)
@@ -192,11 +199,11 @@ namespace FinnyApp.Web.Controllers.Pages
 
             if (!result.Succeeded)
             {
-                TempData["ErrorMessage"] = result.ErrorMessage;
+                TempData["ErrorMessage"] = LocalizeError(result.ErrorMessage);
             }
             else
             {
-                TempData["SuccessMessage"] = "Task returned to child.";
+                TempData["SuccessMessage"] = _localizer["TaskRejectedToast"].Value;
             }
 
             return returnTo == nameof(Admin)
@@ -223,18 +230,18 @@ namespace FinnyApp.Web.Controllers.Pages
 
             if (!ModelState.IsValid)
             {
-                TempData["ErrorMessage"] = "Please provide a valid goal title and task count.";
+                TempData["ErrorMessage"] = _localizer["GoalValidationError"].Value;
                 return RedirectToAction(nameof(Admin));
             }
 
             var result = await _parentService.CreateGoalAsync(parentId, model.ChildId, model.Title, model.Amount);
             if (!result.Succeeded)
             {
-                TempData["ErrorMessage"] = result.ErrorMessage;
+                TempData["ErrorMessage"] = LocalizeError(result.ErrorMessage);
             }
             else
             {
-                TempData["SuccessMessage"] = "Goal created.";
+                TempData["SuccessMessage"] = _localizer["GoalCreatedToast"].Value;
             }
 
             return RedirectToAction(nameof(Goaling));
@@ -244,7 +251,9 @@ namespace FinnyApp.Web.Controllers.Pages
         public async Task<IActionResult> UpdateGoal(int goalId, int childId, string title, int amount)
         {
             var result = await _parentService.UpdateGoalAsync(GetParentId(), goalId, childId, title, amount);
-            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Goal updated." : result.ErrorMessage;
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
+                            ? _localizer["GoalUpdatedToast"].Value
+                            : LocalizeError(result.ErrorMessage);
             return RedirectToAction(nameof(Goaling));
         }
 
@@ -252,7 +261,9 @@ namespace FinnyApp.Web.Controllers.Pages
         public async Task<IActionResult> DeleteGoal(int goalId)
         {
             var result = await _parentService.DeleteGoalAsync(GetParentId(), goalId);
-            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Goal deleted." : result.ErrorMessage;
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
+                            ? _localizer["GoalDeletedToast"].Value
+                            : LocalizeError(result.ErrorMessage);
             return RedirectToAction(nameof(Goaling));
         }
 
@@ -272,7 +283,9 @@ namespace FinnyApp.Web.Controllers.Pages
         public async Task<IActionResult> CreateReward(string title, int finniesCost)
         {
             var result = await _parentService.CreateRewardAsync(GetParentId(), title, finniesCost);
-            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Reward created." : result.ErrorMessage;
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
+                            ? _localizer["RewardCreatedToast"].Value
+                            : LocalizeError(result.ErrorMessage);
             return RedirectToAction(nameof(Rewards));
         }
 
@@ -280,7 +293,9 @@ namespace FinnyApp.Web.Controllers.Pages
         public async Task<IActionResult> UpdateReward(int rewardId, string title, int finniesCost)
         {
             var result = await _parentService.UpdateRewardAsync(GetParentId(), rewardId, title, finniesCost);
-            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Reward updated." : result.ErrorMessage;
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
+                            ? _localizer["RewardUpdatedToast"].Value
+                            : LocalizeError(result.ErrorMessage);
             return RedirectToAction(nameof(Rewards));
         }
 
@@ -288,7 +303,9 @@ namespace FinnyApp.Web.Controllers.Pages
         public async Task<IActionResult> DeleteReward(int rewardId)
         {
             var result = await _parentService.DeleteRewardAsync(GetParentId(), rewardId);
-            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Reward deleted." : result.ErrorMessage;
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
+                            ? _localizer["RewardDeletedToast"].Value
+                            : LocalizeError(result.ErrorMessage);
             return RedirectToAction(nameof(Rewards));
         }
 
@@ -317,12 +334,14 @@ namespace FinnyApp.Web.Controllers.Pages
             var ownsChild = (await _parentService.GetParentChildrenAsync(GetParentId())).Any(child => child.ID == childId);
             if (!ownsChild)
             {
-                TempData["ErrorMessage"] = "Selected child does not belong to your family.";
+                TempData["ErrorMessage"] = _localizer["ChildOutsideFamily"].Value;
                 return RedirectToAction(nameof(Jars));
             }
 
             var result = await _jarService.UpdatePercentagesAsync(childId, save, spend, give, invest);
-            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Jar allocations updated." : result.ErrorMessage;
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
+                            ? _localizer["JarUpdatedToast"].Value
+                            : LocalizeError(result.ErrorMessage);
             return RedirectToAction(nameof(Jars), new { childId });
         }
 

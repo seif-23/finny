@@ -1,20 +1,24 @@
 using System.Security.Claims;
 using FinnyApp.BLL.Services;
 using FinnyApp.DAL.Entities;
+using FinnyApp.Web;
 using FinnyApp.Web.Models.ModelViews;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace FinnyApp.Web.Controllers.Pages
 {
     public class GlobalController : Controller
     {
         private readonly AuthService _authService;
+        private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public GlobalController(AuthService authService)
+        public GlobalController(AuthService authService, IStringLocalizer<SharedResource> localizer)
         {
             _authService = authService;
+            _localizer = localizer;
         }
 
         public IActionResult Home()
@@ -41,7 +45,7 @@ namespace FinnyApp.Web.Controllers.Pages
             var result = await _authService.RegisterParentAsync(model.Name, model.Email, model.Password);
             if (!result.Succeeded || result.Data == null)
             {
-                ModelState.AddModelError(nameof(model.Email), result.ErrorMessage ?? "Registration failed.");
+                ModelState.AddModelError(nameof(model.Email), _localizer[result.ErrorMessage ?? "RegistrationFailed"].Value);
                 return View(model);
             }
 
@@ -70,7 +74,7 @@ namespace FinnyApp.Web.Controllers.Pages
             var parent = await _authService.AuthenticateParentAsync(model.Email, model.Password);
             if (parent == null)
             {
-                ModelState.AddModelError(string.Empty, "Invalid email or password.");
+                ModelState.AddModelError(string.Empty, _localizer["InvalidEmailPassword"].Value);
                 ViewBag.ReturnUrl = returnUrl;
                 return View(model);
             }
@@ -106,7 +110,7 @@ namespace FinnyApp.Web.Controllers.Pages
             var child = await _authService.AuthenticateChildAsync(model.ParentEmail, model.PIN);
             if (child == null)
             {
-                ModelState.AddModelError(string.Empty, "Invalid parent email or 4-digit PIN.");
+                ModelState.AddModelError(string.Empty, _localizer["InvalidParentEmailPin"].Value);
                 ViewBag.ReturnUrl = returnUrl;
                 return View(model);
             }
