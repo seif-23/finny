@@ -31,25 +31,6 @@ namespace FinnyApp.Web.Controllers.Pages
         private int GetParentId() => _currentUser.UserId
             ?? throw new InvalidOperationException("Authenticated parent ID claim is missing.");
 
-        [Route("/Admin/Dashboard")]
-        [HttpGet]
-        public async Task<IActionResult> Dashboard()
-        {
-            var parentId = GetParentId();
-
-            var model = new ParentDashboardViewModel
-            {
-                Children = await _parentService.GetParentChildrenAsync(parentId),
-                Tasks = await _parentService.GetParentTasksAsync(parentId),
-                Goals = await _parentService.GetParentGoalsAsync(parentId),
-                GoalProgress = await _parentService.GetParentGoalProgressAsync(parentId),
-                RecentTransactions = await _parentService.GetParentTransactionsAsync(parentId),
-                TotalEarnedByChild = await _parentService.GetParentTotalEarnedByChildAsync(parentId)
-            };
-
-            return View(model);
-        }
-
         [Route("/Admin")]
         [HttpGet]
         public async Task<IActionResult> Admin()

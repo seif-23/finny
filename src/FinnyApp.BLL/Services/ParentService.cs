@@ -557,6 +557,7 @@ namespace FinnyApp.BLL.Services
                     progress.TasksProgress++;
                 }
             }
+        }
         public async Task<List<ChildGoalProgress>> GetParentGoalProgressAsync(int parentId)
         {
             return await _context.ChildGoalProgressTable
