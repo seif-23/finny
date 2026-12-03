@@ -1,0 +1,372 @@
+﻿@model FinnyApp.Web.Models.ModelViews.ParentDashboardViewModel
+@using FinnyApp.DAL.Entities
+
+@{
+    ViewData["Title"] = "Parent Dashboard";
+
+    var assignedCount = Model.Tasks.Count(t => t.Status == TaskProgressStatus.Assigned);
+    var pendingCount = Model.Tasks.Count(t => t.Status == TaskProgressStatus.Done);
+    var approvedCount = Model.Tasks.Count(t => t.Status == TaskProgressStatus.Approved);
+    var rejectedCount = Model.Tasks.Count(t => t.Status == TaskProgressStatus.Rejected);
+}
+
+<style>
+    .dashboard-page {
+        padding: 24px 0;
+    }
+
+    .dashboard-header {
+        margin-bottom: 28px;
+    }
+
+        .dashboard-header h1 {
+            font-size: 30px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-header p {
+            color: #888;
+        }
+
+    .dashboard-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+    .dashboard-card {
+        background: var(--bs-body-bg, #fff);
+        border: 1px solid rgba(128,128,128,.2);
+        border-radius: 14px;
+        padding: 22px;
+    }
+
+        .dashboard-card h3 {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 12px;
+        }
+
+        .dashboard-card .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+    .dashboard-section {
+        margin-bottom: 28px;
+    }
+
+        .dashboard-section h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 18px;
+    }
+
+    .dashboard-child,
+    .dashboard-goal {
+        border: 1px solid rgba(128,128,128,.2);
+        border-radius: 12px;
+        padding: 18px;
+    }
+
+        .dashboard-child h3,
+        .dashboard-goal h3 {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .dashboard-child p,
+        .dashboard-goal p {
+            color: #888;
+            margin: 8px 0 0;
+        }
+
+    .dashboard-chart {
+        min-height: 300px;
+    }
+
+    .dashboard-empty {
+        color: #888;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .goal-progress-item {
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(128,128,128,.2);
+    }
+
+    .goal-progress-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+        .goal-progress-header span {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+    .goal-progress-track {
+        height: 10px;
+        background: rgba(128,128,128,.2);
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .goal-progress-fill {
+        height: 100%;
+        background: #28a745;
+        border-radius: 20px;
+        transition: width .3s ease;
+    }
+
+    .dashboard-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .dashboard-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .dashboard-table th,
+        .dashboard-table td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid rgba(128,128,128,.2);
+        }
+
+        .dashboard-table th {
+            font-weight: 600;
+        }
+
+    .transaction-amount {
+        font-weight: 600;
+    }
+</style>
+
+<div class="container dashboard-page">
+
+    <header class="dashboard-header">
+        <h1>Parent Dashboard</h1>
+        <p>Track your children's activities, tasks and goals.</p>
+    </header>
+
+    <section class="dashboard-stats">
+        <div class="dashboard-card">
+            <h3>Total Children</h3>
+            <div class="stat-number">@Model.TotalChildren</div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Total Tasks</h3>
+            <div class="stat-number">@Model.TotalTasks</div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Approved Tasks</h3>
+            <div class="stat-number">@approvedCount</div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Pending Approvals</h3>
+            <div class="stat-number">@pendingCount</div>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Children Statistics & Earnings Summary</h2>
+
+        @if (Model.Children.Any())
+        {
+            <div class="dashboard-grid">
+                @foreach (var child in Model.Children)
+                {
+                    <div class="dashboard-child">
+                        <h3>@child.Name</h3>
+
+                        <p>Current Finnies Balance</p>
+                        <div class="stat-number">@child.Finnies</div>
+
+                        <p>
+                            Total Finnies Earned:
+                            <strong>@Model.GetTotalEarned(child.ID) Finnies</strong>
+                        </p>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="dashboard-card dashboard-empty">
+                No children have been added yet.
+            </div>
+        }
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Tasks Overview</h2>
+
+        <div class="dashboard-card dashboard-chart">
+            <canvas id="tasksChart"></canvas>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Family Goals Progress</h2>
+
+        @if (Model.Goals.Any())
+        {
+            <div class="dashboard-grid">
+                @foreach (var goal in Model.Goals)
+                {
+                    var progressRecords = Model.GoalProgress
+                        .Where(p => p.GoalID == goal.ID)
+                        .ToList();
+
+                    <div class="dashboard-goal">
+                        <h3>@goal.Title</h3>
+
+                        <p>
+                            Required Tasks:
+                            <strong>@goal.TaskAmountToFinish</strong>
+                        </p>
+
+                        @if (progressRecords.Any())
+                        {
+                            @foreach (var progress in progressRecords)
+                            {
+                                var percentage = Model.GetGoalProgressPercentage(progress);
+
+                                <div class="goal-progress-item">
+                                    <div class="goal-progress-header">
+                                        <span>@progress.Child.Name</span>
+                                        <span>@percentage%</span>
+                                    </div>
+
+                                    <p>
+                                        @progress.TasksProgress of @goal.TaskAmountToFinish tasks completed
+                                    </p>
+
+                                    <div class="goal-progress-track">
+                                        <div class="goal-progress-fill"
+                                             style="width: @percentage%">
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p>No progress recorded for this goal yet.</p>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="dashboard-card dashboard-empty">
+                No goals have been created yet.
+            </div>
+        }
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Recent Transactions</h2>
+
+        <div class="dashboard-card">
+            @if (Model.RecentTransactions.Any())
+            {
+                <div class="dashboard-table-wrap">
+                    <table class="dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>Child</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var transaction in Model.RecentTransactions)
+                            {
+                                <tr>
+                                    <td>@transaction.Child.Name</td>
+                                    <td>@transaction.Description</td>
+                                    <td class="transaction-amount">
+                                        @(transaction.Amount > 0 ? "+" : "")@transaction.Amount
+                                    </td>
+                                    <td>@transaction.CreatedAt.ToString("g")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="dashboard-empty">
+                    No transactions yet.
+                </div>
+            }
+        </div>
+    </section>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const chartElement = document.getElementById('tasksChart');
+
+        if (chartElement && window.Chart) {
+            const taskLabels = [
+                'Assigned',
+                'Pending Approval',
+                'Approved',
+                'Rejected'
+            ];
+
+            const taskValues = [
+                    @assignedCount,
+                    @pendingCount,
+                    @approvedCount,
+                @rejectedCount
+            ];
+
+            new window.Chart(chartElement, {
+                type: 'doughnut',
+                data: {
+                    labels: taskLabels,
+                    datasets: [{
+                        label: 'Tasks',
+                        data: taskValues
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
