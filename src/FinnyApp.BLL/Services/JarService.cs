@@ -13,7 +13,6 @@ namespace FinnyApp.BLL.Services
             jarRepo = _jarRepo;
         }
 
-        // The default split: 40 / 30 / 10 / 20
         public static List<Jar> CreateDefaultJars()
         {
             return new List<Jar>
@@ -25,7 +24,6 @@ namespace FinnyApp.BLL.Services
             };
         }
 
-        // Also creates the jars for children who were added before this feature.
         public async Task<List<Jar>> GetChildJarsAsync(int childId)
         {
             if (!await jarRepo.ChildExistsAsync(childId))
@@ -34,6 +32,7 @@ namespace FinnyApp.BLL.Services
             }
 
             var jars = await jarRepo.GetByChildIdAsync(childId);
+
             if (jars.Count == 4)
             {
                 return jars;
@@ -50,6 +49,31 @@ namespace FinnyApp.BLL.Services
 
             await jarRepo.SaveAsync();
             return await jarRepo.GetByChildIdAsync(childId);
+        }
+
+        public async Task<bool> UpdateChildJarsAsync(int childId, int save, int spend, int give, int invest)
+        {
+            if (save < 0 || spend < 0 || give < 0 || invest < 0 ||
+                save + spend + give + invest != 100)
+            {
+                return false;
+            }
+
+            var jars = await GetChildJarsAsync(childId);
+
+            if (jars.Count != 4)
+            {
+                return false;
+            }
+
+            jars.First(j => j.Type == JarType.Save).Percentage = save;
+            jars.First(j => j.Type == JarType.Spend).Percentage = spend;
+            jars.First(j => j.Type == JarType.Give).Percentage = give;
+            jars.First(j => j.Type == JarType.Invest).Percentage = invest;
+
+            await jarRepo.SaveAsync();
+
+            return true;
         }
     }
 }

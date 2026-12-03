@@ -1,6 +1,8 @@
 
 using System.Security.Claims;
 using FinnyApp.BLL.Services;
+using FinnyApp.BLL.Services.Interfaces;
+using FinnyApp.DAL.Entities;
 using FinnyApp.Web.Models.ModelViews;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,10 +13,12 @@ namespace FinnyApp.Web.Controllers.Pages
     public class ParentController : Controller
     {
         private readonly ParentService _parentService;
+        private readonly IJarService _jarService;
 
-        public ParentController(ParentService parentService)
+        public ParentController(ParentService parentService, IJarService jarService)
         {
             _parentService = parentService;
+            _jarService = jarService;
         }
 
         private int GetParentId()
@@ -289,6 +293,59 @@ namespace FinnyApp.Web.Controllers.Pages
             }
 
             return RedirectToAction(nameof(Goaling));
+        }
+
+        [Route("/Admin/JarSettings")]
+        [HttpGet]
+        public async Task<IActionResult> JarSettings()
+        {
+            var parentId = GetParentId();
+            var children = await _parentService.GetParentChildrenAsync(parentId);
+
+            var model = new JarSettingsViewModel();
+
+            foreach (var child in children)
+            {
+                var jars = await _jarService.GetChildJarsAsync(child.ID);
+
+                model.Children.Add(new ChildJarSettingsViewModel
+                {
+                    ChildId = child.ID,
+                    ChildName = child.Name,
+                    SavePercentage = jars.FirstOrDefault(j => j.Type == JarType.Save)?.Percentage ?? 40,
+                    SpendPercentage = jars.FirstOrDefault(j => j.Type == JarType.Spend)?.Percentage ?? 30,
+                    GivePercentage = jars.FirstOrDefault(j => j.Type == JarType.Give)?.Percentage ?? 10,
+                    InvestPercentage = jars.FirstOrDefault(j => j.Type == JarType.Invest)?.Percentage ?? 20
+                });
+            }
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateJarSettings(int childId, int save, int spend, int give, int invest)
+        {
+            var parentId = GetParentId();
+            var children = await _parentService.GetParentChildrenAsync(parentId);
+
+            if (!children.Any(c => c.ID == childId))
+            {
+                TempData["ErrorMessage"] = "Invalid child.";
+                return RedirectToAction(nameof(JarSettings));
+            }
+
+            var result = await _jarService.UpdateChildJarsAsync(childId, save, spend, give, invest);
+
+            if (!result)
+            {
+                TempData["ErrorMessage"] = "The percentages must be valid and their total must equal 100%.";
+            }
+            else
+            {
+                TempData["SuccessMessage"] = "Jar settings updated successfully.";
+            }
+
+            return RedirectToAction(nameof(JarSettings));
         }
     }
 }

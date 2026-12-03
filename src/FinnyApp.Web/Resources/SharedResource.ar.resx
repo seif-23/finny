@@ -1,5 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>
@@ -12,104 +117,307 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="BrandName" xml:space="preserve"><value>فيني</value></data>
-  <data name="NavHome" xml:space="preserve"><value>الرئيسية</value></data>
-  <data name="NavParents" xml:space="preserve"><value>للآباء</value></data>
-  <data name="NavKids" xml:space="preserve"><value>للأطفال</value></data>
-  <data name="NavMenu" xml:space="preserve"><value>القائمة</value></data>
-  <data name="ParentLabel" xml:space="preserve"><value>ولي الأمر</value></data>
-  <data name="KidLabel" xml:space="preserve"><value>الطفل</value></data>
-  <data name="Logout" xml:space="preserve"><value>تسجيل الخروج</value></data>
-  <data name="KidLogin" xml:space="preserve"><value>دخول الطفل</value></data>
-  <data name="ParentLogin" xml:space="preserve"><value>دخول ولي الأمر</value></data>
-  <data name="JoinFinny" xml:space="preserve"><value>انضم إلى فيني</value></data>
-  <data name="SwitchLang" xml:space="preserve"><value>English</value></data>
-  <data name="FooterTagline" xml:space="preserve"><value>المهام والأهداف وعملات فيني لجميع أفراد العائلة.</value></data>
-  <data name="TabFamilySetup" xml:space="preserve"><value>إعداد العائلة</value></data>
-  <data name="TabTasks" xml:space="preserve"><value>المهام</value></data>
-  <data name="TabGoals" xml:space="preserve"><value>الأهداف</value></data>
-  <data name="TabMyFinnies" xml:space="preserve"><value>عملاتي</value></data>
-  <data name="HeroTitle" xml:space="preserve"><value>المهام تصبح عملات. والعملات تحقق الأهداف.</value></data>
-  <data name="HeroLede" xml:space="preserve"><value>يمنح فيني عائلتك مكاناً واحداً لتحديد المهام والأهداف. ينجز أطفالك المهمة ويجمعون عملات فيني ويشاهدون الحصالة تمتلئ.</value></data>
-  <data name="CreateYourFamily" xml:space="preserve"><value>أنشئ عائلتك</value></data>
-  <data name="Login" xml:space="preserve"><value>تسجيل الدخول</value></data>
-  <data name="FamilySetupTitle" xml:space="preserve"><value>إعداد العائلة</value></data>
-  <data name="FamilySetupLede" xml:space="preserve"><value>أضف أطفالك، عيّن المهام، اعتمد الأعمال المكتملة، وحدد أهداف العائلة.</value></data>
-  <data name="AddChild" xml:space="preserve"><value>إضافة طفل</value></data>
-  <data name="AddChildSub" xml:space="preserve"><value>الاسم ورمز PIN من 4 أرقام.</value></data>
-  <data name="ChildName" xml:space="preserve"><value>اسم الطفل</value></data>
-  <data name="PIN" xml:space="preserve"><value>رمز PIN</value></data>
-  <data name="PinHint" xml:space="preserve"><value>يستخدم طفلك هذه الأرقام الأربعة لفتح صفحته.</value></data>
-  <data name="AddChildBtn" xml:space="preserve"><value>إضافة طفل</value></data>
-  <data name="CreateTask" xml:space="preserve"><value>إنشاء مهمة</value></data>
-  <data name="CreateTaskSub" xml:space="preserve"><value>عيّن مهمة بمكافأة من عملات فيني.</value></data>
-  <data name="TaskTitle" xml:space="preserve"><value>عنوان المهمة</value></data>
-  <data name="TaskDetails" xml:space="preserve"><value>التفاصيل</value></data>
-  <data name="AssignToChild" xml:space="preserve"><value>تعيين للطفل</value></data>
-  <data name="SelectChild" xml:space="preserve"><value>اختر طفلاً</value></data>
-  <data name="RewardFinnies" xml:space="preserve"><value>المكافأة (عملات فيني)</value></data>
-  <data name="CreateTaskBtn" xml:space="preserve"><value>إنشاء المهمة</value></data>
-  <data name="AddChildFirstHint" xml:space="preserve"><value>أضف طفلاً أولاً للبدء في تعيين المهام.</value></data>
-  <data name="CreateGoal" xml:space="preserve"><value>إنشاء هدف</value></data>
-  <data name="CreateGoalSub" xml:space="preserve"><value>يتحقق بعد إنجاز عدد كافٍ من المهام.</value></data>
-  <data name="GoalName" xml:space="preserve"><value>اسم الهدف</value></data>
-  <data name="TasksToFinish" xml:space="preserve"><value>عدد المهام المطلوبة</value></data>
-  <data name="CreateGoalBtn" xml:space="preserve"><value>إنشاء الهدف</value></data>
-  <data name="YourChildren" xml:space="preserve"><value>أطفالك</value></data>
-  <data name="ApprovalInbox" xml:space="preserve"><value>صندوق الموافقات</value></data>
-  <data name="ChildLabel" xml:space="preserve"><value>الطفل</value></data>
-  <data name="RewardLabel" xml:space="preserve"><value>المكافأة</value></data>
-  <data name="Finnies" xml:space="preserve"><value>فيني</value></data>
-  <data name="Approve" xml:space="preserve"><value>موافقة</value></data>
-  <data name="Reject" xml:space="preserve"><value>رفض</value></data>
-  <data name="TasksPageTitle" xml:space="preserve"><value>المهام</value></data>
-  <data name="TasksPageLede" xml:space="preserve"><value>أنشئ وعيّن وعدّل واعتمد المهام لأطفالك.</value></data>
-  <data name="YourTasks" xml:space="preserve"><value>مهامك</value></data>
-  <data name="StatusLabel" xml:space="preserve"><value>الحالة</value></data>
-  <data name="EditTask" xml:space="preserve"><value>تعديل المهمة</value></data>
-  <data name="SaveChanges" xml:space="preserve"><value>حفظ التغييرات</value></data>
-  <data name="DeleteTask" xml:space="preserve"><value>حذف المهمة</value></data>
-  <data name="NoTasksYet" xml:space="preserve"><value>لا توجد مهام بعد</value></data>
-  <data name="NoTasksYetSub" xml:space="preserve"><value>أنشئ مهمتك الأولى باستخدام النموذج أعلاه.</value></data>
-  <data name="MyTasksTitle" xml:space="preserve"><value>مهامي</value></data>
-  <data name="MyTasksLede" xml:space="preserve"><value>مهام من والديك. أنجزها لتكسب عملات فيني.</value></data>
-  <data name="MarkAsDone" xml:space="preserve"><value>تم الإنجاز</value></data>
-  <data name="WaitingApproval" xml:space="preserve"><value>في انتظار موافقة ولي الأمر.</value></data>
-  <data name="ApprovedAdded" xml:space="preserve"><value>تمت الموافقة! أضيفت عملات فيني.</value></data>
-  <data name="RejectedRetry" xml:space="preserve"><value>تم إرجاعها من ولي الأمر. يمكنك المحاولة مجدداً وإرسالها.</value></data>
-  <data name="NoChildTasksTitle" xml:space="preserve"><value>ستظهر مهامك هنا</value></data>
-  <data name="NoChildTasksSub" xml:space="preserve"><value>عندما يحدد لك والدك مهام، ستظهر في هذه الصفحة.</value></data>
-  <data name="StatusAssigned" xml:space="preserve"><value>مُعيّنة</value></data>
-  <data name="StatusDone" xml:space="preserve"><value>بانتظار الموافقة</value></data>
-  <data name="StatusApproved" xml:space="preserve"><value>معتمدة</value></data>
-  <data name="StatusRejected" xml:space="preserve"><value>مُرجَعة</value></data>
-  <data name="FourJarsTitle" xml:space="preserve"><value>حصالات فيني الأربع</value></data>
-  <data name="FourJarsSub" xml:space="preserve"><value>خطط لكيفية استخدام عملاتك بين الادخار والإنفاق والعطاء والاستثمار.</value></data>
-  <data name="JarSave" xml:space="preserve"><value>ادخار</value></data>
-  <data name="JarSaveDesc" xml:space="preserve"><value>احتفظ بالعملات لأهداف أكبر.</value></data>
-  <data name="JarSpend" xml:space="preserve"><value>إنفاق</value></data>
-  <data name="JarSpendDesc" xml:space="preserve"><value>استخدم العملات لمكافآت صغيرة الآن.</value></data>
-  <data name="JarGive" xml:space="preserve"><value>عطاء</value></data>
-  <data name="JarGiveDesc" xml:space="preserve"><value>شارك الخير مع الآخرين.</value></data>
-  <data name="JarInvest" xml:space="preserve"><value>استثمار</value></data>
-  <data name="JarInvestDesc" xml:space="preserve"><value>نمِّ عملاتك مع مرور الوقت.</value></data>
-  <data name="ComingSoon" xml:space="preserve"><value>قريباً</value></data>
-  <data name="FinniesHistory" xml:space="preserve"><value>سجل عملات فيني</value></data>
-  <data name="ChildLoginTitle" xml:space="preserve"><value>دخول الطفل</value></data>
-  <data name="ChildLoginHero" xml:space="preserve"><value>منطقة الأطفال</value></data>
-  <data name="ChildLoginHeroSub" xml:space="preserve"><value>أدخل بريد ولي الأمر واسمك ورمز PIN من 4 أرقام لعرض مهامك وعملات فيني.</value></data>
-  <data name="ChildLoginLede" xml:space="preserve"><value>اسأل والدك عن بريده الإلكتروني إذا لم تكن متأكداً.</value></data>
-  <data name="ParentsEmail" xml:space="preserve"><value>بريد ولي الأمر</value></data>
-  <data name="YourName" xml:space="preserve"><value>اسمك</value></data>
-  <data name="FourDigitPin" xml:space="preserve"><value>رمز PIN من 4 أرقام</value></data>
-  <data name="OpenMyFinnies" xml:space="preserve"><value>افتح عملاتي</value></data>
-  <data name="AreYouParent" xml:space="preserve"><value>هل أنت ولي أمر؟</value></data>
-  <data name="HiChild" xml:space="preserve"><value>مرحباً، {0}!</value></data>
-  <data name="ChildDashboardLede" xml:space="preserve"><value>أنجز المهام، اجمع عملات فيني، وحقق أهدافك.</value></data>
-  <data name="TasksToDo" xml:space="preserve"><value>مهام للتنفيذ</value></data>
-  <data name="WaitingForApprovalCount" xml:space="preserve"><value>بانتظار الموافقة</value></data>
-  <data name="ApprovedCountLabel" xml:space="preserve"><value>معتمدة</value></data>
-  <data name="MyTasksTileDesc" xml:space="preserve"><value>شاهد ما طلب منك والدك إنجازه.</value></data>
-  <data name="MyGoalsTile" xml:space="preserve"><value>أهدافي</value></data>
-  <data name="MyGoalsTileDesc" xml:space="preserve"><value>شاهد مدى قربك من كل هدف.</value></data>
+  <data name="BrandName" xml:space="preserve">
+    <value>فيني</value>
+  </data>
+  <data name="NavHome" xml:space="preserve">
+    <value>الرئيسية</value>
+  </data>
+  <data name="NavParents" xml:space="preserve">
+    <value>للآباء</value>
+  </data>
+  <data name="NavKids" xml:space="preserve">
+    <value>للأطفال</value>
+  </data>
+  <data name="NavMenu" xml:space="preserve">
+    <value>القائمة</value>
+  </data>
+  <data name="ParentLabel" xml:space="preserve">
+    <value>ولي الأمر</value>
+  </data>
+  <data name="KidLabel" xml:space="preserve">
+    <value>الطفل</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>تسجيل الخروج</value>
+  </data>
+  <data name="KidLogin" xml:space="preserve">
+    <value>دخول الطفل</value>
+  </data>
+  <data name="ParentLogin" xml:space="preserve">
+    <value>دخول ولي الأمر</value>
+  </data>
+  <data name="JoinFinny" xml:space="preserve">
+    <value>انضم إلى فيني</value>
+  </data>
+  <data name="SwitchLang" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="FooterTagline" xml:space="preserve">
+    <value>المهام والأهداف وعملات فيني لجميع أفراد العائلة.</value>
+  </data>
+  <data name="TabFamilySetup" xml:space="preserve">
+    <value>إعداد العائلة</value>
+  </data>
+  <data name="TabTasks" xml:space="preserve">
+    <value>المهام</value>
+  </data>
+  <data name="TabGoals" xml:space="preserve">
+    <value>الأهداف</value>
+  </data>
+  <data name="TabMyFinnies" xml:space="preserve">
+    <value>عملاتي</value>
+  </data>
+  <data name="HeroTitle" xml:space="preserve">
+    <value>المهام تصبح عملات. والعملات تحقق الأهداف.</value>
+  </data>
+  <data name="HeroLede" xml:space="preserve">
+    <value>يمنح فيني عائلتك مكاناً واحداً لتحديد المهام والأهداف. ينجز أطفالك المهمة ويجمعون عملات فيني ويشاهدون الحصالة تمتلئ.</value>
+  </data>
+  <data name="CreateYourFamily" xml:space="preserve">
+    <value>أنشئ عائلتك</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>تسجيل الدخول</value>
+  </data>
+  <data name="FamilySetupTitle" xml:space="preserve">
+    <value>إعداد العائلة</value>
+  </data>
+  <data name="FamilySetupLede" xml:space="preserve">
+    <value>أضف أطفالك، عيّن المهام، اعتمد الأعمال المكتملة، وحدد أهداف العائلة.</value>
+  </data>
+  <data name="AddChild" xml:space="preserve">
+    <value>إضافة طفل</value>
+  </data>
+  <data name="AddChildSub" xml:space="preserve">
+    <value>الاسم ورمز PIN من 4 أرقام.</value>
+  </data>
+  <data name="ChildName" xml:space="preserve">
+    <value>اسم الطفل</value>
+  </data>
+  <data name="PIN" xml:space="preserve">
+    <value>رمز PIN</value>
+  </data>
+  <data name="PinHint" xml:space="preserve">
+    <value>يستخدم طفلك هذه الأرقام الأربعة لفتح صفحته.</value>
+  </data>
+  <data name="AddChildBtn" xml:space="preserve">
+    <value>إضافة طفل</value>
+  </data>
+  <data name="CreateTask" xml:space="preserve">
+    <value>إنشاء مهمة</value>
+  </data>
+  <data name="CreateTaskSub" xml:space="preserve">
+    <value>عيّن مهمة بمكافأة من عملات فيني.</value>
+  </data>
+  <data name="TaskTitle" xml:space="preserve">
+    <value>عنوان المهمة</value>
+  </data>
+  <data name="TaskDetails" xml:space="preserve">
+    <value>التفاصيل</value>
+  </data>
+  <data name="AssignToChild" xml:space="preserve">
+    <value>تعيين للطفل</value>
+  </data>
+  <data name="SelectChild" xml:space="preserve">
+    <value>اختر طفلاً</value>
+  </data>
+  <data name="RewardFinnies" xml:space="preserve">
+    <value>المكافأة (عملات فيني)</value>
+  </data>
+  <data name="CreateTaskBtn" xml:space="preserve">
+    <value>إنشاء المهمة</value>
+  </data>
+  <data name="AddChildFirstHint" xml:space="preserve">
+    <value>أضف طفلاً أولاً للبدء في تعيين المهام.</value>
+  </data>
+  <data name="CreateGoal" xml:space="preserve">
+    <value>إنشاء هدف</value>
+  </data>
+  <data name="CreateGoalSub" xml:space="preserve">
+    <value>يتحقق بعد إنجاز عدد كافٍ من المهام.</value>
+  </data>
+  <data name="GoalName" xml:space="preserve">
+    <value>اسم الهدف</value>
+  </data>
+  <data name="TasksToFinish" xml:space="preserve">
+    <value>عدد المهام المطلوبة</value>
+  </data>
+  <data name="CreateGoalBtn" xml:space="preserve">
+    <value>إنشاء الهدف</value>
+  </data>
+  <data name="YourChildren" xml:space="preserve">
+    <value>أطفالك</value>
+  </data>
+  <data name="ApprovalInbox" xml:space="preserve">
+    <value>صندوق الموافقات</value>
+  </data>
+  <data name="ChildLabel" xml:space="preserve">
+    <value>الطفل</value>
+  </data>
+  <data name="RewardLabel" xml:space="preserve">
+    <value>المكافأة</value>
+  </data>
+  <data name="Finnies" xml:space="preserve">
+    <value>فيني</value>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>موافقة</value>
+  </data>
+  <data name="Reject" xml:space="preserve">
+    <value>رفض</value>
+  </data>
+  <data name="YourTasks" xml:space="preserve">
+    <value>مهامك</value>
+  </data>
+  <data name="StatusLabel" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="EditTask" xml:space="preserve">
+    <value>تعديل المهمة</value>
+  </data>
+  <data name="SaveChanges" xml:space="preserve">
+    <value>حفظ التغييرات</value>
+  </data>
+  <data name="DeleteTask" xml:space="preserve">
+    <value>حذف المهمة</value>
+  </data>
+  <data name="NoTasksYet" xml:space="preserve">
+    <value>لا توجد مهام بعد</value>
+  </data>
+  <data name="NoTasksYetSub" xml:space="preserve">
+    <value>أنشئ مهمتك الأولى باستخدام النموذج أعلاه.</value>
+  </data>
+  <data name="MyTasksTitle" xml:space="preserve">
+    <value>مهامي</value>
+  </data>
+  <data name="MyTasksLede" xml:space="preserve">
+    <value>مهام من والديك. أنجزها لتكسب عملات فيني.</value>
+  </data>
+  <data name="MarkAsDone" xml:space="preserve">
+    <value>تم الإنجاز</value>
+  </data>
+  <data name="WaitingApproval" xml:space="preserve">
+    <value>في انتظار موافقة ولي الأمر.</value>
+  </data>
+  <data name="ApprovedAdded" xml:space="preserve">
+    <value>تمت الموافقة! أضيفت عملات فيني.</value>
+  </data>
+  <data name="RejectedRetry" xml:space="preserve">
+    <value>تم إرجاعها من ولي الأمر. يمكنك المحاولة مجدداً وإرسالها.</value>
+  </data>
+  <data name="NoChildTasksTitle" xml:space="preserve">
+    <value>ستظهر مهامك هنا</value>
+  </data>
+  <data name="NoChildTasksSub" xml:space="preserve">
+    <value>عندما يحدد لك والدك مهام، ستظهر في هذه الصفحة.</value>
+  </data>
+  <data name="StatusAssigned" xml:space="preserve">
+    <value>مُعيّنة</value>
+  </data>
+  <data name="StatusDone" xml:space="preserve">
+    <value>بانتظار الموافقة</value>
+  </data>
+  <data name="StatusApproved" xml:space="preserve">
+    <value>معتمدة</value>
+  </data>
+  <data name="StatusRejected" xml:space="preserve">
+    <value>مُرجَعة</value>
+  </data>
+  <data name="FourJarsTitle" xml:space="preserve">
+    <value>حصالات فيني الأربع</value>
+  </data>
+  <data name="FourJarsSub" xml:space="preserve">
+    <value>خطط لكيفية استخدام عملاتك بين الادخار والإنفاق والعطاء والاستثمار.</value>
+  </data>
+  <data name="JarSave" xml:space="preserve">
+    <value>ادخار</value>
+  </data>
+  <data name="JarSaveDesc" xml:space="preserve">
+    <value>احتفظ بالعملات لأهداف أكبر.</value>
+  </data>
+  <data name="JarSpend" xml:space="preserve">
+    <value>إنفاق</value>
+  </data>
+  <data name="JarSpendDesc" xml:space="preserve">
+    <value>استخدم العملات لمكافآت صغيرة الآن.</value>
+  </data>
+  <data name="JarGive" xml:space="preserve">
+    <value>عطاء</value>
+  </data>
+  <data name="JarGiveDesc" xml:space="preserve">
+    <value>شارك الخير مع الآخرين.</value>
+  </data>
+  <data name="JarInvest" xml:space="preserve">
+    <value>استثمار</value>
+  </data>
+  <data name="JarInvestDesc" xml:space="preserve">
+    <value>نمِّ عملاتك مع مرور الوقت.</value>
+  </data>
+  <data name="ComingSoon" xml:space="preserve">
+    <value>قريباً</value>
+  </data>
+  <data name="FinniesHistory" xml:space="preserve">
+    <value>سجل عملات فيني</value>
+  </data>
+  <data name="ChildLoginTitle" xml:space="preserve">
+    <value>دخول الطفل</value>
+  </data>
+  <data name="ChildLoginHero" xml:space="preserve">
+    <value>منطقة الأطفال</value>
+  </data>
+  <data name="ChildLoginHeroSub" xml:space="preserve">
+    <value>أدخل بريد ولي الأمر واسمك ورمز PIN من 4 أرقام لعرض مهامك وعملات فيني.</value>
+  </data>
+  <data name="ChildLoginLede" xml:space="preserve">
+    <value>اسأل والدك عن بريده الإلكتروني إذا لم تكن متأكداً.</value>
+  </data>
+  <data name="ParentsEmail" xml:space="preserve">
+    <value>بريد ولي الأمر</value>
+  </data>
+  <data name="YourName" xml:space="preserve">
+    <value>اسمك</value>
+  </data>
+  <data name="FourDigitPin" xml:space="preserve">
+    <value>رمز PIN من 4 أرقام</value>
+  </data>
+  <data name="OpenMyFinnies" xml:space="preserve">
+    <value>افتح عملاتي</value>
+  </data>
+  <data name="AreYouParent" xml:space="preserve">
+    <value>هل أنت ولي أمر؟</value>
+  </data>
+  <data name="HiChild" xml:space="preserve">
+    <value>مرحباً، {0}!</value>
+  </data>
+  <data name="ChildDashboardLede" xml:space="preserve">
+    <value>أنجز المهام، اجمع عملات فيني، وحقق أهدافك.</value>
+  </data>
+  <data name="TasksToDo" xml:space="preserve">
+    <value>مهام للتنفيذ</value>
+  </data>
+  <data name="WaitingForApprovalCount" xml:space="preserve">
+    <value>بانتظار الموافقة</value>
+  </data>
+  <data name="ApprovedCountLabel" xml:space="preserve">
+    <value>معتمدة</value>
+  </data>
+  <data name="MyTasksTileDesc" xml:space="preserve">
+    <value>شاهد ما طلب منك والدك إنجازه.</value>
+  </data>
+  <data name="MyGoalsTile" xml:space="preserve">
+    <value>أهدافي</value>
+  </data>
+  <data name="MyGoalsTileDesc" xml:space="preserve">
+    <value>شاهد مدى قربك من كل هدف.</value>
+  </data>
+  <data name="TasksPageTitle" xml:space="preserve">
+    <value>المهام</value>
+  </data>
+  <data name="TasksPageLede" xml:space="preserve">
+    <value>أنشئ وعيّن وعدّل واعتمد المهام لأطفالك.</value>
+  </data>
+  <data name="TabJarSettings" xml:space="preserve">
+    <value>إعدادات الخزائن</value>
+  </data>
 </root>
