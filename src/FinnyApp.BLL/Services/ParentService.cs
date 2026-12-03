@@ -17,7 +17,8 @@ namespace FinnyApp.BLL.Services
             _hasher = hasher;
         }
 
-        public async Task<Parent> CreateParent(string name, string email, string password)
+        // Login and Signup
+        public async Task<Parent> SignUp(string name, string email, string password)
         {
             
             var parent = new Parent { Name = name, Email = email, Password = password };
@@ -27,7 +28,6 @@ namespace FinnyApp.BLL.Services
             await _context.SaveChangesAsync();
             return parent;
         }
-
         public async Task<Parent?> Login(string email, string password)
         {
             var user = await _context.ParentTable.FirstOrDefaultAsync(u => u.Email == email);
@@ -42,12 +42,7 @@ namespace FinnyApp.BLL.Services
             return null;
         }
 
-        public async Task<Parent?> GetParentById(int id)
-        {
-            var parent = await _context.ParentTable.FirstOrDefaultAsync(p => p.ID == id);
-            return parent;
-        }
-
+        // Parent Actions
         public async Task<Child> CreateChild(string name, string pin, Parent parent)
         {
             var child = new Child { Name = name, PIN = pin, Parent = parent };
@@ -55,7 +50,6 @@ namespace FinnyApp.BLL.Services
             await _context.SaveChangesAsync();
             return child;
         }
-
         public async Task<DAL.Database.Entities.Task> CreateTask(string title, string detail, Parent parent)
         {
             var task = new DAL.Database.Entities.Task { Parent = parent, Title = title, Description = detail };
@@ -63,7 +57,6 @@ namespace FinnyApp.BLL.Services
             await _context.SaveChangesAsync();
             return task;
         }
-
         public async Task<Goal> CreateGoal(string? title, int amount, Parent parent)
         {
             var goal = new Goal { Parent = parent, Title = title, TaskAmountToFinish = amount };
@@ -72,38 +65,11 @@ namespace FinnyApp.BLL.Services
             return goal;
         }
 
-
-        /*
-        public async Task<SubUser> CreateChild(string name, string pin, User user)
+        // Getters
+        public async Task<Parent?> GetParentById(int id)
         {
-            if (_context.UserTable.Select(n => n.Email).FirstOrDefault() == user.Email)
-            {
-                var kid = new SubUser { Name = name, PIN = pin, User = user };
-                _context.SubUserTable.Add(kid);
-                await _context.SaveChangesAsync();
-                return kid;
-            }
-
-            return null;
+            var parent = await _context.ParentTable.FirstOrDefaultAsync(p => p.ID == id);
+            return parent;
         }
-
-        public async Task CreateTask(string? title, string? detail)
-        {
-            var parent = await _context.ParentTable.FirstOrDefaultAsync(n => n.Email == "dal@mail.com");
-
-            var task = new DAL.Entities.Task { Parent = parent, Title = title, Description = detail };
-            _context.TaskTable.Add(task);
-            await _context.SaveChangesAsync();
-        }
-
-        public async System.Threading.Tasks.Task CreateGoal(string? title, int amount)
-        {
-            var parent = await _context.ParentTable.FirstOrDefaultAsync(n => n.Email == "dal@mail.com");
-
-            var goal = new Goal { Parent = parent, Title = title, TaskAmountToFinish = amount };
-            _context.GoalTable.Add(goal);
-            await _context.SaveChangesAsync();
-        }
-        */
     } 
 }

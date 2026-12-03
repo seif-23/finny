@@ -1,3 +1,4 @@
+@using System.Security.Claims
 @{
     var path = (Context.Request.Path.Value ?? "/").TrimEnd('/');
     if (path == "") { path = "/"; }
@@ -7,6 +8,10 @@
     var onHome = path == "/" || Under("/Global/Home");
     var onParents = Under("/Admin") || Under("/Parent");
     var onKids = Under("/Me") || Under("/Child");
+}
+
+@{
+    bool isAuthenticated = User.Identity?.IsAuthenticated ?? false;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -45,10 +50,19 @@
                     <a class="nav-link@(onParents ? " is-active" : "")" asp-action="Dashboard" asp-controller="Parent" aria-current="@(onParents ? "page" : null)">For parents</a>
                     <a class="nav-link@(onKids ? " is-active" : "")" asp-action="Playground" asp-controller="Child" aria-current="@(onKids ? "page" : null)">For kids</a>
                 </nav>
-                <div class="header-actions">
-                    <a class="btn btn-sm" asp-action="Login" asp-controller="Parent">Log in</a>
-                    <a class="btn btn-sm btn-primary" asp-action="SignUp" asp-controller="Parent">Join Finny</a>
-                </div>
+                @if (isAuthenticated)
+                {
+                    <form class="logout-form" asp-action="Logout" asp-controller="Parent" method="post">
+                        <button type="submit" class="btn btn-sm">Log out</button>
+                    </form>
+                }
+                else
+                {
+                    <div class="header-actions">
+                        <a class="btn btn-sm" asp-action="Login" asp-controller="Parent">Log in</a>
+                        <a class="btn btn-sm btn-primary" asp-action="SignUp" asp-controller="Parent">Join Finny</a>
+                    </div>
+                }
             </div>
         </div>
     </header>

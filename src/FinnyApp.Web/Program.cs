@@ -12,23 +12,26 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<DataContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<ChildService>();
 builder.Services.AddScoped<ParentService>();
 builder.Services.AddScoped<IPasswordHasher<Parent>, PasswordHasher<Parent>>();
 
 builder.Services.AddAuthentication(options =>
     {
-        options.DefaultScheme = "FinnyUserCookie";
-        options.DefaultChallengeScheme = "FinnyUserCookie";
+        options.DefaultScheme = "FinnyCookie";
+        options.DefaultChallengeScheme = "FinnyCookie";
     })
-    .AddCookie("FinnyUserCookie", options =>
+    .AddCookie("ParentCookie", options =>
     {
-        options.Cookie.Name = "FinnyUserCookie";
-        options.LoginPath = "/Login";
+        options.Cookie.Name = "ParentCookie";
+        options.LoginPath = "/login";
+        options.ExpireTimeSpan = TimeSpan.FromDays(7);
     })
-    .AddCookie("FinnySubUserCookie", options =>
+    .AddCookie("ChildCookie", options =>
     {
-        options.Cookie.Name = "FinnySubUserCookie";
-        options.LoginPath = "/SubLogin";
+        options.Cookie.Name = "ChildCookie";
+        options.LoginPath = "/child/login";
+        options.ExpireTimeSpan = TimeSpan.FromDays(7);
     });
 builder.Services.AddAuthorization();
 

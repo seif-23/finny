@@ -1,4 +1,5 @@
-﻿using FinnyApp.DAL.Database;
+﻿using FinnyApp.BLL.Services;
+using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Database.Entities;
 using FinnyApp.Web.ViewModels;
 using Microsoft.AspNetCore.Authentication;
@@ -12,9 +13,19 @@ namespace FinnyApp.Web.Controllers
     public class ChildController : Controller
     {
         private readonly DataContext _context;
-        public ChildController(DataContext context)
+        private readonly ChildService _childService;
+        public ChildController(DataContext context, ChildService childService)
         {
             _context = context;
+            _childService = childService;
+        }
+
+        [Authorize(AuthenticationSchemes = "ChildCookie")]
+        [HttpGet("/child")]
+        public async Task<IActionResult> Playground()
+        {
+            var tasks = await _childService.GetTasks();
+            return View(tasks);
         }
 
         [HttpGet("/child/login")]
@@ -30,45 +41,36 @@ namespace FinnyApp.Web.Controllers
             {
                 return View(model);
             }
+            var child = await _childService.Login(model.Email, model.PIN);
 
-            var user = await _context.ParentTable.AnyAsync(u => u.Email == model.Email);
-            var subUser = await _context.ChildTable.AnyAsync(u => u.PIN == model.PIN);
-
-            if (user && subUser)
+            if (child != null)
             {
                 var claims = new List<Claim>
                 {
-                    new(ClaimTypes.Name, "SubUser")
+                    new(ClaimTypes.Name, "Child"),
+                    new(ClaimTypes.NameIdentifier, child.ID.ToString())
                 };
-
-                var identity = new ClaimsIdentity(claims, "FinnySubUserCookie");
+                var identity = new ClaimsIdentity(claims, "ChildCookie");
+                var authProperties = new AuthenticationProperties
+                {
+                    IsPersistent = true,
+                    ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7)
+                };
                 var principal = new ClaimsPrincipal(identity);
+                await HttpContext.SignInAsync("ChildCookie", principal, authProperties);
 
-                await HttpContext.SignInAsync("FinnySubUserCookie", principal);
-
-                return Content("Login successful");
+                return RedirectToAction("Playground", "Child");
             }
-            ModelState.AddModelError(string.Empty, "No User Found!");
-            return View();
+            ModelState.AddModelError(string.Empty, "Invalid email or PIN");
+            return View(model);
         }
 
-        [Authorize(AuthenticationSchemes = "FinnySubUserCookie")]
-        [HttpGet("/child")]
-        public async Task<IActionResult> Playground()
+        public async Task<IActionResult> FinishTask(string taskID)
         {
-            var tasks = await _context.TaskTable.ToListAsync();
-            return View(tasks);
-        }
-
-        public async Task<IActionResult> DeleteTask(int taskId)
-        {
-            var task = await _context.TaskTable.FindAsync(taskId);
-            if (task != null)
-            {
-                _context.TaskTable.Remove(task);
-                await _context.SaveChangesAsync();
-            }
-            return RedirectToAction("Playground");
+            var childID = await HttpContext.AuthenticateAsync("ChildCookie");
+            var child = await _childService.GetChildById(int.Parse(childID.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0"));
+            var task = await _childService.FinishTask(taskID, child);
+            return Content("Task finished successfully");
         }
     }
 }

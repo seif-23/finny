@@ -27,7 +27,7 @@ namespace FinnyApp.Web.Controllers
         }
 
         [HttpGet("/dashboard")]
-        [Authorize(AuthenticationSchemes = "FinnyUserCookie")]
+        [Authorize(AuthenticationSchemes = "ParentCookie")]
         public IActionResult Dashboard()
         {
             return View();
@@ -42,10 +42,28 @@ namespace FinnyApp.Web.Controllers
         [HttpPost("/signup")]
         public async Task<IActionResult> SignUp(ParentSignUpViewModel model)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                await _parentService.CreateParent(model.Name, model.Email, model.Password);
-                return Content("Sign up successful");
+                return View(model);
+            }
+            var parent = await _parentService.SignUp(model.Name, model.Email, model.Password);
+            if (parent != null)
+            {
+                var claims = new List<Claim>
+                    {
+                        new(ClaimTypes.Name, parent.ID.ToString()),
+                        new(ClaimTypes.Email, parent.Email)
+                    };
+
+                var identity = new ClaimsIdentity(claims, "ParentCookie");
+                var authProperties = new AuthenticationProperties
+                {
+                    IsPersistent = true,
+                    ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7)
+                };
+                var principal = new ClaimsPrincipal(identity);
+                await HttpContext.SignInAsync("ParentCookie", principal, authProperties);
+                return RedirectToAction("Dashboard", "Parent");
             }
             return View(model);
         }
@@ -63,19 +81,24 @@ namespace FinnyApp.Web.Controllers
             {
                 return View(model);
             }
-            var user = await _parentService.Login(model.Email, model.Password);
-            if (user != null)
+            var parent = await _parentService.Login(model.Email, model.Password);
+            if (parent != null)
             {
                 var claims = new List<Claim>
                     {
-                        new(ClaimTypes.Name, user.ID.ToString()),
-                        new(ClaimTypes.Email, user.Email)
+                        new(ClaimTypes.Name, parent.ID.ToString()),
+                        new(ClaimTypes.Email, parent.Email)
                     };
 
-                var identity = new ClaimsIdentity(claims, "FinnyUserCookie");
+                var identity = new ClaimsIdentity(claims, "ParentCookie");
+                var authProperties = new AuthenticationProperties
+                {
+                    IsPersistent = true,
+                    ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7)
+                };
                 var principal = new ClaimsPrincipal(identity);
-                await HttpContext.SignInAsync("FinnyUserCookie", principal);
-                return Content("Login successful");
+                await HttpContext.SignInAsync("ParentCookie", principal, authProperties);
+                return RedirectToAction("Dashboard", "Parent");
             }
             ModelState.AddModelError(string.Empty, "Invalid email or password.");
             return View(model);
@@ -95,7 +118,7 @@ namespace FinnyApp.Web.Controllers
 
         public async Task<IActionResult> CreateTask(DashboardViewModel model)
         {
-            var userId = await HttpContext.AuthenticateAsync("FinnyUserCookie");
+            var userId = await HttpContext.AuthenticateAsync("ParentCookie");
             var parent = await _parentService.GetParentById(int.Parse(userId.Principal?.FindFirst(ClaimTypes.Name)?.Value ?? "0"));
             if (parent != null)
             {

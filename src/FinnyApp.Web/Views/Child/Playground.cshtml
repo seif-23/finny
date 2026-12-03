@@ -11,8 +11,8 @@
     <div>
         <h3>@task.Title</h3>
         <p>@task.Description</p>
-        <form asp-action="DeleteTask" asp-controller="Child" method="post" asp-route-taskId="@task.ID">
-            <button type="submit">Delete Task</button>
+        <form asp-action="FinishTask" asp-controller="Child" method="post" asp-route-taskID="@task.ID">
+            <button type="submit">Finish Task</button>
         </form>
     </div>
 }

@@ -11,20 +11,5 @@ namespace FinnyApp.BLL.Services
         {
             _context = context;
         }
-        /*
-        public async Task Join(string name, string email, string password)
-        {
-            var user = new User { Email = email, Name = name, Password = password };
-            _context.UserTable.Add(user);
-            await _context.SaveChangesAsync();
-        }
-
-        public async Task<bool> Login(string? email, string? password)
-        {
-            var users = await _context.UserTable.FirstOrDefaultAsync(u => u.Email == email && u.Password == password);
-
-            return !(users == null || users.Password != password);
-        }
-        */
     }
 }
