@@ -1,0 +1,73 @@
+﻿@model FinnyApp.Web.Models.ModelViews.JarSettingsViewModel
+
+@{
+    ViewData["Title"] = "Jar Settings";
+}
+
+<header class="page-head">
+    <h1>Jar Settings</h1>
+    <p class="lede">Manage how your children's Finnies are distributed.</p>
+</header>
+
+<partial name="_ParentTabs" />
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+@if (Model.Children.Any())
+{
+    <section class="section">
+        <div class="cards">
+            @foreach (var child in Model.Children)
+            {
+                <article class="card">
+                    <h2>@child.ChildName</h2>
+                    <p class="lede">Set the percentage for each jar. The total must equal 100%.</p>
+
+                    <form class="form" asp-controller="Parent" asp-action="UpdateJarSettings" method="post">
+                        <input type="hidden" name="childId" value="@child.ChildId" />
+
+                        <div class="field">
+                            <label>Save (%)</label>
+                            <input class="input" type="number" name="save" min="0" max="100" value="@child.SavePercentage" required />
+                        </div>
+
+                        <div class="field">
+                            <label>Spend (%)</label>
+                            <input class="input" type="number" name="spend" min="0" max="100" value="@child.SpendPercentage" required />
+                        </div>
+
+                        <div class="field">
+                            <label>Give (%)</label>
+                            <input class="input" type="number" name="give" min="0" max="100" value="@child.GivePercentage" required />
+                        </div>
+
+                        <div class="field">
+                            <label>Invest (%)</label>
+                            <input class="input" type="number" name="invest" min="0" max="100" value="@child.InvestPercentage" required />
+                        </div>
+
+                        <p class="hint">Total must equal 100%.</p>
+
+                        <button type="submit" class="btn btn-primary btn-block">Save Settings</button>
+                    </form>
+                </article>
+            }
+        </div>
+    </section>
+}
+else
+{
+    <div class="empty">
+        <h2>No children yet</h2>
+        <p>Add a child first to manage jar settings.</p>
+        <a class="btn btn-primary" href="/Admin">Family setup</a>
+    </div>
+}
