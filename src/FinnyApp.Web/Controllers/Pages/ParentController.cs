@@ -1,6 +1,7 @@
 
 using System.Security.Claims;
 using FinnyApp.BLL.Services;
+using FinnyApp.DAL.Entities;
 using FinnyApp.Web.Models.ModelViews;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,22 +12,24 @@ namespace FinnyApp.Web.Controllers.Pages
     public class ParentController : Controller
     {
         private readonly ParentService _parentService;
+        private readonly JarService _jarService;
+        private readonly ParentDashboardService _dashboardService;
+        private readonly ICurrentUserService _currentUser;
 
-        public ParentController(ParentService parentService)
+        public ParentController(
+            ParentService parentService,
+            JarService jarService,
+            ParentDashboardService dashboardService,
+            ICurrentUserService currentUser)
         {
             _parentService = parentService;
+            _jarService = jarService;
+            _dashboardService = dashboardService;
+            _currentUser = currentUser;
         }
 
-        private int GetParentId()
-        {
-            var idValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!int.TryParse(idValue, out var parentId))
-            {
-                throw new InvalidOperationException("Authenticated parent ID claim is missing.");
-            }
-
-            return parentId;
-        }
+        private int GetParentId() => _currentUser.UserId
+            ?? throw new InvalidOperationException("Authenticated parent ID claim is missing.");
 
         [Route("/Admin/Dashboard")]
         [HttpGet]
@@ -225,8 +228,11 @@ namespace FinnyApp.Web.Controllers.Pages
         public async Task<IActionResult> Goaling()
         {
             var parentId = GetParentId();
-            var goals = await _parentService.GetParentGoalsAsync(parentId);
-            return View(goals);
+            return View(new GoalManagementViewModel
+            {
+                Goals = await _parentService.GetParentGoalsAsync(parentId),
+                Children = await _parentService.GetParentChildrenAsync(parentId)
+            });
         }
 
         [HttpPost]
@@ -240,7 +246,7 @@ namespace FinnyApp.Web.Controllers.Pages
                 return RedirectToAction(nameof(Admin));
             }
 
-            var result = await _parentService.CreateGoalAsync(parentId, model.Title, model.Amount);
+            var result = await _parentService.CreateGoalAsync(parentId, model.ChildId, model.Title, model.Amount);
             if (!result.Succeeded)
             {
                 TempData["ErrorMessage"] = result.ErrorMessage;
@@ -251,6 +257,107 @@ namespace FinnyApp.Web.Controllers.Pages
             }
 
             return RedirectToAction(nameof(Goaling));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateGoal(int goalId, int childId, string title, int amount)
+        {
+            var result = await _parentService.UpdateGoalAsync(GetParentId(), goalId, childId, title, amount);
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Goal updated." : result.ErrorMessage;
+            return RedirectToAction(nameof(Goaling));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteGoal(int goalId)
+        {
+            var result = await _parentService.DeleteGoalAsync(GetParentId(), goalId);
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Goal deleted." : result.ErrorMessage;
+            return RedirectToAction(nameof(Goaling));
+        }
+
+        [Route("/Admin/Rewards")]
+        [HttpGet]
+        public async Task<IActionResult> Rewards()
+        {
+            var parentId = GetParentId();
+            return View(new RewardManagementViewModel
+            {
+                Rewards = await _parentService.GetParentRewardsAsync(parentId),
+                Children = await _parentService.GetParentChildrenAsync(parentId)
+            });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateReward(string title, int finniesCost)
+        {
+            var result = await _parentService.CreateRewardAsync(GetParentId(), title, finniesCost);
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Reward created." : result.ErrorMessage;
+            return RedirectToAction(nameof(Rewards));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateReward(int rewardId, string title, int finniesCost)
+        {
+            var result = await _parentService.UpdateRewardAsync(GetParentId(), rewardId, title, finniesCost);
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Reward updated." : result.ErrorMessage;
+            return RedirectToAction(nameof(Rewards));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteReward(int rewardId)
+        {
+            var result = await _parentService.DeleteRewardAsync(GetParentId(), rewardId);
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Reward deleted." : result.ErrorMessage;
+            return RedirectToAction(nameof(Rewards));
+        }
+
+        [Route("/Admin/Jars")]
+        [HttpGet]
+        public async Task<IActionResult> Jars(int? childId)
+        {
+            var children = await _parentService.GetParentChildrenAsync(GetParentId());
+            var selected = children.FirstOrDefault(child => child.ID == childId) ?? children.FirstOrDefault();
+            var jars = selected == null ? [] : await _jarService.GetJarsAsync(selected.ID);
+            return View(new JarSettingsViewModel
+            {
+                Children = children,
+                ChildId = selected?.ID ?? 0,
+                Jars = jars,
+                SavePercentage = jars.FirstOrDefault(jar => jar.Type == JarType.Save)?.Percentage ?? 40,
+                SpendPercentage = jars.FirstOrDefault(jar => jar.Type == JarType.Spend)?.Percentage ?? 30,
+                GivePercentage = jars.FirstOrDefault(jar => jar.Type == JarType.Give)?.Percentage ?? 10,
+                InvestPercentage = jars.FirstOrDefault(jar => jar.Type == JarType.Invest)?.Percentage ?? 20
+            });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateJarSettings(int childId, int save, int spend, int give, int invest)
+        {
+            var ownsChild = (await _parentService.GetParentChildrenAsync(GetParentId())).Any(child => child.ID == childId);
+            if (!ownsChild)
+            {
+                TempData["ErrorMessage"] = "Selected child does not belong to your family.";
+                return RedirectToAction(nameof(Jars));
+            }
+
+            var result = await _jarService.UpdatePercentagesAsync(childId, save, spend, give, invest);
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Jar allocations updated." : result.ErrorMessage;
+            return RedirectToAction(nameof(Jars), new { childId });
+        }
+
+        [Route("/Admin/Dashboard")]
+        [HttpGet]
+        public async Task<IActionResult> Dashboard()
+        {
+            var parentId = GetParentId();
+            var children = await _dashboardService.GetChildrenAsync(parentId);
+            var weekly = await _dashboardService.GetWeeklyTotalsAsync(parentId);
+            return View(new ParentDashboardViewModel
+            {
+                Children = children,
+                ApprovedTasksThisWeek = weekly.ApprovedTasks,
+                FinniesEarnedThisWeek = weekly.FinniesEarned
+            });
         }
     }
 }

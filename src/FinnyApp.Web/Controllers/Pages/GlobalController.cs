@@ -103,10 +103,10 @@ namespace FinnyApp.Web.Controllers.Pages
                 return View(model);
             }
 
-            var child = await _authService.AuthenticateChildAsync(model.ParentEmail, model.ChildName, model.PIN);
+            var child = await _authService.AuthenticateChildAsync(model.ParentEmail, model.PIN);
             if (child == null)
             {
-                ModelState.AddModelError(string.Empty, "Invalid parent email, child name, or 4-digit PIN.");
+                ModelState.AddModelError(string.Empty, "Invalid parent email or 4-digit PIN.");
                 ViewBag.ReturnUrl = returnUrl;
                 return View(model);
             }

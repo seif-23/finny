@@ -1,3 +1,57 @@
+@using System.Globalization
+@model FinnyApp.Web.Models.ModelViews.ParentDashboardViewModel
+@{
+    ViewData["Title"] = "Family dashboard";
+}
+<header class="page-head">
+    <h1>Family dashboard</h1>
+    <p class="lede">Weekly progress and account summaries for your children.</p>
+</header>
+<partial name="_ParentTabs" />
+<div class="tiles">
+    <article class="tile"><h3>@Model.ApprovedTasksThisWeek</h3><p>Tasks approved in the last 7 days</p></article>
+    <article class="tile"><h3>@Model.FinniesEarnedThisWeek Finnies</h3><p>Earned in the last 7 days</p></article>
+</div>
+@if (Model.Children.Count > 0)
+{
+    <section class="section">
+        <h2>Children</h2>
+        <div class="cards">
+            @foreach (var child in Model.Children)
+            {
+                <article class="card">
+                    <h3>@child.ChildName</h3>
+                    <p>@child.Finnies Finnies · @child.ApprovedTasksThisWeek tasks approved this week</p>
+                    <h4>Jar balances</h4>
+                    @foreach (var jar in child.Jars)
+                    {
+                        <p>@jar.Type — @jar.Balance (@jar.Percentage%)</p>
+                    }
+                    <h4>Goal progress</h4>
+                    @if (child.Goals.Count > 0)
+                    {
+                        @foreach (var goal in child.Goals)
+                        {
+                            var percent = goal.Target == 0 ? 0 : Math.Min(100, goal.Progress * 100 / goal.Target);
+                            <p>@goal.Title — @goal.Progress/@goal.Target tasks</p>
+                            <div class="progress" role="progressbar" aria-label="@goal.Title" aria-valuemin="0" aria-valuemax="@goal.Target" aria-valuenow="@goal.Progress"><span style="width:@percent%"></span></div>
+                        }
+                    }
+                    else
+                    {
+                        <p>No goals assigned yet.</p>
+                    }
+                    <h4>Investments</h4>
+                    <p>Portfolio value: @child.InvestmentValue.ToString("0.00", CultureInfo.InvariantCulture) · P/L: @child.InvestmentProfitLoss.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture)</p>
+                </article>
+            }
+        </div>
+    </section>
+}
+else
+{
+    <div class="empty"><h2>No children yet</h2><p>Add a child to start tracking family progress.</p></div>
+}
 ﻿@model FinnyApp.Web.Models.ModelViews.ParentDashboardViewModel
 @using FinnyApp.DAL.Entities
 

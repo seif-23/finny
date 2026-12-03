@@ -97,10 +97,9 @@
   <data name="FinniesHistory" xml:space="preserve"><value>Finnies history</value></data>
   <data name="ChildLoginTitle" xml:space="preserve"><value>Kid log in</value></data>
   <data name="ChildLoginHero" xml:space="preserve"><value>Kids zone</value></data>
-  <data name="ChildLoginHeroSub" xml:space="preserve"><value>Enter your parent's email, your name, and your 4-digit PIN to see your tasks and Finnies.</value></data>
+  <data name="ChildLoginHeroSub" xml:space="preserve"><value>Enter your parent's email and your 4-digit PIN to see your tasks and Finnies.</value></data>
   <data name="ChildLoginLede" xml:space="preserve"><value>Ask your parent for their email if you're not sure.</value></data>
   <data name="ParentsEmail" xml:space="preserve"><value>Parent's email</value></data>
-  <data name="YourName" xml:space="preserve"><value>Your name</value></data>
   <data name="FourDigitPin" xml:space="preserve"><value>4-digit PIN</value></data>
   <data name="OpenMyFinnies" xml:space="preserve"><value>Open my Finnies</value></data>
   <data name="AreYouParent" xml:space="preserve"><value>Are you a parent?</value></data>

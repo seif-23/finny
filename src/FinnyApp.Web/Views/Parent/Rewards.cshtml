@@ -1,0 +1,56 @@
+@model FinnyApp.Web.Models.ModelViews.RewardManagementViewModel
+@{
+    ViewData["Title"] = "Rewards";
+}
+<header class="page-head">
+    <h1>Rewards</h1>
+    <p class="lede">Create rewards your children can redeem with Finnies.</p>
+</header>
+<partial name="_ParentTabs" />
+<section class="card">
+    <h2>Create a reward</h2>
+    <form class="form" asp-controller="Parent" asp-action="CreateReward" method="post">
+        <div class="field">
+            <label for="title">Reward name</label>
+            <input class="input" id="title" name="title" maxlength="200" required />
+        </div>
+        <div class="field">
+            <label for="finniesCost">Finnies cost</label>
+            <input class="input" id="finniesCost" name="finniesCost" type="number" min="1" required />
+        </div>
+        <button class="btn btn-primary" type="submit">Create reward</button>
+    </form>
+</section>
+<section class="section">
+    <h2>Available rewards</h2>
+    @if (Model.Rewards.Count > 0)
+    {
+        <div class="cards">
+            @foreach (var reward in Model.Rewards)
+            {
+                <article class="card">
+                    <form class="form" asp-controller="Parent" asp-action="UpdateReward" method="post">
+                        <input type="hidden" name="rewardId" value="@reward.ID" />
+                        <div class="field">
+                            <label for="title-@reward.ID">Reward name</label>
+                            <input class="input" id="title-@reward.ID" name="title" value="@reward.Title" maxlength="200" required />
+                        </div>
+                        <div class="field">
+                            <label for="cost-@reward.ID">Finnies cost</label>
+                            <input class="input" id="cost-@reward.ID" name="finniesCost" type="number" min="1" value="@reward.FinniesCost" required />
+                        </div>
+                        <button class="btn btn-primary btn-sm" type="submit">Save</button>
+                    </form>
+                    <form asp-controller="Parent" asp-action="DeleteReward" method="post" class="task-delete-form">
+                        <input type="hidden" name="rewardId" value="@reward.ID" />
+                        <button class="btn btn-sm" type="submit">Delete</button>
+                    </form>
+                </article>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty"><h2>No rewards yet</h2><p>Create a reward for your children to redeem.</p></div>
+    }
+</section>

@@ -29,6 +29,13 @@ builder.Services.AddScoped<IPasswordHasher<Child>, PasswordHasher<Child>>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ParentService>();
 builder.Services.AddScoped<ChildService>();
+builder.Services.AddScoped<JarService>();
+builder.Services.AddScoped<SandboxService>();
+builder.Services.AddScoped<GamificationService>();
+builder.Services.AddScoped<ParentDashboardService>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddHostedService<SandboxPriceBackgroundService>();
 
 builder.Services.AddAuthentication(options =>
     {
@@ -61,6 +68,12 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<DContext>();
+    context.Database.Migrate();
+}
 
 if (!app.Environment.IsDevelopment())
 {
