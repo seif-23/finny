@@ -28,9 +28,17 @@ namespace FinnyApp.Web.Controllers
 
         [HttpGet("/dashboard")]
         [Authorize(AuthenticationSchemes = "ParentCookie")]
-        public IActionResult Dashboard()
+        public async Task<IActionResult> Dashboard(DashboardViewModel model)
         {
-            return View();
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+            var userId = await HttpContext.AuthenticateAsync("ParentCookie");
+            var children = await _parentService.GetParentChildren(userId.Principal?.FindFirst(ClaimTypes.Name)?.Value ?? "0");
+
+            model.GetChildren.Children = children;
+            return View(model);
         }
 
         [HttpGet("/signup")]
@@ -106,7 +114,7 @@ namespace FinnyApp.Web.Controllers
 
         public async Task<IActionResult> CreateChild(DashboardViewModel model)
         {
-            var userId = await HttpContext.AuthenticateAsync("FinnyUserCookie");
+            var userId = await HttpContext.AuthenticateAsync("ParentCookie");
             var parent = await _parentService.GetParentById(int.Parse(userId.Principal?.FindFirst(ClaimTypes.Name)?.Value ?? "0"));
             if (parent != null)
             {

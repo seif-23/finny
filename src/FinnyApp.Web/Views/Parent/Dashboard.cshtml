@@ -2,16 +2,6 @@
     This is for User only where they can add tasks, goals, SubUsers and manage all from it. one page only for all functions.
 *@
 
-@using FinnyApp.BLL.Services;
-@inject ParentService _parentService
-@{
-    if (Context.Request.Cookies.TryGetValue("Name", out var parentId))
-    {
-        var children = await _parentService.GetParentChildren(parentId);
-        ViewBag.Children = children;
-    }
-}
-
 
 @model FinnyApp.Web.ViewModels.DashboardViewModel;
 
@@ -83,6 +73,16 @@
         ? goalsData.Where(g => g.ChildId == selectedChild.Id).ToArray()
         : Array.Empty<dynamic>();
 }
+
+
+<ul>
+    @foreach (var child in Model.GetChildren.Children)
+    {
+        <li>@child.Name</li>
+    }
+    <li>nn</li>
+</ul>
+
 
 <style>
     /* Uniform input sizing and no-JS selectable pill buttons matching site.css */

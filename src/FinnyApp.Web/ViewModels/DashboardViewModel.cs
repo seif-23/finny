@@ -1,29 +1,41 @@
-﻿namespace FinnyApp.Web.ViewModels
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace FinnyApp.Web.ViewModels
 {
     public class DashboardViewModel
     {
-        public CreateChild CreateChild { get; set; } = new();
-        public CreateTask CreateTask { get; set; } = new();
-        public CreateGoal CreateGoal { get; set; } = new();
+        public PostChild CreateChild { get; set; } = new();
+        public PostTask CreateTask { get; set; } = new();
+        public PostGoal CreateGoal { get; set; } = new();
+        public GetChildren GetChildren { get; set; } = new();
 
     }
 
-    public class CreateChild
+
+    // Post ViewModels
+    public class PostChild
     {
         public string Name { get; set; } = "Finn";
-        public string PIN { get; set; } = "0000";
+        [Required]
+        public string PIN { get; set; } = "j";
     }
 
-    public class CreateTask
+    public class PostTask
     {
         public string? Title { get; set; }
         public string? Description { get; set; }
-        public int Reward { get; set; } = 15;
+        public int Reward { get; set; }
     }
 
-    public class CreateGoal
+    public class PostGoal
     {
         public string? Title { get; set; }
         public int Target { get; set; }
+    }
+
+    // Get ViewModels
+    public class GetChildren
+    {
+        public List<FinnyApp.DAL.Database.Entities.Child> Children { get; set; } = new();
     }
 }
