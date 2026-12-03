@@ -1,38 +1,479 @@
 ﻿@*
     This is for User only where they can add tasks, goals, SubUsers and manage all from it. one page only for all functions.
 *@
+
+@using FinnyApp.BLL.Services;
+@inject ParentService _parentService
 @{
+    if (Context.Request.Cookies.TryGetValue("Name", out var parentId))
+    {
+        var children = await _parentService.GetParentChildren(parentId);
+        ViewBag.Children = children;
+    }
 }
 
 
 @model FinnyApp.Web.ViewModels.DashboardViewModel;
-<h1>Create Sub User</h1>
-<form asp-action="CreateChild" asp-controller="Parent" method="post">
-    <label>Name</label>
-    <input type="text" asp-for="CreateChild.Name" />
-    <br />
-    <label>PIN</label>
-    <input type="password" asp-for="CreateChild.PIN" />
-    <button type="submit">Create Child</button>
-</form>
 
-<br />
 
-<h1>Create Task</h1>
-<form asp-action="CreateTask" asp-controller="Parent" method="post">
-    <label>Title</label>
-    <input type="text" asp-for="CreateTask.Title" />
-    <br />
-    <label>Description</label>
-    <input type="text" asp-for="CreateTask.Description" />
-    <button type="submit">Create Task</button>
-</form>
+@{
+    ViewData["Title"] = "Family Setup";
 
-<br />
+    // Sample data pre-populated so you can see it working right away
+    // Set to null if you want the progress & records hidden on initial load
+    int? selectedChildId = ViewBag.SelectedChildId as int? ?? 1;
+    int? editingTaskId = ViewBag.EditingTaskId as int?;
+    int? editingGoalId = ViewBag.EditingGoalId as int?;
 
-<h1>Create Goal</h1>
-<form asp-action="CreateSubUserGoal" asp-controller="Parent" method="post">
-    <label>Title</label>
-    <input type="text" asp-for="CreateGoal.Title" />
-    <button type="submit">Create Goal</button>
-</form>
+    var childrenData = new[]
+    {
+        new { Id = 1, Name = "Mark", Balance = 35, ActiveGoal = "New board game", Saved = 35, Target = 50, Percent = 70 },
+        new { Id = 2, Name = "Maya", Balance = 48, ActiveGoal = "Watercolor kit", Saved = 48, Target = 60, Percent = 80 },
+        new { Id = 3, Name = "Leo", Balance = 20, ActiveGoal = "Science kit", Saved = 20, Target = 80, Percent = 25 },
+        new { Id = 4, Name = "Nora", Balance = 65, ActiveGoal = "Storybook set", Saved = 65, Target = 100, Percent = 65 }
+    };
+
+    var selectedChild = childrenData.FirstOrDefault(c => c.Id == selectedChildId);
+
+    var goalsData = new[]
+    {
+        new { Id = 1, ChildId = 1, Title = "New board game", Saved = 35, Target = 50, Percent = 70 },
+        new { Id = 2, ChildId = 1, Title = "Bicycle helmet", Saved = 25, Target = 100, Percent = 25 },
+        new { Id = 3, ChildId = 1, Title = "Lego space shuttle", Saved = 15, Target = 75, Percent = 20 },
+
+        new { Id = 4, ChildId = 2, Title = "Watercolor kit", Saved = 48, Target = 60, Percent = 80 },
+        new { Id = 5, ChildId = 2, Title = "Piano book", Saved = 18, Target = 45, Percent = 40 },
+
+        new { Id = 6, ChildId = 3, Title = "Science kit", Saved = 20, Target = 80, Percent = 25 },
+        new { Id = 7, ChildId = 3, Title = "Soccer ball", Saved = 30, Target = 50, Percent = 60 },
+
+        new { Id = 8, ChildId = 4, Title = "Storybook set", Saved = 65, Target = 100, Percent = 65 },
+        new { Id = 9, ChildId = 4, Title = "Roller skates", Saved = 40, Target = 80, Percent = 50 }
+    };
+
+    var tasksData = new[]
+    {
+        // Mark's tasks
+        new { Id = 1, ChildId = 1, Title = "Tidy bedroom", Reward = 15, GoalId = 1, GoalTitle = "New board game" },
+        new { Id = 2, ChildId = 1, Title = "Water plants", Reward = 10, GoalId = 2, GoalTitle = "Bicycle helmet" },
+        new { Id = 3, ChildId = 1, Title = "Pack school bag", Reward = 10, GoalId = 1, GoalTitle = "New board game" },
+        new { Id = 4, ChildId = 1, Title = "Read 20 pages", Reward = 20, GoalId = 3, GoalTitle = "Lego space shuttle" },
+
+        // Maya's tasks
+        new { Id = 5, ChildId = 2, Title = "Practice scales", Reward = 12, GoalId = 4, GoalTitle = "Watercolor kit" },
+        new { Id = 6, ChildId = 2, Title = "Set dinner table", Reward = 15, GoalId = 5, GoalTitle = "Piano book" },
+        new { Id = 7, ChildId = 2, Title = "Organize desk", Reward = 10, GoalId = 4, GoalTitle = "Watercolor kit" },
+
+        // Leo's tasks
+        new { Id = 8, ChildId = 3, Title = "Take out recycling", Reward = 10, GoalId = 6, GoalTitle = "Science kit" },
+        new { Id = 9, ChildId = 3, Title = "Walk the dog", Reward = 15, GoalId = 7, GoalTitle = "Soccer ball" },
+        new { Id = 10, ChildId = 3, Title = "Fold laundry", Reward = 12, GoalId = 6, GoalTitle = "Science kit" },
+
+        // Nora's tasks
+        new { Id = 11, ChildId = 4, Title = "Finish math sheet", Reward = 20, GoalId = 8, GoalTitle = "Storybook set" },
+        new { Id = 12, ChildId = 4, Title = "Clean playroom", Reward = 15, GoalId = 9, GoalTitle = "Roller skates" },
+        new { Id = 13, ChildId = 4, Title = "Help cook lunch", Reward = 10, GoalId = 8, GoalTitle = "Storybook set" }
+    };
+
+    var childTasks = selectedChild != null
+        ? tasksData.Where(t => t.ChildId == selectedChild.Id).ToArray()
+        : Array.Empty<dynamic>();
+
+    var childGoals = selectedChild != null
+        ? goalsData.Where(g => g.ChildId == selectedChild.Id).ToArray()
+        : Array.Empty<dynamic>();
+}
+
+<style>
+    /* Uniform input sizing and no-JS selectable pill buttons matching site.css */
+    .setup-cards .input {
+        height: 48px;
+        padding: 0 0.95rem;
+    }
+
+    .pill-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+
+    /* Horizontal scroll track for assigning panels */
+    .pill-group--scroll {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 0.35rem;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line) transparent;
+    }
+
+        .pill-group--scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .pill-group--scroll::-webkit-scrollbar-thumb {
+            background: var(--line);
+            border-radius: 999px;
+        }
+
+    .pill-option {
+        position: relative;
+        flex: 0 0 auto;
+        cursor: pointer;
+    }
+
+        .pill-option input[type="radio"],
+        .pill-option input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .pill-option span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 38px;
+            padding: 0.45rem 0.95rem;
+            font-weight: 700;
+            font-size: 0.88rem;
+            white-space: nowrap;
+            color: var(--ink-soft);
+            background: var(--paper);
+            border: 2px solid var(--line);
+            border-radius: 999px;
+            transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+        }
+
+        .pill-option:hover span {
+            color: var(--ink);
+            border-color: var(--ink-soft);
+        }
+
+        .pill-option input:checked + span {
+            color: var(--ink);
+            background: var(--coin-light);
+            border-color: var(--ink);
+        }
+
+        .pill-option input:focus-visible + span {
+            outline: 3px solid var(--ink);
+            outline-offset: 2px;
+        }
+</style>
+
+<div class="page-head">
+    <h1>Family Setup</h1>
+    <p class="lede">Add a child, add a goal, and add a task using Finnies.</p>
+</div>
+
+<div class="cards setup-cards">
+    <!-- Panel 1: Add Child (Name & PIN only) -->
+    <section class="card">
+        <div class="card-head">
+            <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M5 20c0-3.8 3.1-7 7-7s7 3.2 7 7" />
+                </svg>
+            </div>
+            <div>
+                <h2>Add child</h2>
+                <p>Create a kid profile and PIN.</p>
+            </div>
+        </div>
+
+        <form class="form" asp-action="CreateChild" asp-controller="Parent" method="post">
+            <div class="field">
+                <label>Name</label>
+                <input class="input" type="text" placeholder="e.g. Mark" asp-for="CreateChild.Name" required />
+            </div>
+
+            <div class="field">
+                <label>4-digit PIN</label>
+                <input class="input input-pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="••••" asp-for="CreateChild.PIN" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Add child</button>
+        </form>
+    </section>
+
+    <!-- Panel 2: Add Goal (multi-select children via checkboxes) -->
+    <section class="card">
+        <div class="card-head">
+            <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.7 5.8 21 7 14 2 9.3 9 8.5 12 2" />
+                </svg>
+            </div>
+            <div>
+                <h2>Add goal</h2>
+                <p>Set a savings target for one or more kids.</p>
+            </div>
+        </div>
+
+        <form class="form" asp-action="CreateGoal" asp-controller="Parent" method="post">
+            <div class="field">
+                <label for="goal-title">Goal name</label>
+                <input class="input" type="text" placeholder="e.g. New board game" asp-for="CreateGoal.Title" required />
+            </div>
+
+            <div class="field">
+                <label for="goal-target">Target (Finnies)</label>
+                <input class="input" type="number" min="1" step="1" placeholder="e.g. 60" asp-for="CreateGoal.Target" required />
+            </div>
+
+            <div class="field">
+                <label>For children (select 1 or more)</label>
+                <div class="pill-group pill-group--scroll" role="group" aria-label="Assign goal to one or more children">
+                    <label class="pill-option">
+                        <input type="checkbox" name="ChildIds" value="all" />
+                        <span>All</span>
+                    </label>
+                    @foreach (var child in childrenData)
+                    {
+                        <label class="pill-option">
+                            <input type="checkbox" name="ChildIds" value="@child.Id" checked="@(child.Id == 1 || child.Id == 2)" />
+                            <span>@child.Name</span>
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Add goal</button>
+        </form>
+    </section>
+
+    <!-- Panel 3: Add Task (multi-select children via checkboxes + single target goal) -->
+    <section class="card">
+        <div class="card-head">
+            <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M9 11l3 3L22 4" />
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+            </div>
+            <div>
+                <h2>Add task</h2>
+                <p>Assign a task to kids and a target goal.</p>
+            </div>
+        </div>
+
+        <form class="form" asp-action="CreateTask" asp-controller="Parent" method="post">
+            <div class="field">
+                <label for="task-title">Task title</label>
+                <input class="input" type="text" placeholder="e.g. Tidy bedroom" asp-for="CreateTask.Title" required />
+            </div>
+
+            <div class="field">
+                <label for="task-reward">Reward (Finnies)</label>
+                <input class="input"type="number" min="1" step="1" placeholder="e.g. 15" asp-for="CreateTask.Reward" required />
+            </div>
+
+            <div class="field">
+                <label>Assign to (select 1 or more)</label>
+                <div class="pill-group pill-group--scroll" role="group" aria-label="Assign task to one or more children">
+                    <label class="pill-option">
+                        <input type="checkbox" name="ChildIds" value="all" />
+                        <span>All</span>
+                    </label>
+                    @foreach (var child in childrenData)
+                    {
+                        <label class="pill-option">
+                            <input type="checkbox" name="ChildIds" value="@child.Id" checked="@(child.Id == 1)" />
+                            <span>@child.Name</span>
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Target goal</label>
+                <div class="pill-group pill-group--scroll" role="radiogroup" aria-label="Target goal for task">
+                    @foreach (var goal in goalsData)
+                    {
+                        <label class="pill-option">
+                            <input type="radio" name="GoalId" value="@goal.Id" checked="@(goal.Id == 1)" />
+                            <span>@goal.Title</span>
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Add task</button>
+        </form>
+    </section>
+</div>
+
+<!-- Child Selector & Selected Child's Progress, Tasks, and Goals -->
+<section class="section" aria-labelledby="child-records-heading">
+    <div class="page-head">
+        <h2 id="child-records-heading">Child progress & records</h2>
+        <p class="lede">Select a child and click View child to inspect their progress, tasks, and goals.</p>
+    </div>
+
+    <!-- Select one child (no JS: submits via GET) -->
+    <div class="card" style="margin-bottom: 1.25rem;">
+        <form asp-action="Dashboard" asp-controller="Parent" method="get"
+              style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between;">
+            <div class="field" style="flex: 1; min-width: 220px;">
+                <label>Select child</label>
+                <div class="pill-group pill-group--scroll" role="radiogroup" aria-label="Select child to inspect">
+                    @foreach (var child in childrenData)
+                    {
+                        <label class="pill-option">
+                            <input type="radio" name="childId" value="@child.Id" checked="@(selectedChildId == child.Id)" required />
+                            <span>@child.Name</span>
+                        </label>
+                    }
+                </div>
+            </div>
+            <button type="submit" class="btn btn-sm btn-primary">View child</button>
+        </form>
+    </div>
+
+    @if (selectedChild != null)
+    {
+        <!-- Selected child progress summary -->
+        <div class="balance" style="margin-bottom: 1.5rem;">
+            <svg aria-hidden="true"><use href="#coin" /></svg>
+            <div style="flex: 1;">
+                <h3>@selectedChild.Name — @selectedChild.Balance Finnies</h3>
+                <p>Active goal: <strong>@selectedChild.ActiveGoal</strong> (@selectedChild.Saved / @selectedChild.Target Finnies · @selectedChild.Percent%)</p>
+                <div class="progress" style="margin-top: 0.6rem; background: rgba(255,255,255,0.16); border-color: #fff;">
+                    <span style="width: @(selectedChild.Percent)%;"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Selected Child's Tasks -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="card-head" style="margin-bottom: 0.75rem;">
+                <div class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 11l3 3L22 4" />
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                    </svg>
+                </div>
+                <div>
+                    <h3>@selectedChild.Name's tasks</h3>
+                    <p>Completing a task adds its Finnies directly to the linked goal.</p>
+                </div>
+            </div>
+
+            <div>
+                @for (var i = 0; i < childTasks.Length; i++)
+                {
+                    var task = childTasks[i];
+                    var isLast = i == childTasks.Length - 1;
+                    var rowPadding = isLast ? "padding-top: 0.85rem;" : "padding-block: 0.85rem; border-bottom: 1px solid var(--line);";
+
+                    if (editingTaskId == task.Id)
+                    {
+                        <form asp-action="UpdateTask" asp-controller="Parent" method="post"
+                              style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; @rowPadding">
+                            <input type="hidden" name="TaskId" value="@task.Id" />
+                            <input type="hidden" name="ChildId" value="@selectedChild.Id" />
+                            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; flex: 1;">
+                                <input class="input" name="Title" type="text" value="@task.Title" required style="flex: 1; min-width: 160px; height: 42px; padding: 0 0.75rem;" />
+                                <input class="input" name="Reward" type="number" min="1" step="1" value="@task.Reward" required style="width: 95px; height: 42px; padding: 0 0.75rem;" />
+                                <div class="pill-group pill-group--scroll" role="radiogroup" aria-label="Target goal">
+                                    @foreach (var goalOption in childGoals)
+                                    {
+                                        <label class="pill-option">
+                                            <input type="radio" name="GoalId" value="@goalOption.Id" checked="@(goalOption.Id == task.GoalId)" />
+                                            <span>@goalOption.Title</span>
+                                        </label>
+                                    }
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                                <a class="btn btn-sm" asp-action="Dashboard" asp-controller="Parent" asp-route-childId="@selectedChild.Id">Cancel</a>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; @rowPadding">
+                            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;">
+                                <strong>@task.Title</strong>
+                                <span class="hint">Goal: <strong>@task.GoalTitle</strong></span>
+                                <span class="chip"><svg aria-hidden="true"><use href="#coin" /></svg><b>+@task.Reward</b></span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <a class="btn btn-sm" asp-action="Dashboard" asp-controller="Parent" asp-route-childId="@selectedChild.Id" asp-route-editTaskId="@task.Id">Edit</a>
+                                <form asp-action="DeleteTask" asp-controller="Parent" method="post" style="margin: 0;">
+                                    <input type="hidden" name="TaskId" value="@task.Id" />
+                                    <input type="hidden" name="ChildId" value="@selectedChild.Id" />
+                                    <button type="submit" class="btn btn-sm" style="border-color: var(--berry); color: var(--berry);">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <!-- Selected Child's Goals -->
+        <div class="card">
+            <div class="card-head" style="margin-bottom: 0.75rem;">
+                <div class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.7 5.8 21 7 14 2 9.3 9 8.5 12 2" />
+                    </svg>
+                </div>
+                <div>
+                    <h3>@selectedChild.Name's goals</h3>
+                    <p>Progress updates automatically as linked tasks are completed.</p>
+                </div>
+            </div>
+
+            <div>
+                @for (var i = 0; i < childGoals.Length; i++)
+                {
+                    var goal = childGoals[i];
+                    var isLast = i == childGoals.Length - 1;
+                    var rowPadding = isLast ? "padding-top: 0.85rem;" : "padding-block: 0.85rem; border-bottom: 1px solid var(--line);";
+
+                    if (editingGoalId == goal.Id)
+                    {
+                        <form asp-action="UpdateGoal" asp-controller="Parent" method="post"
+                              style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; @rowPadding">
+                            <input type="hidden" name="GoalId" value="@goal.Id" />
+                            <input type="hidden" name="ChildId" value="@selectedChild.Id" />
+                            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; flex: 1;">
+                                <input class="input" name="Title" type="text" value="@goal.Title" required style="flex: 1; min-width: 180px; height: 42px; padding: 0 0.75rem;" />
+                                <input class="input" name="TargetAmount" type="number" min="1" step="1" value="@goal.Target" required style="width: 105px; height: 42px; padding: 0 0.75rem;" />
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                                <a class="btn btn-sm" asp-action="Dashboard" asp-controller="Parent" asp-route-childId="@selectedChild.Id">Cancel</a>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; @rowPadding">
+                            <div style="display: grid; gap: 0.35rem; flex: 1; min-width: 220px;">
+                                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;">
+                                    <strong>@goal.Title</strong>
+                                    <span class="hint">@goal.Saved / @goal.Target Finnies (@goal.Percent%)</span>
+                                </div>
+                                <div class="progress" style="max-width: 280px;"><span style="width: @(goal.Percent)%;"></span></div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <a class="btn btn-sm" asp-action="Dashboard" asp-controller="Parent" asp-route-childId="@selectedChild.Id" asp-route-editGoalId="@goal.Id">Edit</a>
+                                <form asp-action="DeleteGoal" asp-controller="Parent" method="post" style="margin: 0;">
+                                    <input type="hidden" name="GoalId" value="@goal.Id" />
+                                    <input type="hidden" name="ChildId" value="@selectedChild.Id" />
+                                    <button type="submit" class="btn btn-sm" style="border-color: var(--berry); color: var(--berry);">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
+</section>

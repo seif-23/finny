@@ -18,10 +18,12 @@
     {
         public string? Title { get; set; }
         public string? Description { get; set; }
+        public int Reward { get; set; } = 15;
     }
 
     public class CreateGoal
     {
         public string? Title { get; set; }
+        public int Target { get; set; }
     }
 }

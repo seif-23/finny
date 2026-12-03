@@ -59,7 +59,7 @@ namespace FinnyApp.BLL.Services
         }
         public async Task<Goal> CreateGoal(string? title, int amount, Parent parent)
         {
-            var goal = new Goal { Parent = parent, Title = title, TaskAmountToFinish = amount };
+            var goal = new Goal { Parent = parent, Title = title, FinTarget = amount };
             _context.GoalTable.Add(goal);
             await _context.SaveChangesAsync();
             return goal;
@@ -71,5 +71,11 @@ namespace FinnyApp.BLL.Services
             var parent = await _context.ParentTable.FirstOrDefaultAsync(p => p.ID == id);
             return parent;
         }
+        public async Task<List<Child>> GetParentChildren(string parentID)
+        {
+            var children = await _context.ChildTable.Where(c => c.ParentID.ToString() == parentID).ToListAsync();
+            return children;
+        }
+
     } 
 }
