@@ -1,4 +1,4 @@
-using FinnyApp.BLL.Models;
+using FinnyApp.BLL;
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Database.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -22,7 +22,7 @@ namespace FinnyApp.BLL.Services
             _childHasher = childHasher;
         }
 
-        public async Task<ServiceResult<Parent>> RegisterParentAsync(string name, string email, string password)
+        public async Task RegisterParentAsync(string name, string email, string password)
         {
             var normalizedEmail = email.Trim().ToLowerInvariant();
             var trimmedName = name.Trim();

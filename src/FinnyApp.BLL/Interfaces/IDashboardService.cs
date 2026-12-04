@@ -1,9 +1,9 @@
-using FinnyApp.BLL.ViewModels.Dashboard;
+using FinnyApp.BLL;
 
 namespace FinnyApp.BLL.Interfaces
 {
     public interface IDashboardService
     {
-        Task<List<ChildStatsViewModel>> GetParentDashboardAsync(int parentId);
+        Task GetParentDashboardAsync(int parentId);
     }
 }
