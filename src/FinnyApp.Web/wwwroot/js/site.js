@@ -59,6 +59,13 @@
         });
     });
 
+    /* ---------- Auto-submit child selectors ---------- */
+    $$('[data-auto-submit]').forEach(function (select) {
+        select.addEventListener('change', function () {
+            if (select.form) select.form.submit();
+        });
+    });
+
     /* ---------- Lock the submit button while a valid form is sent ---------- */
     document.addEventListener('submit', function (e) {
         var form = e.target;

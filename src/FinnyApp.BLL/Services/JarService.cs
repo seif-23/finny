@@ -1,16 +1,16 @@
+using FinnyApp.BLL.Interfaces;
 using FinnyApp.BLL.Models;
-using FinnyApp.BLL.Services.Interfaces;
 using FinnyApp.DAL.Database;
-using FinnyApp.DAL.Entities;
+using FinnyApp.DAL.Database.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinnyApp.BLL.Services
 {
     public class JarService : IJarService
     {
-        private readonly DContext _context;
+        private readonly DataContext _context;
 
-        public JarService(DContext context)
+        public JarService(DataContext context)
         {
             _context = context;
         }

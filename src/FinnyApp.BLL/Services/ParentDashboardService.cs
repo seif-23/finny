@@ -1,15 +1,15 @@
 using FinnyApp.BLL.Models;
 using FinnyApp.DAL.Database;
-using FinnyApp.DAL.Entities;
+using FinnyApp.DAL.Database.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinnyApp.BLL.Services;
 
 public class ParentDashboardService
 {
-    private readonly DContext _context;
+    private readonly DataContext _context;
 
-    public ParentDashboardService(DContext context)
+    public ParentDashboardService(DataContext context)
     {
         _context = context;
     }

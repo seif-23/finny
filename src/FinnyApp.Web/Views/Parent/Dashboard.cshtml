@@ -1,33 +1,32 @@
-@using System.Globalization
 @model FinnyApp.Web.Models.ModelViews.ParentDashboardViewModel
 @{
-    ViewData["Title"] = L["DashboardTab"].Value;
+    ViewData["Title"] = "Dashboard";
 }
 <header class="page-head">
-    <h1>@L["DashboardTab"]</h1>
-    <p class="lede">@L["DashboardLede"]</p>
+    <h1>Dashboard</h1>
+    <p class="lede">Weekly activity and account summaries for your family.</p>
 </header>
 <partial name="_ParentTabs" />
 <div class="tiles">
-    <article class="tile"><h3>@Model.ApprovedTasksThisWeek</h3><p>@L["TasksApprovedLast7Days"]</p></article>
-    <article class="tile"><h3>@Model.FinniesEarnedThisWeek @L["Finnies"]</h3><p>@L["EarnedLast7Days"]</p></article>
+    <article class="tile"><h3>@Model.ApprovedTasksThisWeek</h3><p>Tasks approved in the last 7 days</p></article>
+    <article class="tile"><h3>@Model.FinniesEarnedThisWeek Finnies</h3><p>Earned in the last 7 days</p></article>
 </div>
 @if (Model.Children.Count > 0)
 {
     <section class="section">
-        <h2>@L["Children"]</h2>
+        <h2>Children</h2>
         <div class="cards">
             @foreach (var child in Model.Children)
             {
                 <article class="card">
                     <h3>@child.ChildName</h3>
-                    <p>@child.Finnies @L["Finnies"] · @child.ApprovedTasksThisWeek @L["TasksApprovedThisWeek"]</p>
-                    <h4>@L["JarBalances"]</h4>
+                    <p>@child.Finnies Finnies · @child.ApprovedTasksThisWeek tasks approved this week</p>
+                    <h4>Jar balances</h4>
                     @foreach (var jar in child.Jars)
                     {
-                        <p>@L["Jar" + jar.Type] — @jar.Balance (@jar.Percentage%)</p>
+                        <p>@jar.Type — @jar.Balance (@jar.Percentage%)</p>
                     }
-                    <h4>@L["GoalProgressLabel"]</h4>
+                    <h4>Goal progress</h4>
                     @if (child.Goals.Count > 0)
                     {
                         @foreach (var goal in child.Goals)
@@ -39,10 +38,10 @@
                     }
                     else
                     {
-                        <p>@L["NoGoalsAssigned"]</p>
+                        <p>No goals assigned yet.</p>
                     }
-                    <h4>@L["Investments"]</h4>
-                    <p>@L["InvestmentValue"]: @child.InvestmentValue.ToString("0.00", CultureInfo.InvariantCulture) · @L["ProfitLossShort"]: @child.InvestmentProfitLoss.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture)</p>
+                    <h4>Investments</h4>
+                    <p>Investment value: @child.InvestmentValue.ToString("0.00") · P/L: @child.InvestmentProfitLoss.ToString("+0.00;-0.00;0.00")</p>
                 </article>
             }
         </div>
@@ -50,5 +49,5 @@
 }
 else
 {
-    <div class="empty"><h2>@L["NoChildrenYet"]</h2><p>@L["AddChildToStart"]</p></div>
+    <div class="empty"><h2>No children yet</h2><p>Add a child to start tracking family progress.</p></div>
 }

@@ -1,6 +1,6 @@
 using FinnyApp.BLL.Services;
 using FinnyApp.DAL.Database;
-using FinnyApp.DAL.Entities;
+using FinnyApp.DAL.Database.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -10,7 +10,7 @@ namespace FinnyApp.Tests;
 public class WorkflowTests : IAsyncLifetime
 {
     private readonly string _dbName = $"FinnyAppTest_{Guid.NewGuid():N}";
-    private DContext _context = null!;
+    private DataContext _context = null!;
     private IPasswordHasher<Parent> _parentHasher = null!;
     private IPasswordHasher<Child> _childHasher = null!;
     private AuthService _authService = null!;
@@ -19,11 +19,11 @@ public class WorkflowTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        var options = new DbContextOptionsBuilder<DContext>()
+        var options = new DbContextOptionsBuilder<DataContext>()
             .UseSqlServer($"Server=(localdb)\\mssqllocaldb;Database={_dbName};Trusted_Connection=True;MultipleActiveResultSets=true")
             .Options;
 
-        _context = new DContext(options);
+        _context = new DataContext(options);
         await _context.Database.MigrateAsync();
 
         _parentHasher = new PasswordHasher<Parent>();
@@ -235,7 +235,7 @@ public class WorkflowTests : IAsyncLifetime
 
         // Concurrent approval against SQL Server LocalDB using independent DbContexts
         var connStr = $"Server=(localdb)\\mssqllocaldb;Database={_dbName};Trusted_Connection=True;MultipleActiveResultSets=true";
-        DContext NewCtx() => new(new DbContextOptionsBuilder<DContext>().UseSqlServer(connStr).Options);
+        DataContext NewCtx() => new(new DbContextOptionsBuilder<DataContext>().UseSqlServer(connStr).Options);
 
         using var barrier = new Barrier(2);
         var t1 = Task.Run(async () =>
@@ -288,7 +288,7 @@ public class WorkflowTests : IAsyncLifetime
         Assert.True((await _childService.MarkTaskDoneAsync(child.ID, progress.ID)).Succeeded);
         Assert.True((await _parentService.ApproveTaskAsync(p.ID, progress.ID)).Succeeded);
 
-        await using var verifyCtx = new DContext(new DbContextOptionsBuilder<DContext>()
+        await using var verifyCtx = new DataContext(new DbContextOptionsBuilder<DataContext>()
             .UseSqlServer($"Server=(localdb)\\mssqllocaldb;Database={_dbName};Trusted_Connection=True;MultipleActiveResultSets=true").Options);
         var finalChild = await verifyCtx.ChildTable.AsNoTracking().FirstAsync(c => c.ID == child.ID);
         Assert.Equal(30, finalChild.Finnies);

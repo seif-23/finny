@@ -1,6 +1,6 @@
 using FinnyApp.BLL.Models;
 using FinnyApp.DAL.Database;
-using FinnyApp.DAL.Entities;
+using FinnyApp.DAL.Database.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,12 +8,12 @@ namespace FinnyApp.BLL.Services
 {
     public class AuthService
     {
-        private readonly DContext _context;
+        private readonly DataContext _context;
         private readonly IPasswordHasher<Parent> _parentHasher;
         private readonly IPasswordHasher<Child> _childHasher;
 
         public AuthService(
-            DContext context,
+            DataContext context,
             IPasswordHasher<Parent> parentHasher,
             IPasswordHasher<Child> childHasher)
         {

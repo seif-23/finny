@@ -1,31 +1,23 @@
 using FinnyApp.BLL.Services;
-using FinnyApp.BLL.Services.Interfaces;
-using FinnyApp.DAL.Repositories.Classes;
-using FinnyApp.DAL.Repositories.Interfaces;
 using FinnyApp.DAL.Database;
-using FinnyApp.DAL.Entities;
 using FinnyApp.Web;
 using FinnyApp.Web.Services;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using FinnyApp.DAL.Database.Entities;
+using FinnyApp.DAL.Database.Repositories.Classes;
+using FinnyApp.DAL.Database.Repositories.Interfaces;
+using FinnyApp.BLL.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 
 builder.Services.AddControllersWithViews(options =>
     {
         options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
-    })
-    .AddViewLocalization()
-    .AddDataAnnotationsLocalization(options =>
-    {
-        options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource));
     });
 
-builder.Services.AddDbContext<DContext>(options =>
+builder.Services.AddDbContext<DataContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<IPasswordHasher<Parent>, PasswordHasher<Parent>>();
@@ -78,7 +70,7 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var context = scope.ServiceProvider.GetRequiredService<DContext>();
+    var context = scope.ServiceProvider.GetRequiredService<DataContext>();
     context.Database.Migrate();
 }
 
@@ -88,14 +80,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-var supportedCultures = new[] { "en", "ar" };
-var localizationOptions = new RequestLocalizationOptions()
-    .SetDefaultCulture("en")
-    .AddSupportedCultures(supportedCultures)
-    .AddSupportedUICultures(supportedCultures);
-
 app.UseHttpsRedirection();
-app.UseRequestLocalization(localizationOptions);
 app.UseRouting();
 
 app.UseAuthentication();

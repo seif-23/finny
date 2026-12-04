@@ -2,7 +2,7 @@
 using System.Text.RegularExpressions;
 using FinnyApp.BLL.Models;
 using FinnyApp.DAL.Database;
-using FinnyApp.DAL.Entities;
+using FinnyApp.DAL.Database.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,10 +10,10 @@ namespace FinnyApp.BLL.Services
 {
     public partial class ParentService
     {
-        private readonly DContext _context;
+        private readonly DataContext _context;
         private readonly IPasswordHasher<Child> _childHasher;
 
-        public ParentService(DContext context, IPasswordHasher<Child> childHasher)
+        public ParentService(DataContext context, IPasswordHasher<Child> childHasher)
         {
             _context = context;
             _childHasher = childHasher;

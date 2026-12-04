@@ -2,36 +2,36 @@
 @using FinnyApp.DAL.Entities
 
 @{
-    ViewData["Title"] = L["TasksPageTitle"].Value;
+    ViewData["Title"] = "Tasks";
     var children = ViewBag.Children as IEnumerable<Child> ?? Enumerable.Empty<Child>();
     var pendingApprovals = ViewBag.PendingApprovals as IEnumerable<ChildTaskProgress> ?? Enumerable.Empty<ChildTaskProgress>();
 }
 
 <header class="page-head">
-    <h1>@L["TasksPageTitle"]</h1>
-    <p class="lede">@L["TasksPageLede"]</p>
+    <h1>Tasks</h1>
+    <p class="lede">Create, assign, edit, and approve tasks for your children.</p>
 </header>
 
 <partial name="_ParentTabs" />
 
 <section class="card task-create-card">
-    <h2>@L["CreateTask"]</h2>
+    <h2>Create a task</h2>
 
     @if (children.Any())
     {
         <form class="form" asp-controller="Parent" asp-action="CreateTask" method="post">
             <div class="field">
-                <label for="Title">@L["TaskTitle"]</label>
+                <label for="Title">Task title</label>
                 <input class="input" type="text" id="Title" name="Title" maxlength="200" required />
             </div>
 
             <div class="field">
-                <label for="Detail">@L["TaskDetails"]</label>
+                <label for="Detail">Details</label>
                 <textarea class="input" id="Detail" name="Detail" maxlength="1000" required></textarea>
             </div>
 
             <div class="field">
-                <label>@L["AssignToChild"]</label>
+                <label>Assign to child</label>
                 <div class="child-checks">
                     @foreach (var child in children)
                     {
@@ -44,18 +44,18 @@
             </div>
 
             <div class="field">
-                <label for="RewardAmount">@L["RewardFinnies"]</label>
+                <label for="RewardAmount">Reward (Finnies)</label>
                 <input class="input" type="number" id="RewardAmount" name="RewardAmount" min="0" value="10" required />
             </div>
 
-            <button type="submit" class="btn btn-primary">@L["CreateTaskBtn"]</button>
+            <button type="submit" class="btn btn-primary">Create task</button>
         </form>
     }
     else
     {
         <div class="empty">
-            <h3>@L["AddChildFirstHint"]</h3>
-            <a class="btn btn-primary" asp-controller="Parent" asp-action="Admin">@L["TabFamilySetup"]</a>
+            <h3>Add a child first to start assigning tasks.</h3>
+            <a class="btn btn-primary" asp-controller="Parent" asp-action="Admin">Family setup</a>
         </div>
     }
 </section>
@@ -63,26 +63,26 @@
 @if (pendingApprovals.Any())
 {
     <section class="section section-compact">
-        <h2>@L["ApprovalInbox"] (@pendingApprovals.Count())</h2>
+        <h2>Approval inbox (@pendingApprovals.Count())</h2>
         <div class="cards">
             @foreach (var item in pendingApprovals)
             {
                 <article class="card">
                     <div class="jar-card-head">
                         <h3>@item.Task.Title</h3>
-                        <span class="badge badge-done">@L["StatusDone"]</span>
+                        <span class="badge badge-done">Pending approval</span>
                     </div>
                     <p>@item.Task.Description</p>
-                    <p><strong>@L["ChildLabel"]:</strong> @item.Child.Name</p>
-                    <p><strong>@L["RewardLabel"]:</strong> @item.Task.RewardAmount @L["Finnies"]</p>
+                    <p><strong>Child:</strong> @item.Child.Name</p>
+                    <p><strong>Reward:</strong> @item.Task.RewardAmount Finnies</p>
                     <div class="card-actions">
                         <form asp-controller="Parent" asp-action="ApproveTask" method="post">
                             <input type="hidden" name="progressId" value="@item.ID" />
-                            <button type="submit" class="btn btn-primary btn-sm">@L["Approve"] (+@item.Task.RewardAmount @L["Finnies"])</button>
+                            <button type="submit" class="btn btn-primary btn-sm">Approve (+@item.Task.RewardAmount Finnies)</button>
                         </form>
                         <form asp-controller="Parent" asp-action="RejectTask" method="post">
                             <input type="hidden" name="progressId" value="@item.ID" />
-                            <button type="submit" class="btn btn-sm">@L["Reject"]</button>
+                            <button type="submit" class="btn btn-sm">Reject</button>
                         </form>
                     </div>
                 </article>
@@ -92,7 +92,7 @@
 }
 
 <section class="section">
-    <h2>@L["YourTasks"]</h2>
+    <h2>Your tasks</h2>
 
     @if (Model != null && Model.Any())
     {
@@ -108,10 +108,10 @@
                 };
                 var statusText = progress.Status switch
                 {
-                    TaskProgressStatus.Done => L["StatusDone"].Value,
-                    TaskProgressStatus.Approved => L["StatusApproved"].Value,
-                    TaskProgressStatus.Rejected => L["StatusRejected"].Value,
-                    _ => L["StatusAssigned"].Value
+                    TaskProgressStatus.Done => "Pending approval",
+                    TaskProgressStatus.Approved => "Approved",
+                    TaskProgressStatus.Rejected => "Returned",
+                    _ => "Assigned"
                 };
 
                 <article class="card">
@@ -120,27 +120,27 @@
                         <span class="@badgeClass">@statusText</span>
                     </div>
                     <p>@progress.Task.Description</p>
-                    <p><strong>@L["ChildLabel"]:</strong> @progress.Child.Name</p>
-                    <p><strong>@L["RewardLabel"]:</strong> @progress.Task.RewardAmount @L["Finnies"]</p>
+                    <p><strong>Child:</strong> @progress.Child.Name</p>
+                    <p><strong>Reward:</strong> @progress.Task.RewardAmount Finnies</p>
 
                     <details class="task-details">
-                        <summary>@L["EditTask"]</summary>
+                        <summary>Edit task</summary>
 
                         <form class="form" asp-controller="Parent" asp-action="UpdateTask" method="post">
                             <input type="hidden" name="TaskId" value="@progress.TaskID" />
 
                             <div class="field">
-                                <label>@L["TaskTitle"]</label>
+                                <label>Task title</label>
                                 <input class="input" type="text" name="Title" value="@progress.Task.Title" maxlength="200" required />
                             </div>
 
                             <div class="field">
-                                <label>@L["TaskDetails"]</label>
+                                <label>Details</label>
                                 <textarea class="input" name="Detail" maxlength="1000" required>@progress.Task.Description</textarea>
                             </div>
 
                             <div class="field">
-                                <label>@L["AssignToChild"]</label>
+                                <label>Assign to child</label>
                                 <select class="input" name="ChildId" required>
                                     @foreach (var child in children)
                                     {
@@ -157,11 +157,11 @@
                             </div>
 
                             <div class="field">
-                                <label>@L["RewardFinnies"]</label>
+                                <label>Reward (Finnies)</label>
                                 <input class="input" type="number" name="RewardAmount" value="@progress.Task.RewardAmount" min="0" required />
                             </div>
 
-                            <button type="submit" class="btn btn-primary btn-sm">@L["SaveChanges"]</button>
+                            <button type="submit" class="btn btn-primary btn-sm">Save changes</button>
                         </form>
                     </details>
 
@@ -169,7 +169,7 @@
                         <input type="hidden" name="taskId" value="@progress.TaskID" />
                         <button type="submit" class="btn btn-sm"
                                 onclick="return confirm('Are you sure you want to delete this task?')">
-                            @L["DeleteTask"]
+                            Delete task
                         </button>
                     </form>
                 </article>
@@ -179,8 +179,8 @@
     else
     {
         <div class="empty">
-            <h2>@L["NoTasksYet"]</h2>
-            <p>@L["NoTasksYetSub"]</p>
+            <h2>No tasks yet</h2>
+            <p>Create your first task using the form above.</p>
         </div>
     }
 </section>

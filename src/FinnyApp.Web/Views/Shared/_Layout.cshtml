@@ -12,18 +12,14 @@
     var isParent = User.IsInRole("Parent");
     var isChild = User.IsInRole("Child");
 
-    var currentCulture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
-    var targetCulture = isRtl ? "en" : "ar";
-    var returnUrl = Context.Request.Path + Context.Request.QueryString;
-}
-<!DOCTYPE html>
-<html lang="@currentCulture" dir="@(isRtl ? "rtl" : "ltr")">
+    }
+    <!DOCTYPE html>
+    <html lang="en" dir="ltr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#1B2559" />
-    <title>@ViewData["Title"] - @L["BrandName"]</title>
+    <title>@ViewData["Title"]</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='21' fill='%23FFC233' stroke='%231B2559' stroke-width='3'/%3E%3Cpath d='M19 33V15h11M19 23h8' fill='none' stroke='%231B2559' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -41,40 +37,34 @@
 
     <header class="site-header">
         <div class="container header-inner">
-            <a class="brand" href="~/" aria-label="@L["BrandName"]">
+            <a class="brand" href="~/">
                 <svg aria-hidden="true"><use href="#coin" /></svg>
-                @L["BrandName"]
+                
             </a>
 
-            <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="header-menu">@L["NavMenu"]</button>
+            <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="header-menu"></button>
 
             <div class="header-menu" id="header-menu">
-                <nav class="nav" aria-label="@L["MainNavigation"]">
-                    <a class="nav-link@(onHome ? " is-active" : "")" href="~/" aria-current="@(onHome ? "page" : null)">@L["NavHome"]</a>
-                    <a class="nav-link@(onParents ? " is-active" : "")" href="~/Admin" aria-current="@(onParents ? "page" : null)">@L["NavParents"]</a>
-                    <a class="nav-link@(onKids ? " is-active" : "")" href="~/Me" aria-current="@(onKids ? "page" : null)">@L["NavKids"]</a>
+                <nav class="nav">
+                    <a class="nav-link@(onHome ? " is-active" : "")" href="~/" aria-current="@(onHome ? "page" : null)"></a>
+                    <a class="nav-link@(onParents ? " is-active" : "")" href="~/Admin" aria-current="@(onParents ? "page" : null)"></a>
+                    <a class="nav-link@(onKids ? " is-active" : "")" href="~/Me" aria-current="@(onKids ? "page" : null)"></a>
                 </nav>
                 <div class="header-actions">
-                    <form class="header-form" asp-controller="Global" asp-action="SetLanguage" method="post">
-                        <input type="hidden" name="culture" value="@targetCulture" />
-                        <input type="hidden" name="returnUrl" value="@returnUrl" />
-                        <button type="submit" class="btn btn-sm" aria-label="@L["LanguageSwitch"]">@L["SwitchLang"]</button>
-                    </form>
-
                     @if (isAuthenticated)
                     {
                         <span class="nav-user">
-                            @(isParent ? L["ParentLabel"].Value + ": " : isChild ? L["KidLabel"].Value + ": " : "")@User.Identity?.Name
+                            @(isParent ? ": " : "")@User.Identity?.Name
                         </span>
                         <form class="header-form" asp-controller="Global" asp-action="Logout" method="post">
-                            <button type="submit" class="btn btn-sm">@L["Logout"]</button>
+                            <button type="submit" class="btn btn-sm"></button>
                         </form>
                     }
                     else
                     {
-                        <a class="btn btn-sm" href="~/ChildLogin">@L["KidLogin"]</a>
-                        <a class="btn btn-sm" href="~/Login">@L["ParentLogin"]</a>
-                        <a class="btn btn-sm btn-primary" href="~/Join">@L["JoinFinny"]</a>
+                        <a class="btn btn-sm" href="~/ChildLogin"></a>
+                        <a class="btn btn-sm" href="~/Login"></a>
+                        <a class="btn btn-sm btn-primary" href="~/Join"></a>
                     }
                 </div>
             </div>
@@ -86,14 +76,14 @@
         {
             <div class="toast toast-success" role="status" data-toast>
                 <span>@toastSuccess</span>
-                <button type="button" class="toast-close" data-toast-close aria-label="@L["Close"]">&times;</button>
+                <button type="button" class="toast-close" data-toast-close aria-label="">&times;</button>
             </div>
         }
         @if (TempData["ErrorMessage"] is string toastError)
         {
             <div class="toast toast-error" role="alert" data-toast>
                 <span>@toastError</span>
-                <button type="button" class="toast-close" data-toast-close aria-label="@L["Close"]">&times;</button>
+                <button type="button" class="toast-close" data-toast-close aria-label="">&times;</button>
             </div>
         }
     </div>
@@ -114,8 +104,8 @@
 
     <footer class="site-footer">
         <div class="container footer-inner">
-            <span class="footer-brand"><svg aria-hidden="true"><use href="#coin" /></svg> @L["BrandName"]</span>
-            <span>@L["FooterTagline"] &copy; 2026</span>
+            <span class="footer-brand"><svg aria-hidden="true"><use href="#coin" /></svg></span>
+            <span>&copy; 2026</span>
         </div>
     </footer>
 

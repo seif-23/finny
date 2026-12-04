@@ -501,39 +501,6 @@ select.input { min-height: 3.15rem; }
     .jars-grid { grid-template-columns: 1fr; }
 }
 
-/* ---------- RTL Adjustments ---------- */
-[dir="rtl"] .demo,
-[dir="rtl"] .auth {
-    box-shadow: -8px 8px 0 var(--ink);
-}
-[dir="rtl"] .toast {
-    box-shadow: -4px 4px 0 var(--ink);
-}
-[dir="rtl"] .nav-user {
-    text-align: start;
-}
-
-html[lang="ar"] body {
-    font-family: Tahoma, Arial, sans-serif;
-}
-
-html[lang="ar"] h1,
-html[lang="ar"] h2,
-html[lang="ar"] h3,
-html[lang="ar"] .task-title {
-    letter-spacing: normal;
-}
-
-[dir="rtl"] input[type="email"],
-[dir="rtl"] input[type="number"],
-[dir="rtl"] .input-pin {
-    direction: ltr;
-}
-
-[dir="rtl"] .input-pin {
-    text-align: center;
-}
-
 /* Multi-child task assignment (checkbox group) */
 .child-checks { display: flex; flex-wrap: wrap; gap: .5rem .75rem; }
 .child-check { display: inline-flex; align-items: center; gap: .5rem; font-weight: normal; cursor: pointer; }

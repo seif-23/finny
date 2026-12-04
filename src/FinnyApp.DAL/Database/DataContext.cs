@@ -1,0 +1,48 @@
+using FinnyApp.DAL.Database.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace FinnyApp.DAL.Database
+{
+    public class DataContext : DbContext
+    {
+        public DbSet<Parent> ParentTable { get; set; }
+        public DbSet<Child> ChildTable { get; set; }
+        public DbSet<Goal> GoalTable { get; set; }
+        public DbSet<Reward> RewardTable { get; set; }
+        public DbSet<Tasks> TaskTable { get; set; }
+        public DbSet<ChildGoalProgress> ChildGoalProgressTable { get; set; }
+        public DbSet<ChildRewardSelection> ChildRewardSelectionTable { get; set; }
+        public DbSet<ChildTaskProgress> ChildTaskProgressTable { get; set; }
+        public DbSet<FinniesTransaction> FinniesTransactionTable { get; set; }
+        public DbSet<Jar> JarTable { get; set; }
+        public DbSet<Asset> AssetTable { get; set; }
+        public DbSet<Holding> HoldingTable { get; set; }
+        public DbSet<ChildBadge> ChildBadgeTable { get; set; }
+        public DbSet<AssetPriceHistory> AssetPriceHistoryTable { get; set; }
+
+        public DataContext(DbContextOptions<DataContext> options) : base(options)
+        {
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(DataContext).Assembly);
+            modelBuilder.Entity<ChildGoalProgress>()
+                .HasIndex(progress => new { progress.ChildID, progress.GoalID })
+                .IsUnique();
+            modelBuilder.Entity<ChildBadge>()
+                .Property(badge => badge.Code)
+                .HasMaxLength(50)
+                .IsRequired();
+            modelBuilder.Entity<ChildBadge>()
+                .HasIndex(badge => new { badge.ChildID, badge.Code })
+                .IsUnique();
+            modelBuilder.Entity<AssetPriceHistory>()
+                .HasIndex(history => new { history.AssetID, history.RecordedAt });
+            modelBuilder.Entity<Holding>()
+                .HasIndex(holding => new { holding.ChildID, holding.AssetID })
+                .IsUnique();
+        }
+    }
+}

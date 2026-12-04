@@ -1,19 +1,18 @@
-@using System.Globalization
 @using System.Text.Json
 @model FinnyApp.Web.Models.ModelViews.SandboxViewModel
 @{
-    ViewData["Title"] = L["SandboxTitle"].Value;
+    ViewData["Title"] = "Investment sandbox";
 }
 <header class="page-head">
-    <h1>@L["SandboxTitle"]</h1>
-    <p class="lede">@L["SandboxLede"]</p>
+    <h1>Investment sandbox</h1>
+    <p class="lede">Invest Finnies from your Invest jar. Prices move every minute in this practice market.</p>
 </header>
 <partial name="_ChildTabs" />
 <section class="balance">
-    <div><h2>@Model.InvestBalance @L["FinniesAvailableToInvest"]</h2><p>@L["PortfolioValue"]: @Model.PortfolioValue.ToString("0.00", CultureInfo.InvariantCulture) · @L["ProfitLoss"]: @Model.ProfitLoss.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture)</p></div>
+    <div><h2>@Model.InvestBalance Finnies available to invest</h2><p>Portfolio value: @Model.PortfolioValue.ToString("0.00") · Profit/loss: @Model.ProfitLoss.ToString("+0.00;-0.00;0.00")</p></div>
 </section>
 <section class="section">
-    <h2>@L["AvailableAssets"]</h2>
+    <h2>Available assets</h2>
     <div class="cards">
         @foreach (var asset in Model.Assets)
         {
@@ -21,26 +20,26 @@
             var min = history.Count > 0 ? history.Min(point => point.Price) : asset.Price;
             var max = history.Count > 0 ? history.Max(point => point.Price) : asset.Price;
             var span = Math.Max(0.01m, max - min);
-            var points = string.Join(" ", history.Select((point, index) => $"{(history.Count < 2 ? 50 : index * 100m / (history.Count - 1)).ToString("0.##", CultureInfo.InvariantCulture)},{(60m - (point.Price - min) * 55m / span).ToString("0.##", CultureInfo.InvariantCulture)}"));
+            var points = string.Join(" ", history.Select((point, index) => $"{(history.Count < 2 ? 50 : index * 100m / (history.Count - 1)).ToString("0.##")},{(60m - (point.Price - min) * 55m / span).ToString("0.##")}"));
             var holding = Model.Holdings.FirstOrDefault(item => item.AssetID == asset.ID);
             <article class="card">
                 <h3>@asset.Name (@asset.Symbol)</h3>
-                <p>@L["Price"]: @asset.Price.ToString("0.00", CultureInfo.InvariantCulture) @L["Finnies"] · @L["Risk"]: @asset.RiskLevel/5</p>
-                <svg viewBox="0 0 100 64" role="img" aria-label="@asset.Symbol @L["PriceHistory"]" style="width:100%;height:auto;margin-block:.75rem;background:#F3F6FF;border-radius:12px">
+                <p>Price: @asset.Price.ToString("0.00") Finnies · Risk: @asset.RiskLevel/5</p>
+                <svg viewBox="0 0 100 64" role="img" aria-label="@asset.Symbol price history" style="width:100%;height:auto;margin-block:.75rem;background:#F3F6FF;border-radius:12px">
                     <polyline points="@points" fill="none" stroke="#12A594" stroke-width="2" vector-effect="non-scaling-stroke" />
                 </svg>
-                <p>@L["Holding"]: @(holding?.Quantity ?? 0m) · @L["ProfitLossShort"]: @((holding == null ? 0m : (asset.Price - holding.AverageCost) * holding.Quantity).ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture))</p>
+                <p>Holding: @(holding?.Quantity ?? 0m) · P/L: @((holding == null ? 0m : (asset.Price - holding.AverageCost) * holding.Quantity).ToString("+0.00;-0.00;0.00"))</p>
                 <form asp-controller="Child" asp-action="BuyAsset" method="post" class="form task-status">
                     <input type="hidden" name="AssetId" value="@asset.ID" />
-                    <div class="field"><label for="buy-@asset.ID">@L["BuyQuantity"]</label><input class="input" id="buy-@asset.ID" name="Quantity" type="number" min="0.01" step="0.01" value="1" required /></div>
-                    <button class="btn btn-primary btn-sm" type="submit">@L["Buy"]</button>
+                    <div class="field"><label for="buy-@asset.ID">Buy quantity</label><input class="input" id="buy-@asset.ID" name="Quantity" type="number" min="0.01" step="0.01" value="1" required /></div>
+                    <button class="btn btn-primary btn-sm" type="submit">Buy</button>
                 </form>
                 @if (holding != null)
                 {
                     <form asp-controller="Child" asp-action="SellAsset" method="post" class="form task-status">
                         <input type="hidden" name="AssetId" value="@asset.ID" />
-                        <div class="field"><label for="sell-@asset.ID">@L["SellQuantity"]</label><input class="input" id="sell-@asset.ID" name="Quantity" type="number" min="0.01" step="0.01" max="@holding.Quantity.ToString(CultureInfo.InvariantCulture)" value="@holding.Quantity.ToString(CultureInfo.InvariantCulture)" required /></div>
-                        <button class="btn btn-sm" type="submit">@L["Sell"]</button>
+                        <div class="field"><label for="sell-@asset.ID">Sell quantity</label><input class="input" id="sell-@asset.ID" name="Quantity" type="number" min="0.01" step="0.01" max="@holding.Quantity.ToString()" value="@holding.Quantity.ToString()" required /></div>
+                        <button class="btn btn-sm" type="submit">Sell</button>
                     </form>
                 }
             </article>

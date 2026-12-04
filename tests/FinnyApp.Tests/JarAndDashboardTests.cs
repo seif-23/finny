@@ -1,6 +1,6 @@
 using FinnyApp.BLL.Services;
 using FinnyApp.DAL.Database;
-using FinnyApp.DAL.Entities;
+using FinnyApp.DAL.Database.Entities;
 using FinnyApp.DAL.Repositories.Classes;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +11,7 @@ namespace FinnyApp.Tests;
 public class JarAndDashboardTests : IAsyncLifetime
 {
     private readonly string _dbName = $"FinnyAppTest_{Guid.NewGuid():N}";
-    private DContext _context = null!;
+    private DataContext _context = null!;
     private AuthService _authService = null!;
     private ParentService _parentService = null!;
     private ChildService _childService = null!;
@@ -21,11 +21,11 @@ public class JarAndDashboardTests : IAsyncLifetime
     // Runs before every test: creates a new empty database.
     public async Task InitializeAsync()
     {
-        var options = new DbContextOptionsBuilder<DContext>()
+        var options = new DbContextOptionsBuilder<DataContext>()
             .UseSqlServer($"Server=(localdb)\\mssqllocaldb;Database={_dbName};Trusted_Connection=True;MultipleActiveResultSets=true")
             .Options;
 
-        _context = new DContext(options);
+        _context = new DataContext(options);
         await _context.Database.MigrateAsync();
 
         var childHasher = new PasswordHasher<Child>();

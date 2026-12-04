@@ -1,5 +1,5 @@
 ﻿using FinnyApp.BLL.Models;
-using FinnyApp.DAL.Entities;
+using FinnyApp.DAL.Database.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinnyApp.BLL.Services

@@ -1,6 +1,6 @@
-using FinnyApp.BLL.Services.Interfaces;
+using FinnyApp.BLL.Interfaces;
 using FinnyApp.BLL.ViewModels.Dashboard;
-using FinnyApp.DAL.Repositories.Interfaces;
+using FinnyApp.DAL.Database.Repositories.Interfaces;
 
 namespace FinnyApp.BLL.Services
 {

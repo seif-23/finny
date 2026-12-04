@@ -22,7 +22,7 @@ namespace FinnyApp.BLL.Services
                 await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
 
                 await using var scope = _scopeFactory.CreateAsyncScope();
-                var context = scope.ServiceProvider.GetRequiredService<DContext>();
+                var context = scope.ServiceProvider.GetRequiredService<DataContext>();
                 var assets = await context.AssetTable.ToListAsync(stoppingToken);
 
                 foreach (var asset in assets)
