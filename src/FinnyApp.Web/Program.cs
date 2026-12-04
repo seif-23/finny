@@ -1,4 +1,7 @@
 using FinnyApp.BLL.Services;
+using FinnyApp.BLL.Services.Interfaces;
+using FinnyApp.DAL.Repositories.Classes;
+using FinnyApp.DAL.Repositories.Interfaces;
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Entities;
 using FinnyApp.Web;

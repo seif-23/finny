@@ -614,6 +614,11 @@ namespace FinnyApp.DAL.Migrations
 
                     b.Navigation("Parent");
                 });
+
+            modelBuilder.Entity("FinnyApp.DAL.Entities.Child", b =>
+                {
+                    b.Navigation("Jars");
+                });
 #pragma warning restore 612, 618
         }
     }

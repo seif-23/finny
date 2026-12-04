@@ -66,7 +66,8 @@ namespace FinnyApp.BLL.Services
                 Name = name.Trim(),
                 PIN = string.Empty,
                 Finnies = 0,
-                Parent = parent
+                Parent = parent,
+                Jars = JarService.CreateDefaultJars()
             };
 
             child.PIN = _childHasher.HashPassword(child, pin!);
