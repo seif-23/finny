@@ -20,7 +20,6 @@ namespace FinnyApp.DAL.Database
         public DbSet<ChildBadge> ChildBadgeTable { get; set; }
         public DbSet<AssetPriceHistory> AssetPriceHistoryTable { get; set; }
 
-        public DbSet<Jar> JarTable { get; set; }
 
         public DContext(DbContextOptions<DContext> options) : base(options)
         {
