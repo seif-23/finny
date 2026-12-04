@@ -1,50 +1,50 @@
 @{
-    ViewData["Title"] = "Join Finny";
+    ViewData["Title"] = L["JoinFinny"].Value;
 }
 @model FinnyApp.Web.Models.ModelViews.JoinViewModel
 
 <div class="auth">
     <aside class="auth-aside">
         <svg class="big-coin" aria-hidden="true"><use href="#coin" /></svg>
-        <h2>Start your family's jar</h2>
-        <p>Create a parent account, then add your children, tasks and goals.</p>
+        <h2>@L["JoinAsideTitle"]</h2>
+        <p>@L["JoinAsideText"]</p>
     </aside>
 
     <section class="auth-card">
         <div>
-            <h1>Create your account</h1>
-            <p class="lede">It takes under a minute.</p>
+            <h1>@L["CreateAccountTitle"]</h1>
+            <p class="lede">@L["UnderAMinute"]</p>
         </div>
 
         <form class="form" asp-controller="Global" asp-action="Join" method="post">
             <div asp-validation-summary="ModelOnly" class="field-error"></div>
 
             <div class="field">
-                <label asp-for="Name">Your name</label>
+                <label asp-for="Name">@L["YourName"]</label>
                 <input asp-for="Name" type="text" class="input" autocomplete="name" required />
                 <span asp-validation-for="Name" class="field-error"></span>
             </div>
 
             <div class="field">
-                <label asp-for="Email">Email</label>
+                <label asp-for="Email">@L["Email"]</label>
                 <input asp-for="Email" type="email" class="input" autocomplete="email" required />
                 <span asp-validation-for="Email" class="field-error"></span>
             </div>
 
             <div class="field">
-                <label asp-for="Password">Password</label>
+                <label asp-for="Password">@L["Password"]</label>
                 <div class="input-wrap">
                     <input asp-for="Password" type="password" class="input" autocomplete="new-password" required />
-                    <button type="button" class="reveal" data-toggle-password aria-label="Show password" aria-pressed="false">Show</button>
+                    <button type="button" class="reveal" data-toggle-password data-show-label="@L["ShowPassword"]" data-hide-label="@L["HidePassword"]" aria-label="@L["ShowPassword"]" aria-pressed="false">@L["ShowPassword"]</button>
                 </div>
-                <span class="hint">At least 8 characters.</span>
+                <span class="hint">@L["AtLeastEightCharacters"]</span>
                 <span asp-validation-for="Password" class="field-error"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-block">Create account</button>
+            <button type="submit" class="btn btn-primary btn-block">@L["CreateAccountButton"]</button>
         </form>
 
-        <p class="auth-alt">Already have an account? <a href="~/Login">Log in</a></p>
+        <p class="auth-alt">@L["AlreadyHaveAccount"] <a href="~/Login">@L["LoginButton"]</a></p>
     </section>
 </div>
 

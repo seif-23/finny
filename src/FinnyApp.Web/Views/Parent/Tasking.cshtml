@@ -14,7 +14,7 @@
 
 <partial name="_ParentTabs" />
 
-<section class="card" style="margin-bottom:1.5rem;">
+<section class="card task-create-card">
     <h2>@L["CreateTask"]</h2>
 
     @if (children.Any())
@@ -60,20 +60,20 @@
 
 @if (pendingApprovals.Any())
 {
-    <section class="section" style="margin-bottom:1.5rem;">
+    <section class="section section-compact">
         <h2>@L["ApprovalInbox"] (@pendingApprovals.Count())</h2>
         <div class="cards">
             @foreach (var item in pendingApprovals)
             {
                 <article class="card">
-                    <div class="jar-card-head" style="margin-bottom:.5rem;">
+                    <div class="jar-card-head">
                         <h3>@item.Task.Title</h3>
                         <span class="badge badge-done">@L["StatusDone"]</span>
                     </div>
                     <p>@item.Task.Description</p>
                     <p><strong>@L["ChildLabel"]:</strong> @item.Child.Name</p>
                     <p><strong>@L["RewardLabel"]:</strong> @item.Task.RewardAmount @L["Finnies"]</p>
-                    <div class="hero-actions" style="margin-top:1rem;">
+                    <div class="card-actions">
                         <form asp-controller="Parent" asp-action="ApproveTask" method="post">
                             <input type="hidden" name="progressId" value="@item.ID" />
                             <button type="submit" class="btn btn-primary btn-sm">@L["Approve"] (+@item.Task.RewardAmount @L["Finnies"])</button>
@@ -113,7 +113,7 @@
                 };
 
                 <article class="card">
-                    <div class="jar-card-head" style="margin-bottom:.5rem;">
+                    <div class="jar-card-head">
                         <h3>@progress.Task.Title</h3>
                         <span class="@badgeClass">@statusText</span>
                     </div>
@@ -121,10 +121,10 @@
                     <p><strong>@L["ChildLabel"]:</strong> @progress.Child.Name</p>
                     <p><strong>@L["RewardLabel"]:</strong> @progress.Task.RewardAmount @L["Finnies"]</p>
 
-                    <details style="margin-top:.75rem;">
+                    <details class="task-details">
                         <summary>@L["EditTask"]</summary>
 
-                        <form class="form" asp-controller="Parent" asp-action="UpdateTask" method="post" style="margin-top:.75rem;">
+                        <form class="form" asp-controller="Parent" asp-action="UpdateTask" method="post">
                             <input type="hidden" name="TaskId" value="@progress.TaskID" />
 
                             <div class="field">
@@ -163,7 +163,7 @@
                         </form>
                     </details>
 
-                    <form asp-controller="Parent" asp-action="DeleteTask" method="post" style="margin-top:.75rem;">
+                    <form class="task-delete-form" asp-controller="Parent" asp-action="DeleteTask" method="post">
                         <input type="hidden" name="taskId" value="@progress.TaskID" />
                         <button type="submit" class="btn btn-sm"
                                 onclick="return confirm('Are you sure you want to delete this task?')">

@@ -1,3 +1,4 @@
+
 using System.Text.RegularExpressions;
 using FinnyApp.BLL.Models;
 using FinnyApp.DAL.Database;
@@ -45,6 +46,19 @@ namespace FinnyApp.BLL.Services
             if (!FourDigitPinRegex().IsMatch(pin ?? string.Empty))
             {
                 return ServiceResult<Child>.Fail("PIN must be exactly 4 digits.");
+            }
+
+            var existingChildren = await _context.ChildTable
+                .Where(c => c.ParentID == parentId)
+                .ToListAsync();
+
+            foreach (var existingChild in existingChildren)
+            {
+                var verification = _childHasher.VerifyHashedPassword(existingChild, existingChild.PIN, pin ?? string.Empty);
+                if (verification != PasswordVerificationResult.Failed)
+                {
+                    return ServiceResult<Child>.Fail("This PIN is already assigned to another child.");
+                }
             }
 
             var child = new Child
@@ -166,7 +180,6 @@ namespace FinnyApp.BLL.Services
             task.Description = description.Trim();
             task.RewardAmount = rewardAmount;
 
-            // Preserve existing progress for all children; only add assignment if missing.
             var existingProgress = await _context.ChildTaskProgressTable
                 .FirstOrDefaultAsync(p => p.TaskID == taskId && p.ChildID == childId);
 
@@ -237,7 +250,6 @@ namespace FinnyApp.BLL.Services
                 return ServiceResult.Fail("Task submission was not found.");
             }
 
-            // Atomic conditional transition prevents concurrent double-approval on SQL Server.
             var reviewedAt = DateTime.UtcNow;
             var updatedProgressRows = await _context.ChildTaskProgressTable
                 .Where(p => p.ID == progressId
@@ -253,7 +265,6 @@ namespace FinnyApp.BLL.Services
                 return ServiceResult.Fail("Only completed tasks waiting for approval can be approved.");
             }
 
-            // Atomic balance increment prevents lost updates under concurrent approvals for the same child.
             var updatedChildRows = await _context.ChildTable
                 .Where(c => c.ID == submission.ChildID && c.ParentID == parentId)
                 .ExecuteUpdateAsync(setters => setters
@@ -264,6 +275,10 @@ namespace FinnyApp.BLL.Services
                 await transaction.RollbackAsync();
                 return ServiceResult.Fail("Child account was not found.");
             }
+
+            await new JarService(_context).DistributeAsync(submission.ChildID, submission.RewardAmount);
+            await UpdateGoalProgressAsync(parentId, submission.ChildID);
+            await new GamificationService(_context).AwardApprovedTaskAsync(submission.ChildID, reviewedAt);
 
             _context.FinniesTransactionTable.Add(new FinniesTransaction
             {
@@ -278,7 +293,6 @@ namespace FinnyApp.BLL.Services
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            // Keep any locally tracked entities in sync with the atomic SQL updates.
             var trackedProgress = _context.ChildTaskProgressTable.Local.FirstOrDefault(p => p.ID == progressId);
             if (trackedProgress != null)
             {
@@ -328,15 +342,100 @@ namespace FinnyApp.BLL.Services
             return ServiceResult.Success();
         }
 
-        public async Task<List<Goal>> GetParentGoalsAsync(int parentId)
+        public async Task<List<Reward>> GetParentRewardsAsync(int parentId)
         {
-            return await _context.GoalTable
-                .Where(g => g.ParentID == parentId)
-                .OrderByDescending(g => g.ID)
+            return await _context.RewardTable
+                .Where(r => r.ParentID == parentId)
+                .OrderBy(r => r.Title)
                 .ToListAsync();
         }
 
-        public async Task<ServiceResult<Goal>> CreateGoalAsync(int parentId, string title, int taskAmountToFinish)
+        public async Task<ServiceResult<Reward>> CreateRewardAsync(int parentId, string title, int finniesCost)
+        {
+            var parent = await _context.ParentTable.FirstOrDefaultAsync(p => p.ID == parentId);
+            if (parent == null)
+            {
+                return ServiceResult<Reward>.Fail("Parent account was not found.");
+            }
+
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                return ServiceResult<Reward>.Fail("Reward title is required.");
+            }
+
+            if (finniesCost <= 0)
+            {
+                return ServiceResult<Reward>.Fail("Reward cost must be greater than zero.");
+            }
+
+            var reward = new Reward
+            {
+                Parent = parent,
+                Title = title.Trim(),
+                FinniesCost = finniesCost
+            };
+
+            _context.RewardTable.Add(reward);
+            await _context.SaveChangesAsync();
+            return ServiceResult<Reward>.Success(reward);
+        }
+
+        public async Task<ServiceResult> UpdateRewardAsync(int parentId, int rewardId, string title, int finniesCost)
+        {
+            var reward = await _context.RewardTable
+                .FirstOrDefaultAsync(r => r.ID == rewardId && r.ParentID == parentId);
+
+            if (reward == null)
+            {
+                return ServiceResult.Fail("Reward was not found.");
+            }
+
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                return ServiceResult.Fail("Reward title is required.");
+            }
+
+            if (finniesCost <= 0)
+            {
+                return ServiceResult.Fail("Reward cost must be greater than zero.");
+            }
+
+            reward.Title = title.Trim();
+            reward.FinniesCost = finniesCost;
+            await _context.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+
+        public async Task<ServiceResult> DeleteRewardAsync(int parentId, int rewardId)
+        {
+            var reward = await _context.RewardTable
+                .FirstOrDefaultAsync(r => r.ID == rewardId && r.ParentID == parentId);
+
+            if (reward == null)
+            {
+                return ServiceResult.Fail("Reward was not found.");
+            }
+
+            var selections = await _context.ChildRewardSelectionTable
+                .Where(s => s.RewardID == rewardId)
+                .ToListAsync();
+            _context.ChildRewardSelectionTable.RemoveRange(selections);
+            _context.RewardTable.Remove(reward);
+            await _context.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+
+        public async Task<List<ChildGoalProgress>> GetParentGoalsAsync(int parentId)
+        {
+            return await _context.ChildGoalProgressTable
+                .Include(progress => progress.Goal)
+                .Include(progress => progress.Child)
+                .Where(progress => progress.Goal.ParentID == parentId)
+                .OrderByDescending(progress => progress.ID)
+                .ToListAsync();
+        }
+
+        public async Task<ServiceResult<Goal>> CreateGoalAsync(int parentId, int childId, string title, int taskAmountToFinish)
         {
             var parent = await _context.ParentTable.FirstOrDefaultAsync(p => p.ID == parentId);
             if (parent == null)
@@ -344,22 +443,154 @@ namespace FinnyApp.BLL.Services
                 return ServiceResult<Goal>.Fail("Parent account was not found.");
             }
 
+            if (string.IsNullOrWhiteSpace(title) || title.Length > 200)
+            {
+                return ServiceResult<Goal>.Fail("Goal title is required and must be 200 characters or fewer.");
+            }
+
             if (taskAmountToFinish <= 0)
             {
                 return ServiceResult<Goal>.Fail("Goal target must be at least 1 task.");
             }
 
+            var child = await _context.ChildTable.FirstOrDefaultAsync(candidate => candidate.ID == childId && candidate.ParentID == parentId);
+            if (child == null)
+            {
+                return ServiceResult<Goal>.Fail("Selected child does not belong to your family.");
+            }
+
             var goal = new Goal
             {
                 Parent = parent,
+                Child = child,
+                ChildID = childId,
                 Title = title.Trim(),
                 TaskAmountToFinish = taskAmountToFinish
             };
 
             _context.GoalTable.Add(goal);
+            _context.ChildGoalProgressTable.Add(new ChildGoalProgress
+            {
+                Child = child,
+                Goal = goal,
+                TasksProgress = 0
+            });
             await _context.SaveChangesAsync();
 
             return ServiceResult<Goal>.Success(goal);
+        }
+
+        public async Task<ServiceResult> UpdateGoalAsync(int parentId, int goalId, int childId, string title, int taskAmountToFinish)
+        {
+            var goal = await _context.GoalTable.FirstOrDefaultAsync(candidate => candidate.ID == goalId && candidate.ParentID == parentId);
+            if (goal == null)
+            {
+                return ServiceResult.Fail("Goal was not found.");
+            }
+
+            var child = await _context.ChildTable.FirstOrDefaultAsync(candidate => candidate.ID == childId && candidate.ParentID == parentId);
+            if (child == null)
+            {
+                return ServiceResult.Fail("Selected child does not belong to your family.");
+            }
+
+            if (string.IsNullOrWhiteSpace(title) || title.Length > 200 || taskAmountToFinish <= 0)
+            {
+                return ServiceResult.Fail("Provide a valid goal title and a positive task target.");
+            }
+
+            goal.ChildID = childId;
+            goal.Child = child;
+            goal.Title = title.Trim();
+            goal.TaskAmountToFinish = taskAmountToFinish;
+            var progress = await _context.ChildGoalProgressTable.FirstOrDefaultAsync(item => item.GoalID == goalId);
+            if (progress == null)
+            {
+                _context.ChildGoalProgressTable.Add(new ChildGoalProgress { Goal = goal, Child = child, TasksProgress = 0 });
+            }
+            else if (progress.ChildID != childId)
+            {
+                progress.ChildID = childId;
+                progress.Child = child;
+            }
+
+            await _context.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+
+        public async Task<ServiceResult> DeleteGoalAsync(int parentId, int goalId)
+        {
+            var goal = await _context.GoalTable.FirstOrDefaultAsync(candidate => candidate.ID == goalId && candidate.ParentID == parentId);
+            if (goal == null)
+            {
+                return ServiceResult.Fail("Goal was not found.");
+            }
+
+            var progress = await _context.ChildGoalProgressTable.Where(item => item.GoalID == goalId).ToListAsync();
+            _context.ChildGoalProgressTable.RemoveRange(progress);
+            _context.GoalTable.Remove(goal);
+            await _context.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+
+        private async Task UpdateGoalProgressAsync(int parentId, int childId)
+        {
+            var goals = await _context.GoalTable
+                .Where(goal => goal.ParentID == parentId && (goal.ChildID == childId || goal.ChildID == null))
+                .ToListAsync();
+
+            foreach (var goal in goals)
+            {
+                var progress = await _context.ChildGoalProgressTable
+                    .FirstOrDefaultAsync(item => item.GoalID == goal.ID && item.ChildID == childId);
+                if (progress == null)
+                {
+                    _context.ChildGoalProgressTable.Add(new ChildGoalProgress
+                    {
+                        Goal = goal,
+                        ChildID = childId,
+                        Child = null!,
+                        TasksProgress = Math.Min(1, goal.TaskAmountToFinish)
+                    });
+                }
+                else if (progress.TasksProgress < goal.TaskAmountToFinish)
+                {
+                    progress.TasksProgress++;
+                }
+            }
+        }
+        public async Task<List<ChildGoalProgress>> GetParentGoalProgressAsync(int parentId)
+        {
+            return await _context.ChildGoalProgressTable
+                .Include(p => p.Child)
+                .Include(p => p.Goal)
+                .Where(p => p.Goal.ParentID == parentId)
+                .ToListAsync();
+        }
+
+        public async Task<List<FinniesTransaction>> GetParentTransactionsAsync(int parentId)
+        {
+            return await _context.FinniesTransactionTable
+                .Include(t => t.Child)
+                .Where(t => t.Child.ParentID == parentId)
+                .OrderByDescending(t => t.CreatedAt)
+                .Take(10)
+                .ToListAsync();
+        }
+
+        public async Task<Dictionary<int, int>> GetParentTotalEarnedByChildAsync(int parentId)
+        {
+            return await _context.FinniesTransactionTable
+                .Where(t => t.Child.ParentID == parentId && t.Amount > 0)
+                .GroupBy(t => t.ChildID)
+                .Select(g => new
+                {
+                    ChildId = g.Key,
+                    TotalEarned = g.Sum(t => t.Amount)
+                })
+                .ToDictionaryAsync(
+                    x => x.ChildId,
+                    x => x.TotalEarned);
         }
     }
 }

@@ -1,9 +1,9 @@
 @{
-    ViewData["Title"] = "Error";
+    ViewData["Title"] = L["UnexpectedErrorTitle"].Value;
 }
 
 <section class="empty">
-    <h1>Something went wrong</h1>
-    <p>An unexpected error occurred while processing your request.</p>
-    <a class="btn btn-primary" href="~/">Back to home</a>
+    <h1>@L["UnexpectedErrorTitle"]</h1>
+    <p>@L["UnexpectedErrorText"]</p>
+    <a class="btn btn-primary" href="~/">@L["BackToHome"]</a>
 </section>

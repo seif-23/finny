@@ -8,6 +8,10 @@ namespace FinnyApp.Web.Models.ModelViews
         public int AssignedCount { get; set; }
         public int PendingApprovalCount { get; set; }
         public int ApprovedCount { get; set; }
+        public required IReadOnlyList<Jar> Jars { get; set; }
+        public required IReadOnlyList<ChildBadge> Badges { get; set; }
+        public decimal InvestmentValue { get; set; }
+        public decimal InvestmentProfitLoss { get; set; }
         public List<FinniesTransaction> RecentTransactions { get; set; } = [];
     }
 }

@@ -1,5 +1,13 @@
 namespace FinnyApp.DAL.Entities
 {
+    public enum JarType
+    {
+        Save = 0,
+        Spend = 1,
+        Give = 2,
+        Invest = 3
+    }
+
     public class Jar
     {
         public int ID { get; set; }
@@ -8,6 +16,6 @@ namespace FinnyApp.DAL.Entities
         public int Balance { get; set; }
         public int Percentage { get; set; }
 
-        public Child? Child { get; set; }
+        public required Child Child { get; set; }
     }
 }

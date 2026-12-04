@@ -31,7 +31,7 @@
 </head>
 <body>
     @* The Finny coin, defined once and reused with <use href="#coin" /> *@
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <svg class="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false">
         <symbol id="coin" viewBox="0 0 48 48">
             <circle cx="24" cy="24" r="21" fill="#FFC233" stroke="#1B2559" stroke-width="3" />
             <circle cx="24" cy="24" r="14.5" fill="none" stroke="#1B2559" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round" opacity=".45" />
@@ -49,16 +49,16 @@
             <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="header-menu">@L["NavMenu"]</button>
 
             <div class="header-menu" id="header-menu">
-                <nav class="nav" aria-label="Main">
+                <nav class="nav" aria-label="@L["MainNavigation"]">
                     <a class="nav-link@(onHome ? " is-active" : "")" href="~/" aria-current="@(onHome ? "page" : null)">@L["NavHome"]</a>
                     <a class="nav-link@(onParents ? " is-active" : "")" href="~/Admin" aria-current="@(onParents ? "page" : null)">@L["NavParents"]</a>
                     <a class="nav-link@(onKids ? " is-active" : "")" href="~/Me" aria-current="@(onKids ? "page" : null)">@L["NavKids"]</a>
                 </nav>
                 <div class="header-actions">
-                    <form asp-controller="Global" asp-action="SetLanguage" method="post" style="display:inline">
+                    <form class="header-form" asp-controller="Global" asp-action="SetLanguage" method="post">
                         <input type="hidden" name="culture" value="@targetCulture" />
                         <input type="hidden" name="returnUrl" value="@returnUrl" />
-                        <button type="submit" class="btn btn-sm" aria-label="Switch language">@L["SwitchLang"]</button>
+                        <button type="submit" class="btn btn-sm" aria-label="@L["LanguageSwitch"]">@L["SwitchLang"]</button>
                     </form>
 
                     @if (isAuthenticated)
@@ -66,7 +66,7 @@
                         <span class="nav-user">
                             @(isParent ? L["ParentLabel"].Value + ": " : isChild ? L["KidLabel"].Value + ": " : "")@User.Identity?.Name
                         </span>
-                        <form asp-controller="Global" asp-action="Logout" method="post" style="display:inline">
+                        <form class="header-form" asp-controller="Global" asp-action="Logout" method="post">
                             <button type="submit" class="btn btn-sm">@L["Logout"]</button>
                         </form>
                     }
@@ -86,14 +86,14 @@
         {
             <div class="toast toast-success" role="status" data-toast>
                 <span>@toastSuccess</span>
-                <button type="button" class="toast-close" data-toast-close aria-label="Close">&times;</button>
+                <button type="button" class="toast-close" data-toast-close aria-label="@L["Close"]">&times;</button>
             </div>
         }
         @if (TempData["ErrorMessage"] is string toastError)
         {
             <div class="toast toast-error" role="alert" data-toast>
                 <span>@toastError</span>
-                <button type="button" class="toast-close" data-toast-close aria-label="Close">&times;</button>
+                <button type="button" class="toast-close" data-toast-close aria-label="@L["Close"]">&times;</button>
             </div>
         }
     </div>

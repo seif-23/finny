@@ -77,15 +77,14 @@ public class WorkflowTests : IAsyncLifetime
         var child2Res = await _parentService.CreateChildAsync(reg2.Data!.ID, "Omar", "5678");
         Assert.True(child2Res.Succeeded);
 
-        // 4. Child PIN login scoped strictly to family + child name
-        var authedChild1 = await _authService.AuthenticateChildAsync("p1@example.com", "Sara", "1234");
+        // 4. Child PIN login is scoped strictly to the parent family
+        var authedChild1 = await _authService.AuthenticateChildAsync("p1@example.com", "1234");
         Assert.NotNull(authedChild1);
         Assert.Equal(child1Res.Data.ID, authedChild1!.ID);
 
-        // Wrong child name or cross-family PIN must NEVER authenticate
-        Assert.Null(await _authService.AuthenticateChildAsync("p1@example.com", "Omar", "1234"));
-        Assert.Null(await _authService.AuthenticateChildAsync("p1@example.com", "Omar", "5678"));
-        Assert.Null(await _authService.AuthenticateChildAsync("p2@example.com", "Sara", "1234"));
+        // Wrong or cross-family PINs must NEVER authenticate
+        Assert.Null(await _authService.AuthenticateChildAsync("p1@example.com", "9999"));
+        Assert.Null(await _authService.AuthenticateChildAsync("p2@example.com", "1234"));
 
         // 5. Task creation & assignment + ownership isolation
         var taskRes = await _parentService.CreateTaskAsync(reg1.Data.ID, "Clean Room", "Put toys away", child1Res.Data.ID, 25);
@@ -119,6 +118,14 @@ public class WorkflowTests : IAsyncLifetime
 
         var updatedChild = await _childService.GetChildByIdAsync(child1Res.Data.ID);
         Assert.Equal(25, updatedChild!.Finnies);
+
+        var jarService = new JarService(_context);
+        var jars = await jarService.GetJarsAsync(child1Res.Data.ID);
+        Assert.Equal(25, jars.Sum(j => j.Balance));
+        Assert.Equal(10, jars.Single(j => j.Type == JarType.Save).Balance);
+        Assert.Equal(7, jars.Single(j => j.Type == JarType.Spend).Balance);
+        Assert.Equal(2, jars.Single(j => j.Type == JarType.Give).Balance);
+        Assert.Equal(6, jars.Single(j => j.Type == JarType.Invest).Balance);
 
         var transactions = await _childService.GetChildTransactionsAsync(child1Res.Data.ID);
         Assert.Single(transactions);
@@ -207,20 +214,73 @@ public class WorkflowTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ChildLogin_HandlesDuplicateNamesAndSamePinAcrossSiblingsSafely()
+    public async Task RewardRedeem_DeductsFinniesOnceAndCreatesSelectionAndLedgerEntry()
     {
-        var p = (await _authService.RegisterParentAsync("Parent", "dupname@example.com", "StrongPass123")).Data!;
+        var parent = (await _authService.RegisterParentAsync("Reward Parent", "reward@example.com", "StrongPass123")).Data!;
+        var child = (await _parentService.CreateChildAsync(parent.ID, "Reward Kid", "1234")).Data!;
+
+        await _parentService.CreateTaskAsync(parent.ID, "Reward Task", "Earn reward money", child.ID, 100);
+        var progress = (await _childService.GetChildTasksAsync(child.ID)).Single();
+        Assert.True((await _childService.MarkTaskDoneAsync(child.ID, progress.ID)).Succeeded);
+        Assert.True((await _parentService.ApproveTaskAsync(parent.ID, progress.ID)).Succeeded);
+
+        var reward = (await _parentService.CreateRewardAsync(parent.ID, "Movie Night", 80)).Data!;
+        Assert.True((await _childService.RedeemRewardAsync(child.ID, reward.ID)).Succeeded);
+
+        var updatedChild = await _childService.GetChildByIdAsync(child.ID);
+        Assert.Equal(20, updatedChild!.Finnies);
+
+        var selections = await _context.ChildRewardSelectionTable.Where(s => s.ChildID == child.ID).ToListAsync();
+        Assert.Single(selections);
+        Assert.Equal(reward.ID, selections[0].RewardID);
+
+        var ledger = await _childService.GetChildTransactionsAsync(child.ID);
+        Assert.Equal(2, ledger.Count);
+        Assert.Contains(ledger, t => t.Amount == -80);
+
+        Assert.False((await _childService.RedeemRewardAsync(child.ID, reward.ID)).Succeeded);
+    }
+
+    [Fact]
+    public async Task Sandbox_BuyAndSell_UsesInvestJarAndTracksHoldings()
+    {
+        var parent = (await _authService.RegisterParentAsync("Sandbox Parent", "sandbox@example.com", "StrongPass123")).Data!;
+        var child = (await _parentService.CreateChildAsync(parent.ID, "Sandbox Kid", "1234")).Data!;
+
+        var jarService = new JarService(_context);
+        await jarService.GetJarsAsync(child.ID);
+        var investJar = await _context.JarTable.SingleAsync(j => j.ChildID == child.ID && j.Type == JarType.Invest);
+        investJar.Balance = 100;
+        await _context.SaveChangesAsync();
+
+        var sandbox = new SandboxService(_context);
+        var asset = (await sandbox.GetAssetsAsync()).First();
+
+        Assert.True((await sandbox.BuyAsync(child.ID, asset.ID, 1m)).Succeeded);
+        Assert.Single(await sandbox.GetHoldingsAsync(child.ID));
+
+        Assert.True((await sandbox.SellAsync(child.ID, asset.ID, 1m)).Succeeded);
+        Assert.Empty(await sandbox.GetHoldingsAsync(child.ID));
+
+        var updatedInvestJar = await _context.JarTable.SingleAsync(j => j.ChildID == child.ID && j.Type == JarType.Invest);
+        Assert.True(updatedInvestJar.Balance >= 90);
+    }
+
+    [Fact]
+    public async Task ChildLogin_HandlesUniquePinsWithoutChildNames()
+    {
+        var p = (await _authService.RegisterParentAsync("Parent", "pins@example.com", "StrongPass123")).Data!;
         var c1 = (await _parentService.CreateChildAsync(p.ID, "Ali", "1111")).Data!;
         var c2 = (await _parentService.CreateChildAsync(p.ID, "Ali", "2222")).Data!;
-        var c3 = (await _parentService.CreateChildAsync(p.ID, "Mona", "1111")).Data!;
+        var duplicatePin = await _parentService.CreateChildAsync(p.ID, "Mona", "1111");
 
-        var authC1 = await _authService.AuthenticateChildAsync("dupname@example.com", "ali", "1111");
-        var authC2 = await _authService.AuthenticateChildAsync("dupname@example.com", "ALI", "2222");
-        var authC3 = await _authService.AuthenticateChildAsync("dupname@example.com", "Mona", "1111");
+        Assert.False(duplicatePin.Succeeded);
+
+        var authC1 = await _authService.AuthenticateChildAsync("pins@example.com", "1111");
+        var authC2 = await _authService.AuthenticateChildAsync("pins@example.com", "2222");
 
         Assert.Equal(c1.ID, authC1?.ID);
         Assert.Equal(c2.ID, authC2?.ID);
-        Assert.Equal(c3.ID, authC3?.ID);
-        Assert.Null(await _authService.AuthenticateChildAsync("dupname@example.com", "Mona", "2222"));
+        Assert.Null(await _authService.AuthenticateChildAsync("pins@example.com", "9999"));
     }
 }

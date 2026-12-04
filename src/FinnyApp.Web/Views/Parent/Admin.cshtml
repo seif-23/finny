@@ -110,6 +110,17 @@
                 </div>
                 <span asp-validation-for="CreateGoal.Amount" class="field-error"></span>
             </div>
+            <div class="field">
+                <label asp-for="CreateGoal.ChildId">@L["AssignToChild"]</label>
+                <select asp-for="CreateGoal.ChildId" class="input" required>
+                    <option value="">@L["SelectChild"]</option>
+                    @foreach (var child in Model.Children)
+                    {
+                        <option value="@child.ID">@child.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="CreateGoal.ChildId" class="field-error"></span>
+            </div>
             <button type="submit" class="btn btn-primary btn-block">@L["CreateGoalBtn"]</button>
         </form>
     </section>
@@ -140,14 +151,14 @@
             @foreach (var item in Model.PendingApprovals)
             {
                 <article class="card">
-                    <div class="jar-card-head" style="margin-bottom:.5rem;">
+                    <div class="jar-card-head">
                         <h3>@item.Task.Title</h3>
                         <span class="badge badge-done">@L["StatusDone"]</span>
                     </div>
                     <p>@item.Task.Description</p>
                     <p><strong>@L["ChildLabel"]:</strong> @item.Child.Name</p>
                     <p><strong>@L["RewardLabel"]:</strong> @item.Task.RewardAmount @L["Finnies"]</p>
-                    <div class="hero-actions" style="margin-top:1rem;">
+                    <div class="card-actions">
                         <form asp-controller="Parent" asp-action="ApproveTask" method="post">
                             <input type="hidden" name="progressId" value="@item.ID" />
                             <input type="hidden" name="returnTo" value="Admin" />

@@ -12,17 +12,19 @@ Finny is an ASP.NET Core MVC web application designed to help parents teach chil
 
 ## Architecture
 
-The solution follows a strict three-layer architecture:
+The solution is organized as three application tiers with a one-way project reference flow:
 
 ```text
-FinnyApp.Web (Controllers, ViewModels, Razor Views, Static Assets)
+FinnyApp.Web (HTTP endpoints, authentication, presentation models and Razor Views)
       │
       ▼
-FinnyApp.BLL (Business Logic, AuthService, ParentService, ChildService)
+FinnyApp.BLL (application and business services)
       │
       ▼
-FinnyApp.DAL (Entities, DContext, Fluent API Configurations, EF Core Migrations)
+FinnyApp.DAL (entities, EF Core context, configurations and migrations)
 ```
+
+`Program.cs` is the composition root: it configures the database and dependency injection. HTTP-specific services such as `ICurrentUserService` live in the Web tier; business services access persistence through the DAL project. Keep controller actions focused on request validation, calling business services and selecting a response.
 
 ### Core Domain Entities (`FinnyApp.DAL`)
 
@@ -54,6 +56,7 @@ finny-final/
 │   └── FinnyApp.Web/
 │       ├── Controllers/Pages/
 │       ├── Models/ModelViews/
+│       ├── Services/
 │       ├── Views/
 │       ├── wwwroot/
 │       ├── appsettings.json
@@ -111,7 +114,7 @@ dotnet test FinnyApp.slnx
 
 ## Implemented Features
 
-- **Sprint 0:** Parent registration & Cookie Auth, Child family-scoped PIN Cookie Auth, PBKDF2 password & PIN hashing, server-side & client-side validation, global anti-forgery protection, strict 3-layer `Web -> BLL -> DAL` separation.
+- **Sprint 0:** Parent registration & Cookie Auth, Child family-scoped PIN Cookie Auth, PBKDF2 password & PIN hashing, server-side & client-side validation, global anti-forgery protection, layered `Web -> BLL -> DAL` project dependencies.
 - **Sprint 1:** Parent task creation/editing/deletion/assignment with `RewardAmount`, parent ownership isolation, Child `My Tasks` page with `Mark as done`, Parent `Approval Inbox` with Approve/Reject, `Finnies` balance crediting, `FinniesTransaction` ledger.
 
 ## Known Limitations & Remaining Work

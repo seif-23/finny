@@ -1,0 +1,54 @@
+@using System.Globalization
+@model FinnyApp.Web.Models.ModelViews.ParentDashboardViewModel
+@{
+    ViewData["Title"] = L["DashboardTab"].Value;
+}
+<header class="page-head">
+    <h1>@L["DashboardTab"]</h1>
+    <p class="lede">@L["DashboardLede"]</p>
+</header>
+<partial name="_ParentTabs" />
+<div class="tiles">
+    <article class="tile"><h3>@Model.ApprovedTasksThisWeek</h3><p>@L["TasksApprovedLast7Days"]</p></article>
+    <article class="tile"><h3>@Model.FinniesEarnedThisWeek @L["Finnies"]</h3><p>@L["EarnedLast7Days"]</p></article>
+</div>
+@if (Model.Children.Count > 0)
+{
+    <section class="section">
+        <h2>@L["Children"]</h2>
+        <div class="cards">
+            @foreach (var child in Model.Children)
+            {
+                <article class="card">
+                    <h3>@child.ChildName</h3>
+                    <p>@child.Finnies @L["Finnies"] · @child.ApprovedTasksThisWeek @L["TasksApprovedThisWeek"]</p>
+                    <h4>@L["JarBalances"]</h4>
+                    @foreach (var jar in child.Jars)
+                    {
+                        <p>@L["Jar" + jar.Type] — @jar.Balance (@jar.Percentage%)</p>
+                    }
+                    <h4>@L["GoalProgressLabel"]</h4>
+                    @if (child.Goals.Count > 0)
+                    {
+                        @foreach (var goal in child.Goals)
+                        {
+                            var percent = goal.Target == 0 ? 0 : Math.Min(100, goal.Progress * 100 / goal.Target);
+                            <p>@goal.Title — @goal.Progress/@goal.Target tasks</p>
+                            <div class="progress" role="progressbar" aria-label="@goal.Title" aria-valuemin="0" aria-valuemax="@goal.Target" aria-valuenow="@goal.Progress"><span style="width:@percent%"></span></div>
+                        }
+                    }
+                    else
+                    {
+                        <p>@L["NoGoalsAssigned"]</p>
+                    }
+                    <h4>@L["Investments"]</h4>
+                    <p>@L["InvestmentValue"]: @child.InvestmentValue.ToString("0.00", CultureInfo.InvariantCulture) · @L["ProfitLossShort"]: @child.InvestmentProfitLoss.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture)</p>
+                </article>
+            }
+        </div>
+    </section>
+}
+else
+{
+    <div class="empty"><h2>@L["NoChildrenYet"]</h2><p>@L["AddChildToStart"]</p></div>
+}

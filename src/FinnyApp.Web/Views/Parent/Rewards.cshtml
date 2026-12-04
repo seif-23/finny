@@ -1,0 +1,56 @@
+@model FinnyApp.Web.Models.ModelViews.RewardManagementViewModel
+@{
+    ViewData["Title"] = L["RewardsTitle"].Value;
+}
+<header class="page-head">
+    <h1>@L["RewardsTitle"]</h1>
+    <p class="lede">@L["RewardsLede"]</p>
+</header>
+<partial name="_ParentTabs" />
+<section class="card">
+    <h2>@L["CreateReward"]</h2>
+    <form class="form" asp-controller="Parent" asp-action="CreateReward" method="post">
+        <div class="field">
+            <label for="title">@L["RewardName"]</label>
+            <input class="input" id="title" name="title" maxlength="200" required />
+        </div>
+        <div class="field">
+            <label for="finniesCost">@L["FinniesCost"]</label>
+            <input class="input" id="finniesCost" name="finniesCost" type="number" min="1" required />
+        </div>
+        <button class="btn btn-primary" type="submit">@L["CreateRewardButton"]</button>
+    </form>
+</section>
+<section class="section">
+    <h2>@L["AvailableRewards"]</h2>
+    @if (Model.Rewards.Count > 0)
+    {
+        <div class="cards">
+            @foreach (var reward in Model.Rewards)
+            {
+                <article class="card">
+                    <form class="form" asp-controller="Parent" asp-action="UpdateReward" method="post">
+                        <input type="hidden" name="rewardId" value="@reward.ID" />
+                        <div class="field">
+                            <label for="title-@reward.ID">@L["RewardName"]</label>
+                            <input class="input" id="title-@reward.ID" name="title" value="@reward.Title" maxlength="200" required />
+                        </div>
+                        <div class="field">
+                            <label for="cost-@reward.ID">@L["FinniesCost"]</label>
+                            <input class="input" id="cost-@reward.ID" name="finniesCost" type="number" min="1" value="@reward.FinniesCost" required />
+                        </div>
+                        <button class="btn btn-primary btn-sm" type="submit">@L["Save"]</button>
+                    </form>
+                    <form asp-controller="Parent" asp-action="DeleteReward" method="post" class="task-delete-form">
+                        <input type="hidden" name="rewardId" value="@reward.ID" />
+                        <button class="btn btn-sm" type="submit">@L["Delete"]</button>
+                    </form>
+                </article>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty"><h2>@L["NoRewardsYet"]</h2><p>@L["CreateRewardForChildren"]</p></div>
+    }
+</section>

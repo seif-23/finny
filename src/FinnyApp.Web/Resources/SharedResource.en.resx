@@ -97,10 +97,9 @@
   <data name="FinniesHistory" xml:space="preserve"><value>Finnies history</value></data>
   <data name="ChildLoginTitle" xml:space="preserve"><value>Kid log in</value></data>
   <data name="ChildLoginHero" xml:space="preserve"><value>Kids zone</value></data>
-  <data name="ChildLoginHeroSub" xml:space="preserve"><value>Enter your parent's email, your name, and your 4-digit PIN to see your tasks and Finnies.</value></data>
+  <data name="ChildLoginHeroSub" xml:space="preserve"><value>Enter your parent's email and your 4-digit PIN to see your tasks and Finnies.</value></data>
   <data name="ChildLoginLede" xml:space="preserve"><value>Ask your parent for their email if you're not sure.</value></data>
   <data name="ParentsEmail" xml:space="preserve"><value>Parent's email</value></data>
-  <data name="YourName" xml:space="preserve"><value>Your name</value></data>
   <data name="FourDigitPin" xml:space="preserve"><value>4-digit PIN</value></data>
   <data name="OpenMyFinnies" xml:space="preserve"><value>Open my Finnies</value></data>
   <data name="AreYouParent" xml:space="preserve"><value>Are you a parent?</value></data>
@@ -112,4 +111,255 @@
   <data name="MyTasksTileDesc" xml:space="preserve"><value>See what your parent asked you to do.</value></data>
   <data name="MyGoalsTile" xml:space="preserve"><value>My goals</value></data>
   <data name="MyGoalsTileDesc" xml:space="preserve"><value>See how close you are to each goal.</value></data>
+  <data name="RewardsTab" xml:space="preserve"><value>Rewards</value></data>
+  <data name="JarSettingsTab" xml:space="preserve"><value>Jar settings</value></data>
+  <data name="MainNavigation" xml:space="preserve"><value>Main navigation</value></data>
+  <data name="DashboardLede" xml:space="preserve"><value>Weekly activity and account summaries for your family.</value></data>
+  <data name="DashboardTab" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="TransferTab" xml:space="preserve"><value>Transfer</value></data>
+  <data name="SandboxTab" xml:space="preserve"><value>Sandbox</value></data>
+  <data name="ParentSections" xml:space="preserve"><value>Parent sections</value></data>
+  <data name="ChildSections" xml:space="preserve"><value>Child sections</value></data>
+  <data name="LanguageSwitch" xml:space="preserve"><value>Switch language</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="WelcomeBack" xml:space="preserve"><value>Welcome back</value></data>
+  <data name="LoginIntro" xml:space="preserve"><value>Your family's tasks, goals and Finnies are right where you left them.</value></data>
+  <data name="ParentLoginTitle" xml:space="preserve"><value>Parent log in</value></data>
+  <data name="LoginPrompt" xml:space="preserve"><value>Enter your email and password to continue.</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="ShowPassword" xml:space="preserve"><value>Show</value></data>
+  <data name="HidePassword" xml:space="preserve"><value>Hide</value></data>
+  <data name="LoginButton" xml:space="preserve"><value>Log in</value></data>
+  <data name="AreYouAChild" xml:space="preserve"><value>Are you a kid?</value></data>
+  <data name="ChildPinLogin" xml:space="preserve"><value>Kid PIN log in</value></data>
+  <data name="NewToFinny" xml:space="preserve"><value>New to Finny?</value></data>
+  <data name="CreateAccount" xml:space="preserve"><value>Create an account</value></data>
+  <data name="JoinAsideTitle" xml:space="preserve"><value>Start your family's jar</value></data>
+  <data name="JoinAsideText" xml:space="preserve"><value>Create a parent account, then add your children, tasks and goals.</value></data>
+  <data name="CreateAccountTitle" xml:space="preserve"><value>Create your account</value></data>
+  <data name="UnderAMinute" xml:space="preserve"><value>It takes under a minute.</value></data>
+  <data name="YourName" xml:space="preserve"><value>Your name</value></data>
+  <data name="AtLeastEightCharacters" xml:space="preserve"><value>At least 8 characters.</value></data>
+  <data name="AlreadyHaveAccount" xml:space="preserve"><value>Already have an account?</value></data>
+  <data name="CreateAccountButton" xml:space="preserve"><value>Create account</value></data>
+  <data name="HomeTitle" xml:space="preserve"><value>Chores become coins</value></data>
+  <data name="InteractiveExample" xml:space="preserve"><value>Interactive example</value></data>
+  <data name="TrySampleFamily" xml:space="preserve"><value>Try it, this is a sample family</value></data>
+  <data name="TodaysTask" xml:space="preserve"><value>Today's task</value></data>
+  <data name="DemoTask1" xml:space="preserve"><value>Make your bed</value></data>
+  <data name="DemoTask2" xml:space="preserve"><value>Feed the cat</value></data>
+  <data name="DemoTask3" xml:space="preserve"><value>Pack your school bag</value></data>
+  <data name="DemoTask4" xml:space="preserve"><value>Water the plants</value></data>
+  <data name="DemoTask5" xml:space="preserve"><value>Set the table</value></data>
+  <data name="DemoTask6" xml:space="preserve"><value>Read for 15 minutes</value></data>
+  <data name="MarkAsDoneDemo" xml:space="preserve"><value>Mark as done</value></data>
+  <data name="GoalProgress" xml:space="preserve"><value>Goal progress</value></data>
+  <data name="DemoGoalStatus" xml:space="preserve"><value>Goal: Scooter. {0} of {1} tasks done.</value></data>
+  <data name="DemoGoalUnlocked" xml:space="preserve"><value>Scooter unlocked! {0} of {1} tasks done.</value></data>
+  <data name="AllTasksDone" xml:space="preserve"><value>All tasks done</value></data>
+  <data name="StartOver" xml:space="preserve"><value>Start over</value></data>
+  <data name="HowItWorks" xml:space="preserve"><value>How it works</value></data>
+  <data name="SetItUp" xml:space="preserve"><value>Set it up</value></data>
+  <data name="HomeStep1" xml:space="preserve"><value>Add your child with a 4-digit PIN, then write the tasks and goals for your family.</value></data>
+  <data name="FinishTasks" xml:space="preserve"><value>Finish tasks</value></data>
+  <data name="HomeStep2" xml:space="preserve"><value>Every task your child finishes earns Finnies, so effort turns into something they can see.</value></data>
+  <data name="ReachTheGoal" xml:space="preserve"><value>Reach the goal</value></data>
+  <data name="HomeStep3" xml:space="preserve"><value>A goal counts finished tasks. When the count is full, the goal is reached.</value></data>
+  <data name="HomeCtaTitle" xml:space="preserve"><value>Start your family's jar today.</value></data>
+  <data name="HomeCtaButton" xml:space="preserve"><value>Create your family</value></data>
+  <data name="GoalsTitle" xml:space="preserve"><value>Goals</value></data>
+  <data name="GoalsLede" xml:space="preserve"><value>Set task-completion goals for each child and track approved progress.</value></data>
+  <data name="CreateGoalHeading" xml:space="preserve"><value>Create a goal</value></data>
+  <data name="GoalTitleLabel" xml:space="preserve"><value>Goal title</value></data>
+  <data name="ApprovedTasksToComplete" xml:space="preserve"><value>Approved tasks to complete</value></data>
+  <data name="CreateGoalButton" xml:space="preserve"><value>Create goal</value></data>
+  <data name="FamilyGoals" xml:space="preserve"><value>Family goals</value></data>
+  <data name="ApprovedTasks" xml:space="preserve"><value>approved tasks</value></data>
+  <data name="TaskTarget" xml:space="preserve"><value>Task target</value></data>
+  <data name="Update" xml:space="preserve"><value>Update</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="NoGoalsYet" xml:space="preserve"><value>No goals yet</value></data>
+  <data name="CreateGoalForChild" xml:space="preserve"><value>Create a goal for one of your children.</value></data>
+  <data name="AddChildFirst" xml:space="preserve"><value>Add a child first</value></data>
+  <data name="AddChildForGoals" xml:space="preserve"><value>Goals can be created after you add a child.</value></data>
+  <data name="JarSettingsTitle" xml:space="preserve"><value>Jar settings</value></data>
+  <data name="JarSettingsLede" xml:space="preserve"><value>Set each child's Finnies allocation. Percentages must total 100%.</value></data>
+  <data name="CurrentBalances" xml:space="preserve"><value>Current balances</value></data>
+  <data name="UpdateAllocation" xml:space="preserve"><value>Update allocation</value></data>
+  <data name="SavePercent" xml:space="preserve"><value>Save %</value></data>
+  <data name="SpendPercent" xml:space="preserve"><value>Spend %</value></data>
+  <data name="GivePercent" xml:space="preserve"><value>Give %</value></data>
+  <data name="InvestPercent" xml:space="preserve"><value>Invest %</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>Save settings</value></data>
+  <data name="JarSettingsAfterChild" xml:space="preserve"><value>Jar settings will appear after you add a child.</value></data>
+  <data name="RewardsTitle" xml:space="preserve"><value>Rewards</value></data>
+  <data name="RewardsLede" xml:space="preserve"><value>Create rewards your children can redeem with Finnies.</value></data>
+  <data name="CreateReward" xml:space="preserve"><value>Create a reward</value></data>
+  <data name="RewardName" xml:space="preserve"><value>Reward name</value></data>
+  <data name="FinniesCost" xml:space="preserve"><value>Finnies cost</value></data>
+  <data name="CreateRewardButton" xml:space="preserve"><value>Create reward</value></data>
+  <data name="AvailableRewards" xml:space="preserve"><value>Available rewards</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="NoRewardsYet" xml:space="preserve"><value>No rewards yet</value></data>
+  <data name="CreateRewardForChildren" xml:space="preserve"><value>Create a reward for your children to redeem.</value></data>
+  <data name="MyGoals" xml:space="preserve"><value>My goals</value></data>
+  <data name="GoalsYouAreWorkingTowards" xml:space="preserve"><value>Goals you're working towards.</value></data>
+  <data name="GoalComplete" xml:space="preserve"><value>Goal complete!</value></data>
+  <data name="YourGoalsAppearHere" xml:space="preserve"><value>Your goals will show up here</value></data>
+  <data name="ChildGoalsEmpty" xml:space="preserve"><value>When your parent sets a goal for you, you'll see how close you are on this page.</value></data>
+  <data name="RewardShop" xml:space="preserve"><value>Reward shop</value></data>
+  <data name="RewardShopLede" xml:space="preserve"><value>You have {0} Finnies. Redeem rewards using your Spend jar balance.</value></data>
+  <data name="Redeem" xml:space="preserve"><value>Redeem</value></data>
+  <data name="NoRewardsAvailable" xml:space="preserve"><value>No rewards available</value></data>
+  <data name="AskParentToAddReward" xml:space="preserve"><value>Ask your parent to add a reward to the shop.</value></data>
+  <data name="RedeemedRewards" xml:space="preserve"><value>Your redeemed rewards</value></data>
+  <data name="TransferTitle" xml:space="preserve"><value>Transfer Finnies</value></data>
+  <data name="TransferLede" xml:space="preserve"><value>Move Finnies between your jars. Transfers cannot make a jar balance negative.</value></data>
+  <data name="MakeTransfer" xml:space="preserve"><value>Make a transfer</value></data>
+  <data name="From" xml:space="preserve"><value>From</value></data>
+  <data name="To" xml:space="preserve"><value>To</value></data>
+  <data name="Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="TransferButton" xml:space="preserve"><value>Transfer</value></data>
+  <data name="SandboxTitle" xml:space="preserve"><value>Investment sandbox</value></data>
+  <data name="SandboxLede" xml:space="preserve"><value>Invest Finnies from your Invest jar. Prices move every minute in this practice market.</value></data>
+  <data name="FinniesAvailableToInvest" xml:space="preserve"><value>Finnies available to invest</value></data>
+  <data name="PortfolioValue" xml:space="preserve"><value>Portfolio value</value></data>
+  <data name="ProfitLoss" xml:space="preserve"><value>Profit/loss</value></data>
+  <data name="AvailableAssets" xml:space="preserve"><value>Available assets</value></data>
+  <data name="Price" xml:space="preserve"><value>Price</value></data>
+  <data name="Risk" xml:space="preserve"><value>Risk</value></data>
+  <data name="PriceHistory" xml:space="preserve"><value>price history</value></data>
+  <data name="Holding" xml:space="preserve"><value>Holding</value></data>
+  <data name="BuyQuantity" xml:space="preserve"><value>Buy quantity</value></data>
+  <data name="Buy" xml:space="preserve"><value>Buy</value></data>
+  <data name="SellQuantity" xml:space="preserve"><value>Sell quantity</value></data>
+  <data name="Sell" xml:space="preserve"><value>Sell</value></data>
+  <data name="InvestmentValue" xml:space="preserve"><value>Investment value</value></data>
+  <data name="ProfitLossShort" xml:space="preserve"><value>P/L</value></data>
+  <data name="TasksApprovedLast7Days" xml:space="preserve"><value>Tasks approved in the last 7 days</value></data>
+  <data name="EarnedLast7Days" xml:space="preserve"><value>Earned in the last 7 days</value></data>
+  <data name="Children" xml:space="preserve"><value>Children</value></data>
+  <data name="JarBalances" xml:space="preserve"><value>Jar balances</value></data>
+  <data name="GoalProgressLabel" xml:space="preserve"><value>Goal progress</value></data>
+  <data name="TasksApprovedThisWeek" xml:space="preserve"><value>tasks approved this week</value></data>
+  <data name="NoGoalsAssigned" xml:space="preserve"><value>No goals assigned yet.</value></data>
+  <data name="Investments" xml:space="preserve"><value>Investments</value></data>
+  <data name="NoChildrenYet" xml:space="preserve"><value>No children yet</value></data>
+  <data name="AddChildToStart" xml:space="preserve"><value>Add a child to start tracking family progress.</value></data>
+  <data name="BackToHome" xml:space="preserve"><value>Back to home</value></data>
+  <data name="UnexpectedErrorTitle" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="UnexpectedErrorText" xml:space="preserve"><value>An unexpected error occurred while processing your request.</value></data>
+  <data name="TaskCreated" xml:space="preserve"><value>Task created and assigned.</value></data>
+  <data name="TaskUpdated" xml:space="preserve"><value>Task updated.</value></data>
+  <data name="TaskDeleted" xml:space="preserve"><value>Task deleted.</value></data>
+  <data name="TaskApprovedToast" xml:space="preserve"><value>Task approved and Finnies awarded.</value></data>
+  <data name="TaskRejectedToast" xml:space="preserve"><value>Task returned to child.</value></data>
+  <data name="GoalCreatedToast" xml:space="preserve"><value>Goal created.</value></data>
+  <data name="GoalUpdatedToast" xml:space="preserve"><value>Goal updated.</value></data>
+  <data name="GoalDeletedToast" xml:space="preserve"><value>Goal deleted.</value></data>
+  <data name="RewardCreatedToast" xml:space="preserve"><value>Reward created.</value></data>
+  <data name="RewardUpdatedToast" xml:space="preserve"><value>Reward updated.</value></data>
+  <data name="RewardDeletedToast" xml:space="preserve"><value>Reward deleted.</value></data>
+  <data name="JarUpdatedToast" xml:space="preserve"><value>Jar allocations updated.</value></data>
+  <data name="RewardRedeemedToast" xml:space="preserve"><value>Reward redeemed.</value></data>
+  <data name="FinniesTransferredToast" xml:space="preserve"><value>Finnies transferred.</value></data>
+  <data name="TaskSentForApprovalToast" xml:space="preserve"><value>Great job! Your task was sent to your parent for approval.</value></data>
+  <data name="AssetBoughtToast" xml:space="preserve"><value>Asset purchased.</value></data>
+  <data name="AssetSoldToast" xml:space="preserve"><value>Asset sold.</value></data>
+  <data name="TaskValidationError" xml:space="preserve"><value>Please fill in all required task fields correctly.</value></data>
+  <data name="GoalValidationError" xml:space="preserve"><value>Please provide a valid goal title and task count.</value></data>
+  <data name="SelectValidAssetQuantity" xml:space="preserve"><value>Enter a valid asset and quantity.</value></data>
+  <data name="ChildOutsideFamily" xml:space="preserve"><value>Selected child does not belong to your family.</value></data>
+  <data name="RegistrationFailed" xml:space="preserve"><value>Registration failed.</value></data>
+  <data name="InvalidEmailPassword" xml:space="preserve"><value>Invalid email or password.</value></data>
+  <data name="InvalidParentEmailPin" xml:space="preserve"><value>Invalid parent email or 4-digit PIN.</value></data>
+  <data name="NameRequired" xml:space="preserve"><value>Name is required.</value></data>
+  <data name="NameLengthJoin" xml:space="preserve"><value>Name must be between 2 and 100 characters.</value></data>
+  <data name="EmailRequired" xml:space="preserve"><value>Email is required.</value></data>
+  <data name="EmailInvalid" xml:space="preserve"><value>Please enter a valid email address.</value></data>
+  <data name="EmailMaxLength" xml:space="preserve"><value>Email must be 100 characters or fewer.</value></data>
+  <data name="PasswordRequired" xml:space="preserve"><value>Password is required.</value></data>
+  <data name="PasswordMinLength" xml:space="preserve"><value>Password must be at least 8 characters.</value></data>
+  <data name="ChildNameRequired" xml:space="preserve"><value>Child's name is required.</value></data>
+  <data name="ChildNameMaxLength" xml:space="preserve"><value>Name must be 100 characters or fewer.</value></data>
+  <data name="PinRequired" xml:space="preserve"><value>4-digit PIN is required.</value></data>
+  <data name="PinExactLength" xml:space="preserve"><value>PIN must be exactly 4 digits.</value></data>
+  <data name="GoalTitleRequired" xml:space="preserve"><value>Goal title is required.</value></data>
+  <data name="TitleMaxLength" xml:space="preserve"><value>Title must be 200 characters or fewer.</value></data>
+  <data name="TasksAtLeastOne" xml:space="preserve"><value>Tasks to finish must be at least 1.</value></data>
+  <data name="SelectChildError" xml:space="preserve"><value>Please select a child.</value></data>
+  <data name="TaskTitleRequired" xml:space="preserve"><value>Task title is required.</value></data>
+  <data name="TaskDescriptionRequired" xml:space="preserve"><value>Task description is required.</value></data>
+  <data name="DescriptionMaxLength" xml:space="preserve"><value>Description must be 1000 characters or fewer.</value></data>
+  <data name="RewardAtLeastZero" xml:space="preserve"><value>Reward must be 0 or more Finnies.</value></data>
+  <data name="ParentEmailRequired" xml:space="preserve"><value>Parent email is required.</value></data>
+  <data name="PinIsRequired" xml:space="preserve"><value>PIN is required.</value></data>
+  <data name="Level" xml:space="preserve"><value>Level</value></data>
+  <data name="ExperiencePoints" xml:space="preserve"><value>XP</value></data>
+  <data name="DayStreak" xml:space="preserve"><value>day streak</value></data>
+  <data name="LevelProgress" xml:space="preserve"><value>Level progress</value></data>
+  <data name="TransferBetweenJars" xml:space="preserve"><value>Transfer between jars</value></data>
+  <data name="Badges" xml:space="preserve"><value>Badges</value></data>
+  <data name="Utc" xml:space="preserve"><value>UTC</value></data>
+  <data name="ChildAddedToast" xml:space="preserve"><value>{0} was added to your family.</value></data>
+  <data name="This email is already registered." xml:space="preserve"><value>This email is already registered.</value></data>
+  <data name="Parent account was not found." xml:space="preserve"><value>Parent account was not found.</value></data>
+  <data name="Child name is required." xml:space="preserve"><value>Child name is required.</value></data>
+  <data name="PIN must be exactly 4 digits." xml:space="preserve"><value>PIN must be exactly 4 digits.</value></data>
+  <data name="This PIN is already assigned to another child." xml:space="preserve"><value>This PIN is already assigned to another child.</value></data>
+  <data name="Selected child does not belong to your family." xml:space="preserve"><value>Selected child does not belong to your family.</value></data>
+  <data name="Reward amount cannot be negative." xml:space="preserve"><value>Reward amount cannot be negative.</value></data>
+  <data name="Task was not found." xml:space="preserve"><value>Task was not found.</value></data>
+  <data name="Task submission was not found." xml:space="preserve"><value>Task submission was not found.</value></data>
+  <data name="Only completed tasks waiting for approval can be approved." xml:space="preserve"><value>Only completed tasks waiting for approval can be approved.</value></data>
+  <data name="Child account was not found." xml:space="preserve"><value>Child account was not found.</value></data>
+  <data name="Only completed tasks waiting for approval can be rejected." xml:space="preserve"><value>Only completed tasks waiting for approval can be rejected.</value></data>
+  <data name="Reward title is required." xml:space="preserve"><value>Reward title is required.</value></data>
+  <data name="Reward cost must be greater than zero." xml:space="preserve"><value>Reward cost must be greater than zero.</value></data>
+  <data name="Reward was not found." xml:space="preserve"><value>Reward was not found.</value></data>
+  <data name="Goal title is required and must be 200 characters or fewer." xml:space="preserve"><value>Goal title is required and must be 200 characters or fewer.</value></data>
+  <data name="Goal target must be at least 1 task." xml:space="preserve"><value>Goal target must be at least 1 task.</value></data>
+  <data name="Provide a valid goal title and a positive task target." xml:space="preserve"><value>Provide a valid goal title and a positive task target.</value></data>
+  <data name="This task cannot be marked as done in its current state." xml:space="preserve"><value>This task cannot be marked as done in its current state.</value></data>
+  <data name="Not enough Finnies to redeem this reward." xml:space="preserve"><value>Not enough Finnies to redeem this reward.</value></data>
+  <data name="Jar percentages must be non-negative and total exactly 100%." xml:space="preserve"><value>Jar percentages must be non-negative and total exactly 100%.</value></data>
+  <data name="Child jars could not be loaded." xml:space="preserve"><value>Child jars could not be loaded.</value></data>
+  <data name="Select valid source and destination jars." xml:space="preserve"><value>Select valid source and destination jars.</value></data>
+  <data name="Transfer amount must be greater than zero." xml:space="preserve"><value>Transfer amount must be greater than zero.</value></data>
+  <data name="Source and destination jars must be different." xml:space="preserve"><value>Source and destination jars must be different.</value></data>
+  <data name="Jar account was not found." xml:space="preserve"><value>Jar account was not found.</value></data>
+  <data name="The source jar does not have enough Finnies." xml:space="preserve"><value>The source jar does not have enough Finnies.</value></data>
+  <data name="Quantity must be greater than zero." xml:space="preserve"><value>Quantity must be greater than zero.</value></data>
+  <data name="Child or asset was not found." xml:space="preserve"><value>Child or asset was not found.</value></data>
+  <data name="Invest jar was not found." xml:space="preserve"><value>Invest jar was not found.</value></data>
+  <data name="The Invest jar does not have enough Finnies." xml:space="preserve"><value>The Invest jar does not have enough Finnies.</value></data>
+  <data name="Not enough holdings to sell." xml:space="preserve"><value>Not enough holdings to sell.</value></data>
+  <data name="Child's name is required." xml:space="preserve"><value>Child's name is required.</value></data>
+  <data name="Name must be 100 characters or fewer." xml:space="preserve"><value>Name must be 100 characters or fewer.</value></data>
+  <data name="4-digit PIN is required." xml:space="preserve"><value>4-digit PIN is required.</value></data>
+  <data name="Name is required." xml:space="preserve"><value>Name is required.</value></data>
+  <data name="Name must be between 2 and 100 characters." xml:space="preserve"><value>Name must be between 2 and 100 characters.</value></data>
+  <data name="Email is required." xml:space="preserve"><value>Email is required.</value></data>
+  <data name="Please enter a valid email address." xml:space="preserve"><value>Please enter a valid email address.</value></data>
+  <data name="Email must be 100 characters or fewer." xml:space="preserve"><value>Email must be 100 characters or fewer.</value></data>
+  <data name="Password is required." xml:space="preserve"><value>Password is required.</value></data>
+  <data name="Password must be at least 8 characters." xml:space="preserve"><value>Password must be at least 8 characters.</value></data>
+  <data name="Goal title is required." xml:space="preserve"><value>Goal title is required.</value></data>
+  <data name="Title must be 200 characters or fewer." xml:space="preserve"><value>Title must be 200 characters or fewer.</value></data>
+  <data name="Tasks to finish must be at least 1." xml:space="preserve"><value>Tasks to finish must be at least 1.</value></data>
+  <data name="Task title is required." xml:space="preserve"><value>Task title is required.</value></data>
+  <data name="Task description is required." xml:space="preserve"><value>Task description is required.</value></data>
+  <data name="Description must be 1000 characters or fewer." xml:space="preserve"><value>Description must be 1000 characters or fewer.</value></data>
+  <data name="Reward must be 0 or more Finnies." xml:space="preserve"><value>Reward must be 0 or more Finnies.</value></data>
+  <data name="Parent email is required." xml:space="preserve"><value>Parent email is required.</value></data>
+  <data name="PIN is required." xml:space="preserve"><value>PIN is required.</value></data>
+  <data name="Goal was not found." xml:space="preserve"><value>Goal was not found.</value></data>
+  <data name="Please select an asset." xml:space="preserve"><value>Please select an asset.</value></data>
+  <data name="Quantity must be between 0.01 and 1000000." xml:space="preserve"><value>Quantity must be between 0.01 and 1000000.</value></data>
+  <data name="Task ID must be positive." xml:space="preserve"><value>Task ID must be positive.</value></data>
+  <data name="Please select a source jar." xml:space="preserve"><value>Please select a source jar.</value></data>
+  <data name="Please select a destination jar." xml:space="preserve"><value>Please select a destination jar.</value></data>
+  <data name="Please select a child." xml:space="preserve"><value>Please select a child.</value></data>
+  <data name="Transfer amount must be at least 1." xml:space="preserve"><value>Transfer amount must be at least 1.</value></data>
 </root>

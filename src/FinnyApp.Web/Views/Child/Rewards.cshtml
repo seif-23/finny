@@ -1,0 +1,41 @@
+@model FinnyApp.Web.Models.ModelViews.RewardShopViewModel
+@{
+    ViewData["Title"] = L["RewardShop"].Value;
+}
+<header class="page-head">
+    <h1>@L["RewardShop"]</h1>
+    <p class="lede">@string.Format(L["RewardShopLede"].Value, Model.Finnies)</p>
+</header>
+<partial name="_ChildTabs" />
+@if (Model.Rewards.Count > 0)
+{
+    <div class="cards">
+        @foreach (var reward in Model.Rewards)
+        {
+            <article class="card">
+                <h3>@reward.Title</h3>
+                <p class="task-reward">@reward.FinniesCost Finnies</p>
+                <form asp-controller="Child" asp-action="RedeemReward" method="post" class="task-status">
+                    <input type="hidden" name="rewardId" value="@reward.ID" />
+                    <button class="btn btn-primary btn-sm" type="submit">@L["Redeem"]</button>
+                </form>
+            </article>
+        }
+    </div>
+}
+else
+{
+    <div class="empty"><h2>@L["NoRewardsAvailable"]</h2><p>@L["AskParentToAddReward"]</p></div>
+}
+@if (Model.Selections.Count > 0)
+{
+    <section class="section">
+        <h2>@L["RedeemedRewards"]</h2>
+        <div class="cards">
+            @foreach (var selection in Model.Selections)
+            {
+                <article class="card"><h3>@selection.Reward.Title</h3><p>@selection.Reward.FinniesCost @L["Finnies"]</p></article>
+            }
+        </div>
+    </section>
+}

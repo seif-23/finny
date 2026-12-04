@@ -1,24 +1,26 @@
-@model IEnumerable<FinnyApp.DAL.Entities.Goal>
-
+@model IEnumerable<FinnyApp.DAL.Entities.ChildGoalProgress>
 @{
-    ViewData["Title"] = "My goals";
+    ViewData["Title"] = L["MyGoals"].Value;
 }
-
 <header class="page-head">
-    <h1>My goals</h1>
-    <p class="lede">Goals you're working towards.</p>
+    <h1>@L["MyGoals"]</h1>
+    <p class="lede">@L["GoalsYouAreWorkingTowards"]</p>
 </header>
-
 <partial name="_ChildTabs" />
-
-@if (Model != null && Model.Any())
+@if (Model.Any())
 {
     <div class="cards">
-        @foreach (var goal in Model)
+        @foreach (var progress in Model)
         {
+            var percent = progress.Goal.TaskAmountToFinish == 0 ? 0 : Math.Min(100, progress.TasksProgress * 100 / progress.Goal.TaskAmountToFinish);
             <article class="card">
-                <h3>@goal.Title</h3>
-                <p>Target: @goal.TaskAmountToFinish tasks</p>
+                <h3>@progress.Goal.Title</h3>
+                <p>@progress.TasksProgress / @progress.Goal.TaskAmountToFinish @L["ApprovedTasks"]</p>
+                <div class="progress" role="progressbar" aria-label="@progress.Goal.Title" aria-valuemin="0" aria-valuemax="@progress.Goal.TaskAmountToFinish" aria-valuenow="@progress.TasksProgress"><span style="width:@percent%"></span></div>
+                @if (percent == 100)
+                {
+                    <p class="notice task-status">@L["GoalComplete"]</p>
+                }
             </article>
         }
     </div>
@@ -27,7 +29,7 @@ else
 {
     <div class="empty">
         <svg aria-hidden="true"><use href="#coin" /></svg>
-        <h2>Your goals will show up here</h2>
-        <p>When your parent sets a goal for you, you'll see how close you are on this page.</p>
+        <h2>@L["YourGoalsAppearHere"]</h2>
+        <p>@L["ChildGoalsEmpty"]</p>
     </div>
 }

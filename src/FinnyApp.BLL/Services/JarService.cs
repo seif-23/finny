@@ -1,55 +1,189 @@
-using FinnyApp.BLL.Services.Interfaces;
+using FinnyApp.BLL.Models;
+using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Entities;
-using FinnyApp.DAL.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace FinnyApp.BLL.Services
 {
-    public class JarService : IJarService
+    public class JarService
     {
-        private readonly IJarRepository jarRepo;
+        private readonly DContext _context;
 
-        public JarService(IJarRepository _jarRepo)
+        public JarService(DContext context)
         {
-            jarRepo = _jarRepo;
+            _context = context;
         }
 
-        // The default split: 40 / 30 / 10 / 20
-        public static List<Jar> CreateDefaultJars()
+        public async Task<List<Jar>> GetJarsAsync(int childId)
         {
-            return new List<Jar>
-            {
-                new Jar { Type = JarType.Save, Percentage = 40 },
-                new Jar { Type = JarType.Spend, Percentage = 30 },
-                new Jar { Type = JarType.Give, Percentage = 10 },
-                new Jar { Type = JarType.Invest, Percentage = 20 }
-            };
+            await EnsureJarsAsync(childId);
+            await _context.SaveChangesAsync();
+            return await _context.JarTable
+                .Where(j => j.ChildID == childId)
+                .OrderBy(j => j.Type)
+                .ToListAsync();
         }
 
-        // Also creates the jars for children who were added before this feature.
-        public async Task<List<Jar>> GetChildJarsAsync(int childId)
+        public async Task EnsureJarsAsync(int childId)
         {
-            if (!await jarRepo.ChildExistsAsync(childId))
+            var childExists = await _context.ChildTable.AnyAsync(c => c.ID == childId);
+            if (!childExists)
             {
-                return new List<Jar>();
+                return;
             }
 
-            var jars = await jarRepo.GetByChildIdAsync(childId);
-            if (jars.Count == 4)
-            {
-                return jars;
-            }
+            var existingTypes = await _context.JarTable
+                .Where(j => j.ChildID == childId)
+                .Select(j => j.Type)
+                .ToHashSetAsync();
 
-            foreach (var jar in CreateDefaultJars())
+            var child = await _context.ChildTable.FirstAsync(c => c.ID == childId);
+            foreach (var defaults in new[]
             {
-                if (!jars.Any(j => j.Type == jar.Type))
+                (JarType.Save, 40),
+                (JarType.Spend, 30),
+                (JarType.Give, 10),
+                (JarType.Invest, 20)
+            })
+            {
+                if (!existingTypes.Contains(defaults.Item1))
                 {
-                    jar.ChildID = childId;
-                    jarRepo.Add(jar);
+                    _context.JarTable.Add(new Jar
+                    {
+                        Child = child,
+                        ChildID = childId,
+                        Type = defaults.Item1,
+                        Balance = 0,
+                        Percentage = defaults.Item2
+                    });
                 }
             }
+        }
 
-            await jarRepo.SaveAsync();
-            return await jarRepo.GetByChildIdAsync(childId);
+        public async Task DistributeAsync(int childId, int amount)
+        {
+            await EnsureJarsAsync(childId);
+            await _context.SaveChangesAsync();
+
+            var jars = await _context.JarTable
+                .Where(j => j.ChildID == childId)
+                .ToListAsync();
+
+            var saveAmount = amount * jars.Single(j => j.Type == JarType.Save).Percentage / 100;
+            var spendAmount = amount * jars.Single(j => j.Type == JarType.Spend).Percentage / 100;
+            var giveAmount = amount * jars.Single(j => j.Type == JarType.Give).Percentage / 100;
+            var investAmount = amount - saveAmount - spendAmount - giveAmount;
+
+            foreach (var (type, share) in new[]
+            {
+                (JarType.Save, saveAmount),
+                (JarType.Spend, spendAmount),
+                (JarType.Give, giveAmount),
+                (JarType.Invest, investAmount)
+            })
+            {
+                var jar = jars.Single(j => j.Type == type);
+                jar.Balance += share;
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<ServiceResult> UpdatePercentagesAsync(int childId, int save, int spend, int give, int invest)
+        {
+            if (save < 0 || spend < 0 || give < 0 || invest < 0 || save + spend + give + invest != 100)
+            {
+                return ServiceResult.Fail("Jar percentages must be non-negative and total exactly 100%.");
+            }
+
+            await EnsureJarsAsync(childId);
+            await _context.SaveChangesAsync();
+            var jars = await _context.JarTable.Where(jar => jar.ChildID == childId).ToListAsync();
+            if (jars.Count != 4)
+            {
+                return ServiceResult.Fail("Child jars could not be loaded.");
+            }
+
+            foreach (var jar in jars)
+            {
+                jar.Percentage = jar.Type switch
+                {
+                    JarType.Save => save,
+                    JarType.Spend => spend,
+                    JarType.Give => give,
+                    JarType.Invest => invest,
+                    _ => throw new InvalidOperationException("Unknown jar type.")
+                };
+            }
+
+            await _context.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+
+        public async Task<ServiceResult> TransferAsync(int childId, JarType sourceType, JarType destinationType, int amount)
+        {
+            if (!Enum.IsDefined(sourceType) || !Enum.IsDefined(destinationType))
+            {
+                return ServiceResult.Fail("Select valid source and destination jars.");
+            }
+
+            if (amount <= 0)
+            {
+                return ServiceResult.Fail("Transfer amount must be greater than zero.");
+            }
+
+            if (sourceType == destinationType)
+            {
+                return ServiceResult.Fail("Source and destination jars must be different.");
+            }
+
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            await EnsureJarsAsync(childId);
+            await _context.SaveChangesAsync();
+
+            var source = await _context.JarTable
+                .FirstOrDefaultAsync(j => j.ChildID == childId && j.Type == sourceType);
+            var destination = await _context.JarTable
+                .FirstOrDefaultAsync(j => j.ChildID == childId && j.Type == destinationType);
+
+            if (source == null || destination == null)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail("Jar account was not found.");
+            }
+
+            if (source.Balance < amount)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail("The source jar does not have enough Finnies.");
+            }
+
+            var debitedRows = await _context.JarTable
+                .Where(jar => jar.ID == source.ID && jar.Balance >= amount)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(jar => jar.Balance, jar => jar.Balance - amount));
+            if (debitedRows == 0)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail("The source jar does not have enough Finnies.");
+            }
+
+            await _context.JarTable
+                .Where(jar => jar.ID == destination.ID)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(jar => jar.Balance, jar => jar.Balance + amount));
+
+            await transaction.CommitAsync();
+            return ServiceResult.Success();
+        }
+
+        public async Task<bool> DebitSpendJarAsync(int childId, int amount)
+        {
+            await EnsureJarsAsync(childId);
+            await _context.SaveChangesAsync();
+            var debitedRows = await _context.JarTable
+                .Where(jar => jar.ChildID == childId && jar.Type == JarType.Spend && jar.Balance >= amount)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(jar => jar.Balance, jar => jar.Balance - amount));
+            return debitedRows == 1;
         }
     }
 }

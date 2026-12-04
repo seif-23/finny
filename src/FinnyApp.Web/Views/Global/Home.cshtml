@@ -1,5 +1,6 @@
+@using System.Text.Json
 @{
-    ViewData["Title"] = "Chores become coins";
+    ViewData["Title"] = L["HomeTitle"].Value;
 }
 
 <section class="hero">
@@ -14,13 +15,17 @@
         </div>
     </div>
 
-    <div class="demo" data-demo data-goal="6" data-reward="5" aria-label="Interactive example">
+    <div class="demo" data-demo data-goal="6" data-reward="5"
+         data-tasks='@JsonSerializer.Serialize(new[] { L["DemoTask1"].Value, L["DemoTask2"].Value, L["DemoTask3"].Value, L["DemoTask4"].Value, L["DemoTask5"].Value, L["DemoTask6"].Value })'
+         data-task-done="@L["MarkAsDoneDemo"]" data-all-done="@L["AllTasksDone"]"
+         data-start-over="@L["StartOver"]" data-goal-status="@L["DemoGoalStatus"]"
+         data-goal-unlocked="@L["DemoGoalUnlocked"]" aria-label="@L["InteractiveExample"]">
         <div class="demo-top">
             <span class="chip" data-demo-chip>
                 <svg aria-hidden="true"><use href="#coin" /></svg>
-                <b data-demo-balance>0</b> Finnies
+                <b data-demo-balance>0</b> @L["Finnies"]
             </span>
-            <span class="demo-note">Try it, this is a sample family</span>
+            <span class="demo-note">@L["TrySampleFamily"]</span>
         </div>
 
         <div class="demo-stage">
@@ -34,18 +39,18 @@
 
             <div class="demo-side">
                 <div class="task">
-                    <p class="task-label">Today's task</p>
-                    <p class="task-title" data-demo-task>Make your bed</p>
-                    <p class="task-reward">+5 Finnies</p>
+                    <p class="task-label">@L["TodaysTask"]</p>
+                    <p class="task-title" data-demo-task>@L["DemoTask1"]</p>
+                    <p class="task-reward">+5 @L["Finnies"]</p>
                 </div>
 
-                <button class="btn btn-primary" type="button" data-demo-done>Mark as done</button>
+                <button class="btn btn-primary" type="button" data-demo-done>@L["MarkAsDoneDemo"]</button>
 
                 <div>
-                    <div class="progress" role="progressbar" aria-label="Goal progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" data-demo-progress>
+                    <div class="progress" role="progressbar" aria-label="@L["GoalProgress"]" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" data-demo-progress>
                         <span></span>
                     </div>
-                    <p class="demo-status" style="margin-top:.5rem" role="status" data-demo-status>Goal: Scooter. 0 of 6 tasks done.</p>
+                    <p class="demo-status demo-status-note" role="status" data-demo-status>@string.Format(L["DemoGoalStatus"].Value, 0, 6)</p>
                 </div>
             </div>
         </div>
@@ -53,26 +58,26 @@
 </section>
 
 <section class="section" aria-labelledby="how-title">
-    <h2 id="how-title">How it works</h2>
+    <h2 id="how-title">@L["HowItWorks"]</h2>
     <ol class="steps">
         <li>
-            <h3>Set it up</h3>
-            <p>Add your child with a 4-digit PIN, then write the tasks and goals for your family.</p>
+            <h3>@L["SetItUp"]</h3>
+            <p>@L["HomeStep1"]</p>
         </li>
         <li>
-            <h3>Finish tasks</h3>
-            <p>Every task your child finishes earns Finnies, so effort turns into something they can see.</p>
+            <h3>@L["FinishTasks"]</h3>
+            <p>@L["HomeStep2"]</p>
         </li>
         <li>
-            <h3>Reach the goal</h3>
-            <p>A goal counts finished tasks. When the count is full, the goal is reached.</p>
+            <h3>@L["ReachTheGoal"]</h3>
+            <p>@L["HomeStep3"]</p>
         </li>
     </ol>
 </section>
 
 <section class="section">
     <div class="cta">
-        <h2>Start your family's jar today.</h2>
-        <a class="btn btn-primary" href="~/Join">Create your family</a>
+        <h2>@L["HomeCtaTitle"]</h2>
+        <a class="btn btn-primary" href="~/Join">@L["HomeCtaButton"]</a>
     </div>
 </section>
