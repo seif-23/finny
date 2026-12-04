@@ -1,11 +1,12 @@
 using FinnyApp.BLL.Models;
+using FinnyApp.BLL.Services.Interfaces;
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinnyApp.BLL.Services
 {
-    public class JarService
+    public class JarService : IJarService
     {
         private readonly DContext _context;
 
@@ -176,14 +177,5 @@ namespace FinnyApp.BLL.Services
             return ServiceResult.Success();
         }
 
-        public async Task<bool> DebitSpendJarAsync(int childId, int amount)
-        {
-            await EnsureJarsAsync(childId);
-            await _context.SaveChangesAsync();
-            var debitedRows = await _context.JarTable
-                .Where(jar => jar.ChildID == childId && jar.Type == JarType.Spend && jar.Balance >= amount)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(jar => jar.Balance, jar => jar.Balance - amount));
-            return debitedRows == 1;
-        }
     }
 }

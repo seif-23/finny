@@ -1,5 +1,5 @@
 
-using FinnyApp.BLL.Services;
+using FinnyApp.BLL.Services.Interfaces;
 using FinnyApp.DAL.Entities;
 using FinnyApp.Web;
 using FinnyApp.Web.Models.ModelViews;
@@ -13,16 +13,16 @@ namespace FinnyApp.Web.Controllers.Pages
     [Authorize(AuthenticationSchemes = "FinnyParentCookie", Roles = "Parent")]
     public class ParentController : Controller
     {
-        private readonly ParentService _parentService;
-        private readonly JarService _jarService;
-        private readonly ParentDashboardService _dashboardService;
+        private readonly IParentService _parentService;
+        private readonly IJarService _jarService;
+        private readonly IParentDashboardService _dashboardService;
         private readonly ICurrentUserService _currentUser;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
         public ParentController(
-            ParentService parentService,
-            JarService jarService,
-            ParentDashboardService dashboardService,
+            IParentService parentService,
+            IJarService jarService,
+            IParentDashboardService dashboardService,
             ICurrentUserService currentUser,
             IStringLocalizer<SharedResource> localizer)
         {

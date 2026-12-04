@@ -24,7 +24,7 @@ FinnyApp.BLL (application and business services)
 FinnyApp.DAL (entities, EF Core context, configurations and migrations)
 ```
 
-`Program.cs` is the composition root: it configures the database and dependency injection. HTTP-specific services such as `ICurrentUserService` live in the Web tier; business services access persistence through the DAL project. Keep controller actions focused on request validation, calling business services and selecting a response.
+`Program.cs` is the composition root: it configures the database and dependency injection. Web controllers depend on service interfaces from `FinnyApp.BLL.Services.Interfaces`, and each interface is registered with its implementation. HTTP-specific services such as `ICurrentUserService` live in the Web tier; business services use the DAL project for persistence. Keep controller actions focused on request validation, calling business services and selecting a response.
 
 ### Core Domain Entities (`FinnyApp.DAL`)
 
@@ -39,31 +39,28 @@ FinnyApp.DAL (entities, EF Core context, configurations and migrations)
 ## Project Folder Structure
 
 ```text
-finny-final/
+FinnyApp/
 ├── FinnyApp.slnx
 ├── README.md
-├── INTEGRATION_REPORT.md
 ├── src/
 │   ├── FinnyApp.DAL/
 │   │   ├── Database/
-│   │   │   ├── DContext.cs
-│   │   │   └── Configurations/
-│   │   ├── Entities/
-│   │   └── Migrations/
+│   │   │   ├── Configurations/
+│   │   │   └── Migrations/
+│   │   └── Entities/
 │   ├── FinnyApp.BLL/
 │   │   ├── Models/
 │   │   └── Services/
+│   │       └── Interfaces/
 │   └── FinnyApp.Web/
 │       ├── Controllers/Pages/
 │       ├── Models/ModelViews/
 │       ├── Services/
 │       ├── Views/
 │       ├── wwwroot/
-│       ├── appsettings.json
 │       └── Program.cs
 └── tests/
     └── FinnyApp.Tests/
-        └── WorkflowTests.cs
 ```
 
 ## Database Configuration & Migrations

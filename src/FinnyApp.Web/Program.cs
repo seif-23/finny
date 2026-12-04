@@ -1,7 +1,5 @@
 using FinnyApp.BLL.Services;
 using FinnyApp.BLL.Services.Interfaces;
-using FinnyApp.DAL.Repositories.Classes;
-using FinnyApp.DAL.Repositories.Interfaces;
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Entities;
 using FinnyApp.Web;
@@ -30,13 +28,13 @@ builder.Services.AddDbContext<DContext>(options =>
 
 builder.Services.AddScoped<IPasswordHasher<Parent>, PasswordHasher<Parent>>();
 builder.Services.AddScoped<IPasswordHasher<Child>, PasswordHasher<Child>>();
-builder.Services.AddScoped<AuthService>();
-builder.Services.AddScoped<ParentService>();
-builder.Services.AddScoped<ChildService>();
-builder.Services.AddScoped<JarService>();
-builder.Services.AddScoped<SandboxService>();
-builder.Services.AddScoped<GamificationService>();
-builder.Services.AddScoped<ParentDashboardService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IParentService, ParentService>();
+builder.Services.AddScoped<IChildService, ChildService>();
+builder.Services.AddScoped<IJarService, JarService>();
+builder.Services.AddScoped<ISandboxService, SandboxService>();
+builder.Services.AddScoped<IGamificationService, GamificationService>();
+builder.Services.AddScoped<IParentDashboardService, ParentDashboardService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHostedService<SandboxPriceBackgroundService>();

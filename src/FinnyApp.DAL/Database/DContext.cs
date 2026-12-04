@@ -39,8 +39,23 @@ namespace FinnyApp.DAL.Database
             modelBuilder.Entity<ChildBadge>()
                 .HasIndex(badge => new { badge.ChildID, badge.Code })
                 .IsUnique();
+            modelBuilder.Entity<Asset>()
+                .Property(asset => asset.Price)
+                .HasPrecision(18, 2);
+            modelBuilder.Entity<Asset>()
+                .Property(asset => asset.RiskLevel)
+                .HasPrecision(18, 2);
+            modelBuilder.Entity<AssetPriceHistory>()
+                .Property(history => history.Price)
+                .HasPrecision(18, 2);
             modelBuilder.Entity<AssetPriceHistory>()
                 .HasIndex(history => new { history.AssetID, history.RecordedAt });
+            modelBuilder.Entity<Holding>()
+                .Property(holding => holding.Quantity)
+                .HasPrecision(18, 4);
+            modelBuilder.Entity<Holding>()
+                .Property(holding => holding.AverageCost)
+                .HasPrecision(18, 4);
             modelBuilder.Entity<Holding>()
                 .HasIndex(holding => new { holding.ChildID, holding.AssetID })
                 .IsUnique();

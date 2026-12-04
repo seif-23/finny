@@ -1,7 +1,6 @@
 using FinnyApp.BLL.Services;
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Entities;
-using FinnyApp.DAL.Repositories.Classes;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -16,7 +15,7 @@ public class JarAndDashboardTests : IAsyncLifetime
     private ParentService _parentService = null!;
     private ChildService _childService = null!;
     private JarService _jarService = null!;
-    private DashboardService _dashboardService = null!;
+    private ParentDashboardService _dashboardService = null!;
 
     // Runs before every test: creates a new empty database.
     public async Task InitializeAsync()
@@ -30,10 +29,10 @@ public class JarAndDashboardTests : IAsyncLifetime
 
         var childHasher = new PasswordHasher<Child>();
         _authService = new AuthService(_context, new PasswordHasher<Parent>(), childHasher);
-        _parentService = new ParentService(_context, childHasher);
+        _jarService = new JarService(_context);
+        _parentService = new ParentService(_context, childHasher, _jarService, new GamificationService(_context));
         _childService = new ChildService(_context);
-        _jarService = new JarService(new JarRepository(_context));
-        _dashboardService = new DashboardService(new DashboardRepository(_context), _jarService);
+        _dashboardService = new ParentDashboardService(_context, _jarService);
     }
 
     // Runs after every test: deletes that database.
@@ -55,7 +54,7 @@ public class JarAndDashboardTests : IAsyncLifetime
     {
         var (_, child) = await CreateFamilyAsync();
 
-        var jars = await _jarService.GetChildJarsAsync(child.ID);
+        var jars = await _jarService.GetJarsAsync(child.ID);
 
         Assert.Equal(4, jars.Count);
         Assert.Equal(new[] { 40, 30, 10, 20 }, jars.Select(j => j.Percentage));
@@ -69,8 +68,8 @@ public class JarAndDashboardTests : IAsyncLifetime
         _context.JarTable.RemoveRange(_context.JarTable);
         await _context.SaveChangesAsync();
 
-        await _jarService.GetChildJarsAsync(child.ID);
-        var jars = await _jarService.GetChildJarsAsync(child.ID);
+        await _jarService.GetJarsAsync(child.ID);
+        var jars = await _jarService.GetJarsAsync(child.ID);
 
         Assert.Equal(4, jars.Count);
     }
@@ -84,10 +83,12 @@ public class JarAndDashboardTests : IAsyncLifetime
         await _childService.MarkTaskDoneAsync(child.ID, progress.ID);
         Assert.True((await _parentService.ApproveTaskAsync(parent.ID, progress.ID)).Succeeded);
 
-        var stats = (await _dashboardService.GetParentDashboardAsync(parent.ID)).Single();
+        var stats = (await _dashboardService.GetChildrenAsync(parent.ID)).Single();
+        var weeklyTotals = await _dashboardService.GetWeeklyTotalsAsync(parent.ID);
 
-        Assert.Equal(1, stats.TasksApprovedThisWeek);
-        Assert.Equal(30, stats.FinniesEarnedThisWeek);
+        Assert.Equal(1, stats.ApprovedTasksThisWeek);
+        Assert.Equal(1, weeklyTotals.ApprovedTasks);
+        Assert.Equal(30, weeklyTotals.FinniesEarned);
         Assert.Equal(4, stats.Jars.Count);
     }
 }

@@ -1,11 +1,12 @@
 using FinnyApp.BLL.Models;
+using FinnyApp.BLL.Services.Interfaces;
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinnyApp.BLL.Services
 {
-    public class ChildService
+    public class ChildService : IChildService
     {
         private readonly DContext _context;
 

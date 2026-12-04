@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using FinnyApp.BLL.Services;
+using FinnyApp.BLL.Services.Interfaces;
 using FinnyApp.DAL.Entities;
 using FinnyApp.Web;
 using FinnyApp.Web.Models.ModelViews;
@@ -12,10 +12,10 @@ namespace FinnyApp.Web.Controllers.Pages
 {
     public class GlobalController : Controller
     {
-        private readonly AuthService _authService;
+        private readonly IAuthService _authService;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public GlobalController(AuthService authService, IStringLocalizer<SharedResource> localizer)
+        public GlobalController(IAuthService authService, IStringLocalizer<SharedResource> localizer)
         {
             _authService = authService;
             _localizer = localizer;

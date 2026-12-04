@@ -1,6 +1,7 @@
 
 using System.Text.RegularExpressions;
 using FinnyApp.BLL.Models;
+using FinnyApp.BLL.Services.Interfaces;
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -8,15 +9,23 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FinnyApp.BLL.Services
 {
-    public partial class ParentService
+    public partial class ParentService : IParentService
     {
         private readonly DContext _context;
         private readonly IPasswordHasher<Child> _childHasher;
+        private readonly IJarService _jarService;
+        private readonly IGamificationService _gamificationService;
 
-        public ParentService(DContext context, IPasswordHasher<Child> childHasher)
+        public ParentService(
+            DContext context,
+            IPasswordHasher<Child> childHasher,
+            IJarService jarService,
+            IGamificationService gamificationService)
         {
             _context = context;
             _childHasher = childHasher;
+            _jarService = jarService;
+            _gamificationService = gamificationService;
         }
 
         [GeneratedRegex(@"^\d{4}$")]
@@ -275,9 +284,9 @@ namespace FinnyApp.BLL.Services
                 return ServiceResult.Fail("Child account was not found.");
             }
 
-            await new JarService(_context).DistributeAsync(submission.ChildID, submission.RewardAmount);
+            await _jarService.DistributeAsync(submission.ChildID, submission.RewardAmount);
             await UpdateGoalProgressAsync(parentId, submission.ChildID);
-            await new GamificationService(_context).AwardApprovedTaskAsync(submission.ChildID, reviewedAt);
+            await _gamificationService.AwardApprovedTaskAsync(submission.ChildID, reviewedAt);
 
             _context.FinniesTransactionTable.Add(new FinniesTransaction
             {
@@ -557,39 +566,6 @@ namespace FinnyApp.BLL.Services
                     progress.TasksProgress++;
                 }
             }
-        }
-        public async Task<List<ChildGoalProgress>> GetParentGoalProgressAsync(int parentId)
-        {
-            return await _context.ChildGoalProgressTable
-                .Include(p => p.Child)
-                .Include(p => p.Goal)
-                .Where(p => p.Goal.ParentID == parentId)
-                .ToListAsync();
-        }
-
-        public async Task<List<FinniesTransaction>> GetParentTransactionsAsync(int parentId)
-        {
-            return await _context.FinniesTransactionTable
-                .Include(t => t.Child)
-                .Where(t => t.Child.ParentID == parentId)
-                .OrderByDescending(t => t.CreatedAt)
-                .Take(10)
-                .ToListAsync();
-        }
-
-        public async Task<Dictionary<int, int>> GetParentTotalEarnedByChildAsync(int parentId)
-        {
-            return await _context.FinniesTransactionTable
-                .Where(t => t.Child.ParentID == parentId && t.Amount > 0)
-                .GroupBy(t => t.ChildID)
-                .Select(g => new
-                {
-                    ChildId = g.Key,
-                    TotalEarned = g.Sum(t => t.Amount)
-                })
-                .ToDictionaryAsync(
-                    x => x.ChildId,
-                    x => x.TotalEarned);
         }
     }
 }

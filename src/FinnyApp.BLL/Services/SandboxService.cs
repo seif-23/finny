@@ -1,17 +1,20 @@
 using FinnyApp.BLL.Models;
+using FinnyApp.BLL.Services.Interfaces;
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinnyApp.BLL.Services
 {
-    public class SandboxService
+    public class SandboxService : ISandboxService
     {
         private readonly DContext _context;
+        private readonly IJarService _jarService;
 
-        public SandboxService(DContext context)
+        public SandboxService(DContext context, IJarService jarService)
         {
             _context = context;
+            _jarService = jarService;
         }
 
         public async Task<List<Asset>> GetAssetsAsync()
@@ -55,7 +58,7 @@ namespace FinnyApp.BLL.Services
             return (value, value - cost);
         }
 
-        public async Task EnsureAssetsAsync()
+        private async Task EnsureAssetsAsync()
         {
             if (await _context.AssetTable.AnyAsync())
             {
@@ -86,8 +89,7 @@ namespace FinnyApp.BLL.Services
                 return ServiceResult.Fail("Child or asset was not found.");
             }
 
-            var jarService = new JarService(_context);
-            await jarService.EnsureJarsAsync(childId);
+            await _jarService.EnsureJarsAsync(childId);
             await _context.SaveChangesAsync();
 
             var investJar = await _context.JarTable
@@ -180,8 +182,6 @@ namespace FinnyApp.BLL.Services
                 .Where(item => item.ID == holding.ID && item.Quantity == 0)
                 .ExecuteDeleteAsync();
 
-            await transaction.CommitAsync();
-            return ServiceResult.Success();
             await transaction.CommitAsync();
             return ServiceResult.Success();
         }

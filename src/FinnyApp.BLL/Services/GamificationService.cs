@@ -1,10 +1,11 @@
+using FinnyApp.BLL.Services.Interfaces;
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinnyApp.BLL.Services;
 
-public class GamificationService
+public class GamificationService : IGamificationService
 {
     private const int ExperiencePerApprovedTask = 10;
     private readonly DContext _context;

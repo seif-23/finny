@@ -29,7 +29,8 @@ public class WorkflowTests : IAsyncLifetime
         _parentHasher = new PasswordHasher<Parent>();
         _childHasher = new PasswordHasher<Child>();
         _authService = new AuthService(_context, _parentHasher, _childHasher);
-        _parentService = new ParentService(_context, _childHasher);
+        var jarService = new JarService(_context);
+        _parentService = new ParentService(_context, _childHasher, jarService, new GamificationService(_context));
         _childService = new ChildService(_context);
     }
 
@@ -159,14 +160,14 @@ public class WorkflowTests : IAsyncLifetime
         var t1 = Task.Run(async () =>
         {
             await using var ctx = NewCtx();
-            var svc = new ParentService(ctx, _childHasher);
+            var svc = new ParentService(ctx, _childHasher, new JarService(ctx), new GamificationService(ctx));
             barrier.SignalAndWait();
             return await svc.ApproveTaskAsync(p1.ID, progress.ID);
         });
         var t2 = Task.Run(async () =>
         {
             await using var ctx = NewCtx();
-            var svc = new ParentService(ctx, _childHasher);
+            var svc = new ParentService(ctx, _childHasher, new JarService(ctx), new GamificationService(ctx));
             barrier.SignalAndWait();
             return await svc.ApproveTaskAsync(p1.ID, progress.ID);
         });
@@ -253,7 +254,7 @@ public class WorkflowTests : IAsyncLifetime
         investJar.Balance = 100;
         await _context.SaveChangesAsync();
 
-        var sandbox = new SandboxService(_context);
+        var sandbox = new SandboxService(_context, jarService);
         var asset = (await sandbox.GetAssetsAsync()).First();
 
         Assert.True((await sandbox.BuyAsync(child.ID, asset.ID, 1m)).Succeeded);

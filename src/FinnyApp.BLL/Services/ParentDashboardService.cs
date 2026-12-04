@@ -1,17 +1,20 @@
 using FinnyApp.BLL.Models;
+using FinnyApp.BLL.Services.Interfaces;
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinnyApp.BLL.Services;
 
-public class ParentDashboardService
+public class ParentDashboardService : IParentDashboardService
 {
     private readonly DContext _context;
+    private readonly IJarService _jarService;
 
-    public ParentDashboardService(DContext context)
+    public ParentDashboardService(DContext context, IJarService jarService)
     {
         _context = context;
+        _jarService = jarService;
     }
 
     public async Task<IReadOnlyList<ChildDashboardSummary>> GetChildrenAsync(int parentId)
@@ -25,12 +28,9 @@ public class ParentDashboardService
 
         foreach (var child in children)
         {
-            await new JarService(_context).GetJarsAsync(child.ID);
-            var jars = await _context.JarTable
-                .Where(jar => jar.ChildID == child.ID)
-                .OrderBy(jar => jar.Type)
+            var jars = (await _jarService.GetJarsAsync(child.ID))
                 .Select(jar => new JarSummary(jar.Type.ToString(), jar.Balance, jar.Percentage))
-                .ToListAsync();
+                .ToList();
             var goals = await _context.ChildGoalProgressTable
                 .Where(progress => progress.ChildID == child.ID)
                 .Select(progress => new GoalSummary(progress.Goal.Title, progress.TasksProgress, progress.Goal.TaskAmountToFinish))

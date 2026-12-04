@@ -1,4 +1,4 @@
-using FinnyApp.BLL.Services;
+using FinnyApp.BLL.Services.Interfaces;
 using FinnyApp.DAL.Entities;
 using FinnyApp.Web;
 using FinnyApp.Web.Models.ModelViews;
@@ -12,18 +12,18 @@ namespace FinnyApp.Web.Controllers.Pages
     [Authorize(AuthenticationSchemes = "FinnyChildCookie", Roles = "Child")]
     public class ChildController : Controller
     {
-        private readonly ChildService _childService;
-        private readonly JarService _jarService;
-        private readonly SandboxService _sandboxService;
-        private readonly GamificationService _gamificationService;
+        private readonly IChildService _childService;
+        private readonly IJarService _jarService;
+        private readonly ISandboxService _sandboxService;
+        private readonly IGamificationService _gamificationService;
         private readonly ICurrentUserService _currentUser;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
         public ChildController(
-            ChildService childService,
-            JarService jarService,
-            SandboxService sandboxService,
-            GamificationService gamificationService,
+            IChildService childService,
+            IJarService jarService,
+            ISandboxService sandboxService,
+            IGamificationService gamificationService,
             ICurrentUserService currentUser,
             IStringLocalizer<SharedResource> localizer)
         {
