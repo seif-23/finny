@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace FinnyApp.Web.ModelViews
+namespace FinnyApp.Web.ViewModels.Auth
 {
     public class ChildLoginViewModel
     {
@@ -9,7 +9,7 @@ namespace FinnyApp.Web.ModelViews
         public string ParentEmail { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "PIN is required.")]
-        [RegularExpression(@"^\d{4}$", ErrorMessage = "PIN must be exactly 4 digits.")]
+        [StringLength(4, MinimumLength = 4, ErrorMessage = "PIN must be exactly 4 characters.")]
         [DataType(DataType.Password)]
         public string PIN { get; set; } = string.Empty;
     }

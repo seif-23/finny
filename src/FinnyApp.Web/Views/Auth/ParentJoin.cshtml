@@ -1,7 +1,7 @@
 @{
     ViewData["Title"] = "Join Finny";
 }
-@model FinnyApp.Web.ModelViews.JoinViewModel
+@model FinnyApp.Web.ViewModels.Auth.ParentJoinViewModel
 
 <div class="auth">
     <aside class="auth-aside">
@@ -16,7 +16,7 @@
             <p class="lede">It takes under a minute.</p>
         </div>
 
-        <form class="form" asp-controller="Global" asp-action="Join" method="post">
+        <form class="form" asp-controller="Auth" asp-action="ParentJoin" method="post">
             <div asp-validation-summary="ModelOnly" class="field-error"></div>
 
             <div class="field">

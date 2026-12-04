@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using FinnyApp.BLL.Services;
 using FinnyApp.DAL.Database.Entities;
-using FinnyApp.Web.ModelViews;
+using FinnyApp.Web.ViewModels.Auth;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 
@@ -25,12 +25,12 @@ namespace FinnyApp.Web.Controllers
         [HttpGet]
         public IActionResult Join()
         {
-            return View(new JoinViewModel());
+            return View(new ParentJoinViewModel());
         }
 
         [Route("/Join")]
         [HttpPost]
-        public async Task<IActionResult> Join(JoinViewModel model)
+        public async Task<IActionResult> Join(ParentJoinViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -39,75 +39,8 @@ namespace FinnyApp.Web.Controllers
             return RedirectToAction("Admin", "Parent");
         }
 
-        [Route("/Login")]
-        [HttpGet]
-        public IActionResult Login(string? returnUrl = null)
-        {
-            ViewBag.ReturnUrl = returnUrl;
-            return View(new LoginViewModel());
-        }
 
-        [Route("/Login")]
-        [HttpPost]
-        public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
-        {
-            if (!ModelState.IsValid)
-            {
-                ViewBag.ReturnUrl = returnUrl;
-                return View(model);
-            }
 
-            var parent = await _authService.AuthenticateParentAsync(model.Email, model.Password);
-            if (parent == null)
-            {
-                ViewBag.ReturnUrl = returnUrl;
-                return View(model);
-            }
-
-            await SignInParentAsync(parent);
-
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-            {
-                return Redirect(returnUrl);
-            }
-
-            return RedirectToAction("Admin", "Parent");
-        }
-
-        [Route("/ChildLogin")]
-        [HttpGet]
-        public IActionResult ChildLogin(string? returnUrl = null)
-        {
-            ViewBag.ReturnUrl = returnUrl;
-            return View(new ChildLoginViewModel());
-        }
-
-        [Route("/ChildLogin")]
-        [HttpPost]
-        public async Task<IActionResult> ChildLogin(ChildLoginViewModel model, string? returnUrl = null)
-        {
-            if (!ModelState.IsValid)
-            {
-                ViewBag.ReturnUrl = returnUrl;
-                return View(model);
-            }
-
-            var child = await _authService.AuthenticateChildAsync(model.ParentEmail, model.PIN);
-            if (child == null)
-            {
-                ViewBag.ReturnUrl = returnUrl;
-                return View(model);
-            }
-
-            await SignInChildAsync(child);
-
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-            {
-                return Redirect(returnUrl);
-            }
-
-            return RedirectToAction("Me", "Child");
-        }
 
         [Route("/Logout")]
         [HttpPost]

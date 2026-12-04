@@ -1,7 +1,7 @@
 @{
     ViewData["Title"] = "Parent log in";
 }
-@model FinnyApp.Web.ModelViews.LoginViewModel
+@model FinnyApp.Web.ViewModels.Auth.ParentLoginViewModel
 
 <div class="auth">
     <aside class="auth-aside">
@@ -16,7 +16,7 @@
             <p class="lede">Enter your email and password to continue.</p>
         </div>
 
-        <form class="form" asp-controller="Global" asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post">
+        <form class="form" asp-controller="Auth" asp-action="ParentLogin" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post">
             <div asp-validation-summary="ModelOnly" class="field-error"></div>
 
             <div class="field">

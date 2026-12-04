@@ -3,109 +3,58 @@ using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Database.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using FinnyApp.BLL.Interfaces;
 
 namespace FinnyApp.BLL.Services
 {
-    public class AuthService
+    public class AuthService: IAuthService
     {
         private readonly DataContext _context;
         private readonly IPasswordHasher<Parent> _parentHasher;
-        private readonly IPasswordHasher<Child> _childHasher;
 
-        public AuthService(
-            DataContext context,
-            IPasswordHasher<Parent> parentHasher,
-            IPasswordHasher<Child> childHasher)
+        public AuthService(DataContext context, IPasswordHasher<Parent> parentHasher)
         {
             _context = context;
             _parentHasher = parentHasher;
-            _childHasher = childHasher;
         }
 
-        public async Task RegisterParentAsync(string name, string email, string password)
+        public async Task<Parent> ParentJoin(string name, string email, string password)
         {
-            var normalizedEmail = email.Trim().ToLowerInvariant();
-            var trimmedName = name.Trim();
-
-            var exists = await _context.ParentTable
-                .AnyAsync(p => p.Email.ToLower() == normalizedEmail);
-
-            if (exists)
-            {
-            }
-
             var parent = new Parent
             {
-                Name = trimmedName,
-                Email = normalizedEmail,
+                Name = name,
+                Email = email,
                 Password = string.Empty
             };
-
             parent.Password = _parentHasher.HashPassword(parent, password);
-
             _context.ParentTable.Add(parent);
             await _context.SaveChangesAsync();
+            return parent;
         }
 
-        public async Task<Parent?> AuthenticateParentAsync(string email, string password)
+        public async Task<Parent> ParentLogin(string email, string password)
         {
-            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
-            {
-                return null;
-            }
-
-            var normalizedEmail = email.Trim().ToLowerInvariant();
-            var parent = await _context.ParentTable
-                .FirstOrDefaultAsync(p => p.Email.ToLower() == normalizedEmail);
-
+            var parent = await _context.ParentTable.FirstOrDefaultAsync(p => p.Email == email && p.Password == password);
             if (parent == null)
             {
-                return null;
+                throw new UnauthorizedAccessException("Invalid email or password.");
             }
-
-            var verification = _parentHasher.VerifyHashedPassword(parent, parent.Password, password);
-            return verification != PasswordVerificationResult.Failed ? parent : null;
+            var hash = _parentHasher.HashPassword(parent, password);
+            if (hash != parent.Password)
+            {
+                throw new UnauthorizedAccessException("Invalid email or password.");
+            }
+            return parent;
         }
 
-        public async Task<Child?> AuthenticateChildAsync(string parentEmail, string pin)
+        public async Task<Child> ChildLogin(string parentEmail, string pin)
         {
-            if (string.IsNullOrWhiteSpace(parentEmail) || string.IsNullOrWhiteSpace(pin))
+            var child = await _context.ChildTable.FirstOrDefaultAsync(c => c.Parent.Email == parentEmail && c.PIN == pin);
+            if (child == null)
             {
-                return null;
+                throw new UnauthorizedAccessException("Invalid parent email or PIN.");
             }
-
-            var normalizedEmail = parentEmail.Trim().ToLowerInvariant();
-            var parent = await _context.ParentTable
-                .FirstOrDefaultAsync(p => p.Email.ToLower() == normalizedEmail);
-
-            if (parent == null)
-            {
-                return null;
-            }
-
-            var children = await _context.ChildTable
-                .Where(c => c.ParentID == parent.ID)
-                .ToListAsync();
-
-            Child? matchingChild = null;
-
-            foreach (var child in children)
-            {
-                var verification = _childHasher.VerifyHashedPassword(child, child.PIN, pin);
-                if (verification == PasswordVerificationResult.Failed)
-                {
-                    continue;
-                }
-
-                if (matchingChild != null)
-                {
-                    return null;
-                }
-
-                matchingChild = child;
-            }
-
-            return matchingChild;
+            return child;
         }
     }
 }

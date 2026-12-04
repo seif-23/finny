@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace FinnyApp.Web.ModelViews
+namespace FinnyApp.Web.ViewModels.Auth
 {
-    public class LoginViewModel
+    public class ParentLoginViewModel
     {
         [Required(ErrorMessage = "Email is required.")]
         [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
