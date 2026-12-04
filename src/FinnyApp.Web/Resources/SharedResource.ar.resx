@@ -362,4 +362,7 @@
   <data name="Please select a destination jar." xml:space="preserve"><value>يرجى اختيار حصالة الوجهة.</value></data>
   <data name="Please select a child." xml:space="preserve"><value>يرجى اختيار طفل.</value></data>
   <data name="Transfer amount must be at least 1." xml:space="preserve"><value>يجب ألا تقل كمية التحويل عن 1.</value></data>
+  <data name="Select at least one child." xml:space="preserve"><value>اختر طفلاً واحداً على الأقل.</value></data>
+  <data name="Please select at least one child." xml:space="preserve"><value>يرجى اختيار طفل واحد على الأقل.</value></data>
+  <data name="One or more selected children do not belong to your family." xml:space="preserve"><value>طفل واحد أو أكثر من الأطفال المحددين لا ينتمي إلى عائلتك.</value></data>
 </root>

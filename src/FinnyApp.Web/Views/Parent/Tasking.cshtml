@@ -31,14 +31,16 @@
             </div>
 
             <div class="field">
-                <label for="ChildId">@L["AssignToChild"]</label>
-                <select class="input" id="ChildId" name="ChildId" required>
-                    <option value="">@L["SelectChild"]</option>
+                <label>@L["AssignToChild"]</label>
+                <div class="child-checks">
                     @foreach (var child in children)
                     {
-                        <option value="@child.ID">@child.Name</option>
+                        <label class="child-check">
+                            <input type="checkbox" name="ChildIds" value="@child.ID" />
+                            <span>@child.Name</span>
+                        </label>
                     }
-                </select>
+                </div>
             </div>
 
             <div class="field">

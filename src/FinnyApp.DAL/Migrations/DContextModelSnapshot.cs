@@ -225,7 +225,8 @@ namespace FinnyApp.DAL.Migrations
 
                     b.HasIndex("ChildID");
 
-                    b.HasIndex("TaskID");
+                    b.HasIndex("TaskID", "ChildID")
+                        .IsUnique();
 
                     b.ToTable("ChildTaskProgressTable");
                 });

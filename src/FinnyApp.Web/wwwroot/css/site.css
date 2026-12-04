@@ -533,3 +533,8 @@ html[lang="ar"] .task-title {
 [dir="rtl"] .input-pin {
     text-align: center;
 }
+
+/* Multi-child task assignment (checkbox group) */
+.child-checks { display: flex; flex-wrap: wrap; gap: .5rem .75rem; }
+.child-check { display: inline-flex; align-items: center; gap: .5rem; font-weight: normal; cursor: pointer; }
+.child-check input[type="checkbox"] { width: auto; margin: 0; }

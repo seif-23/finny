@@ -1,11 +1,12 @@
 using FinnyApp.BLL.Models;
+using FinnyApp.BLL.Services.Interfaces;
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinnyApp.BLL.Services
 {
-    public class JarService
+    public class JarService : IJarService
     {
         private readonly DContext _context;
 
@@ -13,6 +14,10 @@ namespace FinnyApp.BLL.Services
         {
             _context = context;
         }
+
+        // Satisfies IJarService (used by DashboardService); main's GetJarsAsync already
+        // creates the 4 default jars once if the child has none.
+        public Task<List<Jar>> GetChildJarsAsync(int childId) => GetJarsAsync(childId);
 
         public async Task<List<Jar>> GetJarsAsync(int childId)
         {
