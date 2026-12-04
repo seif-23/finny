@@ -1,10 +1,7 @@
-@model IEnumerable<FinnyApp.DAL.Entities.ChildTaskProgress>
-@using FinnyApp.DAL.Entities
+@model IEnumerable<FinnyApp.DAL.Database.Entities.ChildTaskProgress>
 
 @{
     ViewData["Title"] = "Tasks";
-    var children = ViewBag.Children as IEnumerable<Child> ?? Enumerable.Empty<Child>();
-    var pendingApprovals = ViewBag.PendingApprovals as IEnumerable<ChildTaskProgress> ?? Enumerable.Empty<ChildTaskProgress>();
 }
 
 <header class="page-head">
@@ -17,7 +14,7 @@
 <section class="card task-create-card">
     <h2>Create a task</h2>
 
-    @if (children.Any())
+    @if (true)
     {
         <form class="form" asp-controller="Parent" asp-action="CreateTask" method="post">
             <div class="field">
@@ -33,13 +30,6 @@
             <div class="field">
                 <label>Assign to child</label>
                 <div class="child-checks">
-                    @foreach (var child in children)
-                    {
-                        <label class="child-check">
-                            <input type="checkbox" name="ChildIds" value="@child.ID" />
-                            <span>@child.Name</span>
-                        </label>
-                    }
                 </div>
             </div>
 
@@ -60,36 +50,7 @@
     }
 </section>
 
-@if (pendingApprovals.Any())
-{
-    <section class="section section-compact">
-        <h2>Approval inbox (@pendingApprovals.Count())</h2>
-        <div class="cards">
-            @foreach (var item in pendingApprovals)
-            {
-                <article class="card">
-                    <div class="jar-card-head">
-                        <h3>@item.Task.Title</h3>
-                        <span class="badge badge-done">Pending approval</span>
-                    </div>
-                    <p>@item.Task.Description</p>
-                    <p><strong>Child:</strong> @item.Child.Name</p>
-                    <p><strong>Reward:</strong> @item.Task.RewardAmount Finnies</p>
-                    <div class="card-actions">
-                        <form asp-controller="Parent" asp-action="ApproveTask" method="post">
-                            <input type="hidden" name="progressId" value="@item.ID" />
-                            <button type="submit" class="btn btn-primary btn-sm">Approve (+@item.Task.RewardAmount Finnies)</button>
-                        </form>
-                        <form asp-controller="Parent" asp-action="RejectTask" method="post">
-                            <input type="hidden" name="progressId" value="@item.ID" />
-                            <button type="submit" class="btn btn-sm">Reject</button>
-                        </form>
-                    </div>
-                </article>
-            }
-        </div>
-    </section>
-}
+
 
 <section class="section">
     <h2>Your tasks</h2>
@@ -99,25 +60,10 @@
         <div class="cards">
             @foreach (var progress in Model)
             {
-                var badgeClass = progress.Status switch
-                {
-                    TaskProgressStatus.Done => "badge badge-done",
-                    TaskProgressStatus.Approved => "badge badge-approved",
-                    TaskProgressStatus.Rejected => "badge badge-rejected",
-                    _ => "badge badge-assigned"
-                };
-                var statusText = progress.Status switch
-                {
-                    TaskProgressStatus.Done => "Pending approval",
-                    TaskProgressStatus.Approved => "Approved",
-                    TaskProgressStatus.Rejected => "Returned",
-                    _ => "Assigned"
-                };
-
                 <article class="card">
                     <div class="jar-card-head">
                         <h3>@progress.Task.Title</h3>
-                        <span class="@badgeClass">@statusText</span>
+                        <span></span>
                     </div>
                     <p>@progress.Task.Description</p>
                     <p><strong>Child:</strong> @progress.Child.Name</p>
@@ -142,17 +88,7 @@
                             <div class="field">
                                 <label>Assign to child</label>
                                 <select class="input" name="ChildId" required>
-                                    @foreach (var child in children)
-                                    {
-                                        if (child.ID == progress.ChildID)
-                                        {
-                                            <option value="@child.ID" selected>@child.Name</option>
-                                        }
-                                        else
-                                        {
-                                            <option value="@child.ID">@child.Name</option>
-                                        }
-                                    }
+                                   
                                 </select>
                             </div>
 

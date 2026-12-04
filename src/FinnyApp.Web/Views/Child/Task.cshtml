@@ -1,5 +1,5 @@
-@model IEnumerable<FinnyApp.DAL.Entities.ChildTaskProgress>
-@using FinnyApp.DAL.Entities
+@model IEnumerable<FinnyApp.DAL.Database.Entities.ChildTaskProgress>
+
 
 @{
     ViewData["Title"] = "My tasks";
@@ -9,65 +9,3 @@
     <h1>My tasks</h1>
     <p class="lede">Tasks from your parent. Finish them to earn Finnies.</p>
 </header>
-
-<partial name="_ChildTabs" />
-
-@if (Model != null && Model.Any())
-{
-    <div class="cards">
-        @foreach (var item in Model)
-        {
-            var badgeClass = item.Status switch
-            {
-                TaskProgressStatus.Done => "badge badge-done",
-                TaskProgressStatus.Approved => "badge badge-approved",
-                TaskProgressStatus.Rejected => "badge badge-rejected",
-                _ => "badge badge-assigned"
-            };
-            var statusText = item.Status switch
-            {
-                TaskProgressStatus.Done => "Pending approval",
-                TaskProgressStatus.Approved => "Approved",
-                TaskProgressStatus.Rejected => "Returned",
-                _ => "Assigned"
-            };
-
-            <article class="card">
-                <div class="jar-card-head">
-                    <h3>@item.Task.Title</h3>
-                    <span class="@badgeClass">@statusText</span>
-                </div>
-                <p>@item.Task.Description</p>
-                <p class="task-reward">+@item.Task.RewardAmount Finnies</p>
-
-                @if (item.Status == TaskProgressStatus.Assigned || item.Status == TaskProgressStatus.Rejected)
-                {
-                    if (item.Status == TaskProgressStatus.Rejected)
-                    {
-                        <p class="field-error task-status">Returned by parent. You can try again and mark as done.</p>
-                    }
-                    <form class="task-status" asp-controller="Child" asp-action="CompleteTask" method="post">
-                        <input type="hidden" name="progressId" value="@item.ID" />
-                        <button type="submit" class="btn btn-primary btn-sm">Mark as done</button>
-                    </form>
-                }
-                else if (item.Status == TaskProgressStatus.Done)
-                {
-                    <p class="hint task-status">Waiting for parent approval.</p>
-                }
-                else if (item.Status == TaskProgressStatus.Approved)
-                {
-                    <p class="notice task-status">Approved! Finnies added.</p>
-                }
-            </article>
-        }
-    </div>
-}
-else
-{
-    <div class="empty">
-        <svg aria-hidden="true"><use href="#coin" /></svg>
-        <h2>Your tasks will show up here</h2>
-        <p>When your parent sets tasks for you, they will be listed on this page.</p>
-    </div>
-}

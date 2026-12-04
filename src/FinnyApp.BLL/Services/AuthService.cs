@@ -32,7 +32,6 @@ namespace FinnyApp.BLL.Services
 
             if (exists)
             {
-                return ServiceResult<Parent>.Fail("This email is already registered.");
             }
 
             var parent = new Parent
@@ -46,8 +45,6 @@ namespace FinnyApp.BLL.Services
 
             _context.ParentTable.Add(parent);
             await _context.SaveChangesAsync();
-
-            return ServiceResult<Parent>.Success(parent);
         }
 
         public async Task<Parent?> AuthenticateParentAsync(string email, string password)

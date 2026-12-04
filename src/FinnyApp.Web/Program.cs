@@ -1,7 +1,6 @@
 using FinnyApp.BLL.Services;
 using FinnyApp.DAL.Database;
 using FinnyApp.Web;
-using FinnyApp.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -28,11 +27,9 @@ builder.Services.AddScoped<ChildService>();
 builder.Services.AddScoped<JarService>();
 builder.Services.AddScoped<IJarService>(sp => sp.GetRequiredService<JarService>());
 builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
-builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<SandboxService>();
 builder.Services.AddScoped<GamificationService>();
 builder.Services.AddScoped<ParentDashboardService>();
-builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHostedService<SandboxPriceBackgroundService>();
 

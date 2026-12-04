@@ -1,4 +1,4 @@
-@model FinnyApp.Web.Models.ModelViews.ChildDashboardViewModel
+@model FinnyApp.Web.ModelViews.ChildDashboardViewModel
 
 @{
     ViewData["Title"] = "My Finnies";
@@ -39,28 +39,28 @@
         <article class="jar-card">
             <div class="jar-card-head">
                 <h3>Save</h3>
-                <span class="badge badge-assigned">@Model.Jars.FirstOrDefault(jar => jar.Type == JarType.Save)?.Balance Finnies</span>
+                <span class="badge badge-assigned"> Finnies</span>
             </div>
             <p>Put coins aside for bigger goals.</p>
         </article>
         <article class="jar-card">
             <div class="jar-card-head">
                 <h3>Spend</h3>
-                <span class="badge badge-assigned">@Model.Jars.FirstOrDefault(jar => jar.Type == JarType.Spend)?.Balance Finnies</span>
+                <span class="badge badge-assigned"> Finnies</span>
             </div>
             <p>Use coins for small treats now.</p>
         </article>
         <article class="jar-card">
             <div class="jar-card-head">
                 <h3>Give</h3>
-                <span class="badge badge-assigned">@Model.Jars.FirstOrDefault(jar => jar.Type == JarType.Give)?.Balance Finnies</span>
+                <span class="badge badge-assigned"> Finnies</span>
             </div>
             <p>Share kindness with others.</p>
         </article>
         <article class="jar-card">
             <div class="jar-card-head">
                 <h3>Invest</h3>
-                <span class="badge badge-assigned">@Model.Jars.FirstOrDefault(jar => jar.Type == JarType.Invest)?.Balance Finnies</span>
+                <span class="badge badge-assigned"> Finnies</span>
             </div>
             <p>Grow your coins over time.</p>
         </article>

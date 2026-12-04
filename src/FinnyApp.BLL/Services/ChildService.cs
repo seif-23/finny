@@ -1,4 +1,3 @@
-using FinnyApp.BLL.Models;
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Database.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -30,26 +29,24 @@ namespace FinnyApp.BLL.Services
                 .ToListAsync();
         }
 
-        public async Task<ServiceResult> MarkTaskDoneAsync(int childId, int progressId)
+        public async Task MarkTaskDoneAsync(int childId, int progressId)
         {
             var progress = await _context.ChildTaskProgressTable
                 .FirstOrDefaultAsync(p => p.ID == progressId && p.ChildID == childId);
 
             if (progress == null)
             {
-                return ServiceResult.Fail("Task was not found.");
+                
             }
 
             if (progress.Status != TaskProgressStatus.Assigned && progress.Status != TaskProgressStatus.Rejected)
             {
-                return ServiceResult.Fail("This task cannot be marked as done in its current state.");
             }
 
             progress.Status = TaskProgressStatus.Done;
             progress.CompletedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
-            return ServiceResult.Success();
         }
 
         public async Task<List<ChildGoalProgress>> GetFamilyGoalsAsync(int childId)
@@ -108,7 +105,7 @@ namespace FinnyApp.BLL.Services
             .OrderByDescending(selection => selection.ID)
             .ToListAsync();
 
-        public async Task<ServiceResult> RedeemRewardAsync(int childId, int rewardId)
+        public async Task RedeemRewardAsync(int childId, int rewardId)
         {
             await using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -117,7 +114,6 @@ namespace FinnyApp.BLL.Services
             if (child == null)
             {
                 await transaction.RollbackAsync();
-                return ServiceResult.Fail("Child account was not found.");
             }
 
             var reward = await _context.RewardTable
@@ -125,13 +121,11 @@ namespace FinnyApp.BLL.Services
             if (reward == null)
             {
                 await transaction.RollbackAsync();
-                return ServiceResult.Fail("Reward was not found.");
             }
 
             if (child.Finnies < reward.FinniesCost)
             {
                 await transaction.RollbackAsync();
-                return ServiceResult.Fail("Not enough Finnies to redeem this reward.");
             }
 
             child.Finnies -= reward.FinniesCost;
@@ -156,7 +150,6 @@ namespace FinnyApp.BLL.Services
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
-            return ServiceResult.Success();
         }
 
         public async Task<List<FinniesTransaction>> GetChildTransactionsAsync(int childId)

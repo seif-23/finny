@@ -1,4 +1,4 @@
-@model FinnyApp.Web.Models.ModelViews.JarTransferViewModel
+@model FinnyApp.Web.ModelViews.JarTransferViewModel
 @{
     ViewData["Title"] = "Transfer Finnies";
 }
@@ -23,19 +23,11 @@
         <div class="field">
             <label asp-for="Source">From</label>
             <select class="input" asp-for="Source">
-                @foreach (var jarType in Enum.GetValues<JarType>())
-                {
-                    <option value="@jarType">@jarType</option>
-                }
             </select>
         </div>
         <div class="field">
             <label asp-for="Destination">To</label>
             <select class="input" asp-for="Destination">
-                @foreach (var jarType in Enum.GetValues<JarType>())
-                {
-                    <option value="@jarType">@jarType</option>
-                }
             </select>
         </div>
         <div class="field"><label asp-for="Amount">Amount</label><input class="input" asp-for="Amount" type="number" min="1" required /><span asp-validation-for="Amount" class="field-error"></span></div>

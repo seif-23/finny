@@ -1,4 +1,4 @@
-using FinnyApp.BLL.Models;
+
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Database.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -70,11 +70,10 @@ namespace FinnyApp.BLL.Services
                 new Asset { Symbol = "VENT", Name = "Venture Fund", Price = 30m, RiskLevel = 5m });
         }
 
-        public async Task<ServiceResult> BuyAsync(int childId, int assetId, decimal quantity)
+        public async Task BuyAsync(int childId, int assetId, decimal quantity)
         {
             if (quantity <= 0)
             {
-                return ServiceResult.Fail("Quantity must be greater than zero.");
             }
 
             await using var transaction = await _context.Database.BeginTransactionAsync();
@@ -83,7 +82,6 @@ namespace FinnyApp.BLL.Services
             if (child == null || asset == null)
             {
                 await transaction.RollbackAsync();
-                return ServiceResult.Fail("Child or asset was not found.");
             }
 
             var jarService = new JarService(_context);
@@ -98,7 +96,6 @@ namespace FinnyApp.BLL.Services
             if (investJar == null)
             {
                 await transaction.RollbackAsync();
-                return ServiceResult.Fail("Invest jar was not found.");
             }
 
             var debitedRows = await _context.JarTable
@@ -107,7 +104,6 @@ namespace FinnyApp.BLL.Services
             if (debitedRows == 0)
             {
                 await transaction.RollbackAsync();
-                return ServiceResult.Fail("The Invest jar does not have enough Finnies.");
             }
 
             var holding = await _context.HoldingTable
@@ -134,14 +130,12 @@ namespace FinnyApp.BLL.Services
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
-            return ServiceResult.Success();
         }
 
-        public async Task<ServiceResult> SellAsync(int childId, int assetId, decimal quantity)
+        public async Task SellAsync(int childId, int assetId, decimal quantity)
         {
             if (quantity <= 0)
             {
-                return ServiceResult.Fail("Quantity must be greater than zero.");
             }
 
             await using var transaction = await _context.Database.BeginTransactionAsync();
@@ -152,7 +146,6 @@ namespace FinnyApp.BLL.Services
             if (holding == null)
             {
                 await transaction.RollbackAsync();
-                return ServiceResult.Fail("Not enough holdings to sell.");
             }
 
             var investJar = await _context.JarTable
@@ -160,7 +153,6 @@ namespace FinnyApp.BLL.Services
             if (investJar == null)
             {
                 await transaction.RollbackAsync();
-                return ServiceResult.Fail("Invest jar was not found.");
             }
 
             var soldRows = await _context.HoldingTable
@@ -169,7 +161,6 @@ namespace FinnyApp.BLL.Services
             if (soldRows == 0)
             {
                 await transaction.RollbackAsync();
-                return ServiceResult.Fail("Not enough holdings to sell.");
             }
 
             var proceeds = (int)decimal.Floor(holding.Asset.Price * quantity);
@@ -181,9 +172,6 @@ namespace FinnyApp.BLL.Services
                 .ExecuteDeleteAsync();
 
             await transaction.CommitAsync();
-            return ServiceResult.Success();
-            await transaction.CommitAsync();
-            return ServiceResult.Success();
         }
 
         public async Task<List<Holding>> GetHoldingsAsync(int childId)

@@ -36,14 +36,6 @@ namespace FinnyApp.Web.Controllers
             {
                 return View(model);
             }
-
-            var result = await _authService.RegisterParentAsync(model.Name, model.Email, model.Password);
-            if (!result.Succeeded || result.Data == null)
-            {
-                return View(model);
-            }
-
-            await SignInParentAsync(result.Data);
             return RedirectToAction("Admin", "Parent");
         }
 
