@@ -6,12 +6,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FinnyApp.Web.Controllers
 {
-    [Authorize(AuthenticationSchemes = "FinnyParentCookie", Roles = "Parent")]
+    // [Authorize(AuthenticationSchemes = "FinnyParentCookie", Roles = "Parent")]
     public class ParentController : Controller
     {
         private readonly ParentService _parentService;
-        private readonly JarService _jarService;
-        private readonly ParentDashboardService _dashboardService;
 
         public ParentController(
             ParentService parentService,
@@ -19,10 +17,14 @@ namespace FinnyApp.Web.Controllers
             ParentDashboardService dashboardService)
         {
             _parentService = parentService;
-            _jarService = jarService;
-            _dashboardService = dashboardService;
         }
 
+
+        [HttpGet("/parent")]
+        public IActionResult Dashboard()
+        {
+            return View();
+        }
 
         [Route("/Admin")]
         [HttpGet]
@@ -150,12 +152,6 @@ namespace FinnyApp.Web.Controllers
         public async Task<IActionResult> UpdateJarSettings(int childId, int save, int spend, int give, int invest)
         {
             return RedirectToAction(nameof(Jars), new { childId });
-        }
-
-        [Route("/Admin/Dashboard")]
-        [HttpGet]
-        public async Task Dashboard()
-        {
         }
     }
 }

@@ -51,7 +51,7 @@ namespace FinnyApp.Web.Controllers
                 return View(model);
             }
             await _authService.ParentLogin(model.Email, model.Password);
-            return Content("Parent logged in successfully.");
+            return RedirectToAction("Admin", "Parent");
         }
 
         [HttpPost("child/login")]

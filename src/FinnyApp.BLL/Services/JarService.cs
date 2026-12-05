@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FinnyApp.BLL.Services
 {
-    public class JarService : IJarService
+    public class JarService
     {
         private readonly DataContext _context;
 

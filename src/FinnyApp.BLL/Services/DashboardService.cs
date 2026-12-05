@@ -7,12 +7,10 @@ namespace FinnyApp.BLL.Services
     public class DashboardService
     {
         private readonly IDashboardRepository dashboardRepo;
-        private readonly IJarService jarService;
 
-        public DashboardService(IDashboardRepository _dashboardRepo, IJarService _jarService)
+        public DashboardService(IDashboardRepository _dashboardRepo)
         {
             dashboardRepo = _dashboardRepo;
-            jarService = _jarService;
         }
 
         public async Task GetParentDashboardAsync(int parentId)

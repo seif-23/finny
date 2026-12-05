@@ -25,7 +25,6 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ParentService>();
 builder.Services.AddScoped<ChildService>();
 builder.Services.AddScoped<JarService>();
-builder.Services.AddScoped<IJarService>(sp => sp.GetRequiredService<JarService>());
 builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
 builder.Services.AddScoped<SandboxService>();
 builder.Services.AddScoped<GamificationService>();
