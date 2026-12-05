@@ -1,16 +1,12 @@
-@{
-    ViewData["Title"] = "Family setup";
-}
-@model FinnyApp.Web.ModelViews.AdminViewModel
 
 <header class="page-head">
     <h1>Family setup</h1>
     <p class="lede">Add your children, assign tasks, approve completed work, and set family goals.</p>
 </header>
 
-<div class="cards">
+<div class="cards parent-setup-cards">
 
-    <section class="card" aria-labelledby="child-title">
+    <section class="card setup-child" aria-labelledby="child-title">
         <div class="card-head">
             <span class="card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
@@ -21,23 +17,21 @@
             </div>
         </div>
 
-        <form class="form" asp-controller="Parent" asp-action="CreateChild" method="post">
+        <div class="form">
             <div class="field">
-                <label asp-for="CreateChild.Name">Child's name</label>
-                <input asp-for="CreateChild.Name" id="child-name" class="input" type="text" autocomplete="off" required />
-                <span asp-validation-for="CreateChild.Name" class="field-error"></span>
+                <label for="child-name">Child's name</label>
+                <input id="child-name" class="input" type="text" autocomplete="off" placeholder="Enter a name" />
             </div>
             <div class="field">
-                <label asp-for="CreateChild.PIN">PIN</label>
-                <input asp-for="CreateChild.PIN" id="child-pin" class="input input-pin" type="password" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="••••" required />
+                <label for="child-pin">PIN</label>
+                <input id="child-pin" class="input input-pin" type="password" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="••••" />
                 <span class="hint">Your child uses these 4 digits to open their page.</span>
-                <span asp-validation-for="CreateChild.PIN" class="field-error"></span>
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Add child</button>
-        </form>
+            <button type="button" class="btn btn-primary btn-block">Add child</button>
+        </div>
     </section>
 
-    <section class="card" aria-labelledby="task-title-h">
+    <section class="card setup-task" aria-labelledby="task-title-h">
         <div class="card-head">
             <span class="card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></svg>
@@ -47,33 +41,42 @@
                 <p>Assign a task with a Finnies reward.</p>
             </div>
         </div>
-            <form class="form" asp-controller="Parent" asp-action="CreateTask" method="post">
-                <div class="field">
-                    <label for="Title">Task title</label>
-                    <input id="Title" name="Title" class="input" type="text" maxlength="200" autocomplete="off" required />
-                </div>
-                <div class="field">
-                    <label for="Detail">Details</label>
-                    <input id="Detail" name="Detail" class="input" type="text" maxlength="1000" autocomplete="off" required />
-                </div>
-                <div class="field">
-                    <label>Assign to child</label>
-                    <div class="child-checks">
-                            <label class="child-check">
-                                <input type="checkbox" name="ChildIds" value="ID" />
-                                <span>Name</span>
-                            </label>
-                    </div>
-                </div>
-                <div class="field">
-                    <label for="RewardAmount">Reward (Finnies)</label>
-                    <input id="RewardAmount" name="RewardAmount" class="input" type="number" min="0" value="10" required />
-                </div>
-                <button type="submit" class="btn btn-primary btn-block">Create task</button>
-            </form>
+        <div class="form">
+            <div class="field">
+                <label for="task-title">Task title</label>
+                <input id="task-title" class="input" type="text" maxlength="200" autocomplete="off" placeholder="Enter a task" />
+            </div>
+            <div class="field">
+                <label for="task-details">Details</label>
+                <input id="task-details" class="input" type="text" maxlength="1000" autocomplete="off" placeholder="Describe the task" />
+            </div>
+            <div class="field">
+                <label for="task-child">Assign to child</label>
+                <select id="task-child" class="input">
+                    <option value="">Select a child</option>
+                    <option value="maya">Maya</option>
+                    <option value="leo">Leo</option>
+                    <option value="noah">Noah</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="task-goal">Assign to a goal (optional)</label>
+                <select id="task-goal" class="input">
+                    <option value="">General task (not linked to a goal)</option>
+                    <option value="book-goal">Choose a new book — Maya</option>
+                    <option value="movie-goal">Family movie night — Leo</option>
+                </select>
+                <span class="hint">Link this task to one of the child's goals to count it toward their progress.</span>
+            </div>
+            <div class="field">
+                <label for="task-reward">Reward (Finnies)</label>
+                <input id="task-reward" class="input" type="number" min="0" value="10" />
+            </div>
+            <button type="button" class="btn btn-primary btn-block">Create task</button>
+        </div>
     </section>
 
-    <section class="card" aria-labelledby="goal-title-h">
+    <section class="card setup-goal" aria-labelledby="goal-title-h">
         <div class="card-head">
             <span class="card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="M6 21V4" /><path d="M6 5h11l-2.5 4 2.5 4H6" /></svg>
@@ -84,87 +87,196 @@
             </div>
         </div>
 
-        <form class="form" asp-controller="Parent" asp-action="CreateGoal" method="post">
+        <div class="form">
             <div class="field">
-                <label asp-for="CreateGoal.Title">Goal name</label>
-                <input asp-for="CreateGoal.Title" id="goal-name" class="input" type="text" autocomplete="off" required />
-                <span asp-validation-for="CreateGoal.Title" class="field-error"></span>
+                <label for="goal-name">Goal name</label>
+                <input id="goal-name" class="input" type="text" autocomplete="off" placeholder="Enter a goal" />
             </div>
             <div class="field">
-                <label asp-for="CreateGoal.Amount">Tasks to finish</label>
-                <div class="stepper" data-stepper>
-                    <button type="button" class="step-btn" data-step="-1" aria-label="-">&minus;</button>
-                    <input asp-for="CreateGoal.Amount" id="goal-amount" class="input" type="number" min="1" inputmode="numeric" required />
-                    <button type="button" class="step-btn" data-step="1" aria-label="+">+</button>
-                </div>
-                <span asp-validation-for="CreateGoal.Amount" class="field-error"></span>
+                <label for="goal-amount">Tasks to finish</label>
+                <input id="goal-amount" class="input" type="number" min="1" inputmode="numeric" value="1" />
             </div>
             <div class="field">
-                <label asp-for="CreateGoal.ChildId">Assign to child</label>
-                <select asp-for="CreateGoal.ChildId" class="input" required>
+                <label for="goal-child">Assign to child</label>
+                <select id="goal-child" class="input">
                     <option value="">Select a child</option>
-                    @{/*
-                    @foreach (var child in Model.Children)
-                    {
-                        <option value="@child.ID">@child.Name</option>
-                    } */}
+                    <option value="maya">Maya</option>
+                    <option value="leo">Leo</option>
+                    <option value="noah">Noah</option>
                 </select>
-                <span asp-validation-for="CreateGoal.ChildId" class="field-error"></span>
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Create goal</button>
-        </form>
+            <button type="button" class="btn btn-primary btn-block">Create goal</button>
+        </div>
     </section>
 
 </div>
 
-@{ /*
-@if (Model.Children.Any())
-{
-    <section class="section" aria-labelledby="family-children-title">
-        <h2 id="family-children-title">Your children</h2>
-        <div class="cards">
-            @foreach (var child in Model.Children)
-            {
-                <article class="card">
-                    <h3>@child.Name</h3>
-                    <p class="task-reward">@child.Finnies Finnies</p>
-                </article>
-            }
-        </div>
-    </section>
-}
+<style>
+    .parent-setup-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas: "child goal" "task task";
+        align-items: stretch;
+        gap: 1rem;
+    }
+    .parent-setup-cards > .card { min-width: 0; padding: 1.2rem; }
+    .parent-setup-cards .setup-child,
+    .parent-setup-cards .setup-goal { display: flex; flex-direction: column; }
+    .parent-setup-cards .setup-child { grid-area: child; }
+    .parent-setup-cards .setup-goal { grid-area: goal; }
+    .parent-setup-cards .setup-task { grid-area: task; }
+    .parent-setup-cards .card-head { gap: 0.65rem; margin-bottom: 0.9rem; }
+    .parent-setup-cards .form { flex: initial; align-content: start; gap: 0.75rem; }
+    .parent-setup-cards .setup-child .form,
+    .parent-setup-cards .setup-goal .form { display: flex; flex: 1; flex-direction: column; }
+    .parent-setup-cards .form > .btn:last-child { margin-top: 0; }
+    .parent-setup-cards .setup-child .form > .btn:last-child,
+    .parent-setup-cards .setup-goal .form > .btn:last-child { margin-top: auto; }
+    .parent-setup-cards .setup-task .form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+    .parent-setup-cards .setup-task .form > .btn { grid-column: 1 / -1; }
+    .dashboard-section { margin-top: 1.5rem; }
+    .dashboard-panel { padding: clamp(1.25rem, 3vw, 2rem); }
+    .dashboard-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1.25rem; }
+    .dashboard-list { display: grid; gap: 0.85rem; }
+    .dashboard-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1.1rem; background: var(--cloud); border: 1px solid var(--line); border-radius: var(--r-field); }
+    .dashboard-row-main, .dashboard-metric { display: grid; gap: 0.2rem; }
+    .dashboard-row-main { flex: 2 1 160px; }
+    .dashboard-metric { flex: 1 1 100px; }
+    .dashboard-row-main p, .dashboard-metric span { color: var(--ink-soft); font-size: 0.88rem; }
+    .dashboard-metric strong { font-size: 1.05rem; }
+    .dashboard-actions { display: flex; flex: 2 1 220px; flex-wrap: wrap; gap: 0.55rem; }
+    .dashboard-actions .btn { padding: 0.6rem 1rem; font-size: 0.875rem; }
+    .dashboard-list-note { margin-top: 1rem; color: var(--ink-soft); font-size: 0.9rem; }
+    .created-items-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .created-items-link { display: grid; gap: 0.75rem; min-width: 0; padding: 1.5rem; color: inherit; text-decoration: none; background: var(--cloud); border: 2px solid var(--line); border-radius: var(--r-field); transition: border-color 0.12s ease, transform 0.12s ease; }
+    .created-items-link:hover { border-color: var(--ink); transform: translateY(-2px); text-decoration: none; }
+    .created-items-link p { color: var(--ink-soft); }
+    .cards select.input {
+        appearance: none;
+        padding-inline-end: 2.8rem;
+        font-weight: 700;
+        background-color: var(--paper);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 7 5 5 5-5' fill='none' stroke='%231B2559' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.9rem center;
+        background-size: 1rem;
+        cursor: pointer;
+    }
+    .cards select.input:hover { border-color: var(--ink-soft); }
+    .cards select.input:focus { border-color: var(--ink); box-shadow: 0 0 0 4px var(--coin-light); }
+    .cards select.input option { color: var(--ink); background: var(--paper); }
+    @@media (max-width: 720px) {
+        .parent-setup-cards {
+            grid-template-columns: 1fr;
+            grid-template-areas: "child" "goal" "task";
+        }
+        .parent-setup-cards .setup-task .form { grid-template-columns: 1fr; }
+        .parent-setup-cards .setup-task .form > .btn { grid-column: auto; }
+        .created-items-grid { grid-template-columns: 1fr; }
+    }
+</style>
 
-@if (Model.PendingApprovals.Any())
-{
-    <section class="section" aria-labelledby="approval-inbox-title">
-        <h2 id="approval-inbox-title">Approval inbox (@Model.PendingApprovals.Count)</h2>
-        <div class="cards">
-            @foreach (var item in Model.PendingApprovals)
-            {
-                <article class="card">
-                    <div class="jar-card-head">
-                        <h3>@item.Task.Title</h3>
-                        <span class="badge badge-done">Pending approval</span>
-                    </div>
-                    <p>@item.Task.Description</p>
-                    <p><strong>Child:</strong> @item.Child.Name</p>
-                    <p><strong>Reward:</strong> @item.Task.RewardAmount Finnies</p>
-                    <div class="card-actions">
-                        <form asp-controller="Parent" asp-action="ApproveTask" method="post">
-                            <input type="hidden" name="progressId" value="@item.ID" />
-                            <input type="hidden" name="returnTo" value="Admin" />
-                            <button type="submit" class="btn btn-primary btn-sm">Approve</button>
-                        </form>
-                        <form asp-controller="Parent" asp-action="RejectTask" method="post">
-                            <input type="hidden" name="progressId" value="@item.ID" />
-                            <input type="hidden" name="returnTo" value="Admin" />
-                            <button type="submit" class="btn btn-sm">Reject</button>
-                        </form>
-                    </div>
-                </article>
-            }
+<section class="dashboard-section" aria-labelledby="created-items-title">
+    <div class="card dashboard-panel">
+        <div class="dashboard-panel-head">
+            <div>
+                <h2 id="created-items-title">Manage your tasks and goals</h2>
+                <p class="lede">Open a list to review, edit, or delete your family plans.</p>
+            </div>
+            <span class="badge badge-assigned">Family plans</span>
         </div>
-    </section>
-}
+        <div class="created-items-grid">
+            <a class="created-items-link" href="/Admin/Tasking">
+                <h3>Created tasks</h3>
+                <p>View and manage tasks assigned to your children.</p>
+                <span class="badge badge-assigned">3 sample tasks</span>
+            </a>
+            <a class="created-items-link" href="/Admin/Goaling">
+                <h3>Created goals</h3>
+                <p>View and manage goals set for your children.</p>
+                <span class="badge badge-assigned">2 sample goals</span>
+            </a>
+            <a class="created-items-link" href="/Admin/Children">
+                <h3>Your children</h3>
+                <p>View and manage your children's profiles and progress.</p>
+                <span class="badge badge-assigned">3 sample children</span>
+            </a>
+            <a class="created-items-link" href="/Admin/Rewards">
+                <h3>Rewards</h3>
+                <p>View and manage rewards your children can save up for.</p>
+                <span class="badge badge-assigned">Manage rewards</span>
+            </a>
+        </div>
+    </div>
+</section>
 
-*/}
+<section class="dashboard-section" aria-labelledby="approval-inbox-title">
+    <div class="card dashboard-panel">
+        <div class="dashboard-panel-head">
+            <div>
+                <h2 id="approval-inbox-title">Pending task approvals</h2>
+                <p class="lede">Review completed tasks before Finnies are awarded.</p>
+            </div>
+            <span class="badge badge-done">Needs review</span>
+        </div>
+        <div class="dashboard-list">
+            <article class="dashboard-row" aria-label="Maya's room cleaning task pending approval">
+                <div class="dashboard-row-main">
+                    <h3>Clean your room</h3>
+                    <p>Put away toys and make the bed.</p>
+                </div>
+                <div class="dashboard-metric">
+                    <span>Child</span>
+                    <strong>Maya</strong>
+                </div>
+                <div class="dashboard-metric">
+                    <span>Reward</span>
+                    <strong>20 Finnies</strong>
+                </div>
+                <div class="dashboard-actions">
+                    <button type="button" class="btn btn-sm">Request redo</button>
+                    <button type="button" class="btn btn-primary btn-sm">Approve task</button>
+                </div>
+            </article>
+            <article class="dashboard-row" aria-label="Leo's table setting task pending approval">
+                <div class="dashboard-row-main">
+                    <h3>Set the dinner table</h3>
+                    <p>Set out plates, cups, and napkins for four.</p>
+                </div>
+                <div class="dashboard-metric">
+                    <span>Child</span>
+                    <strong>Leo</strong>
+                </div>
+                <div class="dashboard-metric">
+                    <span>Reward</span>
+                    <strong>15 Finnies</strong>
+                </div>
+                <div class="dashboard-actions">
+                    <button type="button" class="btn btn-sm">Request redo</button>
+                    <button type="button" class="btn btn-primary btn-sm">Approve task</button>
+                </div>
+            </article>
+            <article class="dashboard-row" aria-label="Noah's plant watering task pending approval">
+                <div class="dashboard-row-main">
+                    <h3>Water the plants</h3>
+                    <p>Water the plants in the living room.</p>
+                </div>
+                <div class="dashboard-metric">
+                    <span>Child</span>
+                    <strong>Noah</strong>
+                </div>
+                <div class="dashboard-metric">
+                    <span>Reward</span>
+                    <strong>10 Finnies</strong>
+                </div>
+                <div class="dashboard-actions">
+                    <button type="button" class="btn btn-sm">Request redo</button>
+                    <button type="button" class="btn btn-primary btn-sm">Approve task</button>
+                </div>
+            </article>
+        </div>
+        <p class="dashboard-list-note">Sample approval requests for preview only.</p>
+    </div>
+</section>

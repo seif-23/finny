@@ -1,6 +1,7 @@
 using FinnyApp.BLL.Services;
 using FinnyApp.DAL.Database.Entities;
 using FinnyApp.Web.ModelViews;
+using FinnyApp.Web.ViewModels.Parent;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,20 +20,66 @@ namespace FinnyApp.Web.Controllers
             _parentService = parentService;
         }
 
-
+        // GET
         [HttpGet("/parent")]
         public IActionResult ParentDashboard()
         {
             return View();
         }
 
-        [Route("/Admin")]
-        [HttpGet]
-        public async Task<IActionResult> Admin()
+        [HttpGet("/parent/tasking")]
+        public IActionResult Tasking()
         {
             return View();
         }
 
+        [HttpGet("/parent/goaling")]
+        public IActionResult Goaling()
+        {
+            return View();
+        }
+
+        [HttpGet("/parent/rewarding")]
+        public IActionResult Rewarding()
+        {
+            return View();
+        }
+
+
+        // POST
+
+        [HttpPost("/parent")]
+        public IActionResult ParentDashboard(ParentDashboardViewModel model)
+        {
+            return View();
+        }
+
+        [HttpPost("/parent/tasking")]
+        public IActionResult Tasking(ParentDashboardViewModel model)
+        {
+            return View();
+        }
+
+        [HttpPost("/parent/goaling")]
+        public IActionResult Goaling(ParentDashboardViewModel model)
+        {
+            return View();
+        }
+
+        [HttpPost("/parent/rewarding")]
+        public IActionResult Rewarding( ParentDashboardViewModel model)
+        {
+            return View();
+        }
+
+        // Methods
+
+
+
+
+
+        // Trash
+        /*
         [Route("/Admin/CreateChild")]
         [HttpPost]
         public async Task<IActionResult> CreateChild([Bind(Prefix = "CreateChild")] CreateChildViewModel model)
@@ -153,5 +200,6 @@ namespace FinnyApp.Web.Controllers
         {
             return RedirectToAction(nameof(Jars), new { childId });
         }
+        */
     }
 }

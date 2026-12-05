@@ -1,0 +1,99 @@
+<header class="page-head">
+    <h1>Your children</h1>
+    <p class="lede">Review your children's profiles and progress.</p>
+</header>
+
+<p class="dashboard-back-link"><a class="btn btn-sm" href="/parent">Back to dashboard</a></p>
+
+<style>
+    .children-panel { margin-top: 1.5rem; padding: clamp(1.25rem, 3vw, 2rem); }
+    .children-list { display: grid; gap: 0.85rem; }
+    .children-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1.1rem; background: var(--cloud); border: 1px solid var(--line); border-radius: var(--r-field); }
+    .children-row-main, .children-metric { display: grid; gap: 0.2rem; }
+    .children-row-main { flex: 2 1 160px; }
+    .children-metric { flex: 1 1 100px; }
+    .children-row-main p, .children-metric span { color: var(--ink-soft); font-size: 0.88rem; }
+    .children-metric strong { font-size: 1.05rem; }
+    .children-actions { display: flex; flex: 2 1 220px; flex-wrap: wrap; gap: 0.55rem; }
+    .children-actions .btn { padding: 0.6rem 1rem; font-size: 0.875rem; }
+    .children-note { margin-top: 1rem; color: var(--ink-soft); font-size: 0.9rem; }
+</style>
+
+<section class="card children-panel" aria-labelledby="children-list-title">
+    <div class="card-head">
+        <div>
+            <h2 id="children-list-title">Family members</h2>
+            <p class="lede">Sample child information for preview.</p>
+        </div>
+        <span class="badge badge-assigned">3 children</span>
+    </div>
+    <div class="children-list">
+        <article class="children-row" aria-label="Maya's child summary">
+            <div class="children-row-main">
+                <h3>Maya</h3>
+                <p>Family member</p>
+            </div>
+            <div class="children-metric">
+                <span>Earned</span>
+                <strong>125 Finnies</strong>
+            </div>
+            <div class="children-metric">
+                <span>Tasks assigned</span>
+                <strong>6</strong>
+            </div>
+            <div class="children-metric">
+                <span>Goals assigned</span>
+                <strong>2</strong>
+            </div>
+            <div class="children-actions">
+                <button type="button" class="btn btn-sm">Edit child</button>
+                <button type="button" class="btn btn-sm">Delete child</button>
+            </div>
+        </article>
+        <article class="children-row" aria-label="Leo's child summary">
+            <div class="children-row-main">
+                <h3>Leo</h3>
+                <p>Family member</p>
+            </div>
+            <div class="children-metric">
+                <span>Earned</span>
+                <strong>90 Finnies</strong>
+            </div>
+            <div class="children-metric">
+                <span>Tasks assigned</span>
+                <strong>4</strong>
+            </div>
+            <div class="children-metric">
+                <span>Goals assigned</span>
+                <strong>1</strong>
+            </div>
+            <div class="children-actions">
+                <button type="button" class="btn btn-sm">Edit child</button>
+                <button type="button" class="btn btn-sm">Delete child</button>
+            </div>
+        </article>
+        <article class="children-row" aria-label="Noah's child summary">
+            <div class="children-row-main">
+                <h3>Noah</h3>
+                <p>Family member</p>
+            </div>
+            <div class="children-metric">
+                <span>Earned</span>
+                <strong>60 Finnies</strong>
+            </div>
+            <div class="children-metric">
+                <span>Tasks assigned</span>
+                <strong>3</strong>
+            </div>
+            <div class="children-metric">
+                <span>Goals assigned</span>
+                <strong>2</strong>
+            </div>
+            <div class="children-actions">
+                <button type="button" class="btn btn-sm">Edit child</button>
+                <button type="button" class="btn btn-sm">Delete child</button>
+            </div>
+        </article>
+    </div>
+    <p class="children-note">This is static sample data for front-end preview only.</p>
+</section>
