@@ -1,6 +1,6 @@
 using FinnyApp.BLL.Services;
 using FinnyApp.DAL.Database.Entities;
-using FinnyApp.Web.ModelViews;
+using FinnyApp.Web.ViewModels;
 using FinnyApp.Web.ViewModels.Parent;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,19 +10,15 @@ namespace FinnyApp.Web.Controllers
     // [Authorize(AuthenticationSchemes = "FinnyParentCookie", Roles = "Parent")]
     public class ParentController : Controller
     {
-        private readonly ParentService _parentService;
-
-        public ParentController(
-            ParentService parentService,
-            JarService jarService,
-            ParentDashboardService dashboardService)
-        {
-            _parentService = parentService;
-        }
-
         // GET
         [HttpGet("/parent")]
         public IActionResult ParentDashboard()
+        {
+            return View();
+        }
+
+        [HttpGet("/parent/children")]
+        public IActionResult Children()
         {
             return View();
         }
