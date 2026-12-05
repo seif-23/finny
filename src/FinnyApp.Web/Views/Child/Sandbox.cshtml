@@ -1,0 +1,42 @@
+@model FinnyApp.Web.ViewModels.Child.SandboxViewModel
+@{
+    ViewData["Title"] = "Investment sandbox";
+}
+<header class="page-head"><h1>Investment sandbox</h1><p class="lede">Practice with simulated investments. These are not real assets.</p></header>
+<p>Invest jar: @Model.InvestBalance Finnies</p>
+<section class="section"><h2>Simulated assets</h2>
+    <div class="cards">
+        @foreach (var asset in Model.Assets)
+        {
+            <article class="card">
+                <h3>@asset.Name (@asset.Symbol)</h3><p>Simulated price: @asset.Price Finnies · Risk: @asset.RiskLevel</p>
+                <form asp-action="Buy" method="post" class="form">
+                    <input type="hidden" name="assetId" value="@asset.ID" />
+                    <div class="field"><label>Quantity</label><input class="input" name="quantity" type="number" min="0.01" step="0.01" value="1" required /></div>
+                    <button class="btn btn-primary" type="submit">Buy</button>
+                </form>
+            </article>
+        }
+    </div>
+</section>
+<section class="section"><h2>Your holdings</h2>
+    @if (Model.Holdings.Count == 0)
+    {
+        <p>No simulated investments yet.</p>
+    }
+    else
+    {
+        <div class="cards">
+            @foreach (var holding in Model.Holdings)
+            {
+                <article class="card"><h3>@holding.Asset.Name</h3><p>Quantity: @holding.Quantity</p><p>Average cost: @holding.AverageCost</p>
+                    <form asp-action="Sell" method="post" class="form">
+                        <input type="hidden" name="assetId" value="@holding.AssetID" />
+                        <div class="field"><label>Quantity</label><input class="input" name="quantity" type="number" min="0.01" max="@holding.Quantity" step="0.01" value="@holding.Quantity" required /></div>
+                        <button class="btn" type="submit">Sell</button>
+                    </form>
+                </article>
+            }
+        </div>
+    }
+</section>

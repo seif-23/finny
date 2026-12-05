@@ -1,18 +1,20 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using FinnyApp.BLL.Interfaces;
 using FinnyApp.Web.ViewModels.Auth;
-using FinnyApp.BLL.Services;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Mvc;
 
 namespace FinnyApp.Web.Controllers
 {
     public class AuthController : Controller
     {
-        private readonly AuthService _authService;
-        public AuthController(AuthService authService)
+        private readonly IAuthService _authService;
+
+        public AuthController(IAuthService authService)
         {
             _authService = authService;
         }
 
-        // GET
         [HttpGet("parent/join")]
         public IActionResult ParentJoin()
         {
@@ -31,7 +33,6 @@ namespace FinnyApp.Web.Controllers
             return View();
         }
 
-        // POST
         [HttpPost("parent/join")]
         public async Task<IActionResult> ParentJoin(ParentJoinViewModel model)
         {
@@ -39,8 +40,18 @@ namespace FinnyApp.Web.Controllers
             {
                 return View(model);
             }
-            await _authService.ParentJoin(model.Name, model.Email, model.Password);
-            return Content("Parent joined successfully.");
+
+            try
+            {
+                await _authService.ParentJoin(model.Name, model.Email, model.Password);
+                TempData["SuccessMessage"] = "Your account has been created. Please log in.";
+                return RedirectToAction(nameof(ParentLogin));
+            }
+            catch (InvalidOperationException exception)
+            {
+                ModelState.AddModelError(nameof(model.Email), exception.Message);
+                return View(model);
+            }
         }
 
         [HttpPost("parent/login")]
@@ -50,8 +61,27 @@ namespace FinnyApp.Web.Controllers
             {
                 return View(model);
             }
-            await _authService.ParentLogin(model.Email, model.Password);
-            return RedirectToAction("Admin", "Parent");
+
+            try
+            {
+                var parent = await _authService.ParentLogin(model.Email, model.Password);
+                await HttpContext.SignOutAsync("FinnyChildCookie");
+
+                var claims = new List<Claim>
+                {
+                    new(ClaimTypes.NameIdentifier, parent.ID.ToString()),
+                    new(ClaimTypes.Name, parent.Name),
+                    new(ClaimTypes.Role, "Parent")
+                };
+                var identity = new ClaimsIdentity(claims, "FinnyParentCookie");
+                await HttpContext.SignInAsync("FinnyParentCookie", new ClaimsPrincipal(identity));
+                return RedirectToAction("ParentDashboard", "Parent");
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                ModelState.AddModelError(string.Empty, exception.Message);
+                return View(model);
+            }
         }
 
         [HttpPost("child/login")]
@@ -61,8 +91,35 @@ namespace FinnyApp.Web.Controllers
             {
                 return View(model);
             }
-            await _authService.ChildLogin(model.ParentEmail, model.PIN);
-            return Content("Child logged in successfully.");
+
+            try
+            {
+                var child = await _authService.ChildLogin(model.ParentEmail, model.PIN);
+                await HttpContext.SignOutAsync("FinnyParentCookie");
+
+                var claims = new List<Claim>
+                {
+                    new(ClaimTypes.NameIdentifier, child.ID.ToString()),
+                    new(ClaimTypes.Name, child.Name),
+                    new(ClaimTypes.Role, "Child")
+                };
+                var identity = new ClaimsIdentity(claims, "FinnyChildCookie");
+                await HttpContext.SignInAsync("FinnyChildCookie", new ClaimsPrincipal(identity));
+                return RedirectToAction("ChildDashboard", "Child");
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                ModelState.AddModelError(string.Empty, exception.Message);
+                return View(model);
+            }
+        }
+
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync("FinnyParentCookie");
+            await HttpContext.SignOutAsync("FinnyChildCookie");
+            return RedirectToAction("Home", "Global");
         }
     }
 }

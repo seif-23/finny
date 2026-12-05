@@ -1,8 +1,9 @@
-﻿namespace FinnyApp.Web.ViewModels.Parent
+﻿using FinnyApp.DAL.Database.Entities;
+
+namespace FinnyApp.Web.ViewModels.Parent;
+
+public class ChildrenViewModel
 {
-    public class ChildrenViewModel
-    {
-        public string Name { get; set; } = string.Empty;
-        public string PIN { get; set; } = string.Empty;
-    }
+    public CreateChildViewModel NewChild { get; set; } = new();
+    public List<FinnyApp.DAL.Database.Entities.Child> Children { get; set; } = new();
 }

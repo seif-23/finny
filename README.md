@@ -1,91 +1,37 @@
-# Finny — Family Tasks, Goals & Finnies Allowance App
+# Finny
 
-Finny is an ASP.NET Core MVC web application designed to help parents teach children responsibility and financial literacy through chores (tasks), virtual rewards (**Finnies**), and family goals.
+Finny is an ASP.NET Core MVC application for family tasks, Finnies, goals, rewards, and child savings jars.
 
-## Technology Stack
-
-- **Framework:** .NET 10 (`net10.0`), ASP.NET Core MVC
-- **ORM & Database:** Entity Framework Core 10.0.14 with SQL Server (`DContext`)
-- **Authentication:** ASP.NET Core Cookie Authentication (dual schemes: `FinnyParentCookie` and `FinnyChildCookie`)
-- **Security:** `IPasswordHasher<Parent>` & `IPasswordHasher<Child>` (PBKDF2 password & PIN hashing), global `AutoValidateAntiforgeryTokenAttribute`
-- **Testing:** xUnit (`FinnyApp.Tests`) with SQL Server LocalDB integration tests
-
-## Architecture
-
-The solution is organized as three application tiers with a one-way project reference flow:
+## Project Structure
 
 ```text
-FinnyApp.Web (HTTP endpoints, authentication, presentation models and Razor Views)
-      │
-      ▼
-FinnyApp.BLL (application and business services)
-      │
-      ▼
-FinnyApp.DAL (entities, EF Core context, configurations and migrations)
+FinnyApp.slnx
+src/
+  FinnyApp.Web/       Controllers, view models, Razor views, and static files
+  FinnyApp.BLL/       Application interfaces and services
+  FinnyApp.DAL/       Entities, EF Core context, repositories, and migrations
+tests/
+  FinnyApp.Tests/     SQL Server LocalDB integration tests
 ```
 
-`Program.cs` is the composition root: it configures the database and dependency injection. HTTP-specific services such as `ICurrentUserService` live in the Web tier; business services access persistence through the DAL project. Keep controller actions focused on request validation, calling business services and selecting a response.
+The application dependencies follow `Web -> BLL -> DAL`. Controllers call business services; services use the DAL context and repositories.
 
-### Core Domain Entities (`FinnyApp.DAL`)
+## Implemented Features
 
-- `Parent` — Family administrator account (`ID`, `Name`, `Email` [unique], `Password` [hashed])
-- `Child` — Child profile (`ID`, `ParentID`, `Name`, `PIN` [hashed 4-digit], `Finnies`)
-- `Tasks` — Parent-created task (`ID`, `ParentID`, `Title`, `Description`, `RewardAmount`)
-- `ChildTaskProgress` — Task assignment & workflow state (`Assigned`, `Done`, `Approved`, `Rejected`, `CompletedAt`, `ReviewedAt`)
-- `FinniesTransaction` — Ledger of Finnies awarded to a child (`ID`, `ChildID`, `TaskID`, `Amount`, `Description`, `CreatedAt`)
-- `Goal` / `ChildGoalProgress` — Family goals and child progress tracking
-- `Reward` / `ChildRewardSelection` — Reward catalog and child selections
+- Parent registration and parent/child cookie login. Passwords and child PINs are hashed.
+- Parent child management, task assignment, task updates, and approvals.
+- Children can view tasks and submit them for approval. Approving a task adds Finnies to the child's balance and four jars.
+- Parent-created goals count approved tasks. Parents can create rewards, and children can redeem them using Finnies.
+- Children can transfer Finnies between jars and use a simulated investment sandbox. Sandbox assets and prices are sample data and are not real investments.
+- Parent and child pages require the matching authentication role. Form submissions use anti-forgery validation.
 
-## Project Folder Structure
+## Database Setup
 
-```text
-finny-final/
-├── FinnyApp.slnx
-├── README.md
-├── INTEGRATION_REPORT.md
-├── src/
-│   ├── FinnyApp.DAL/
-│   │   ├── Database/
-│   │   │   ├── DContext.cs
-│   │   │   └── Configurations/
-│   │   ├── Entities/
-│   │   └── Migrations/
-│   ├── FinnyApp.BLL/
-│   │   ├── Models/
-│   │   └── Services/
-│   └── FinnyApp.Web/
-│       ├── Controllers/Pages/
-│       ├── Models/ModelViews/
-│       ├── Services/
-│       ├── Views/
-│       ├── wwwroot/
-│       ├── appsettings.json
-│       └── Program.cs
-└── tests/
-    └── FinnyApp.Tests/
-        └── WorkflowTests.cs
-```
+Set `ConnectionStrings:DefaultConnection` in `src/FinnyApp.Web/appsettings.json` to a SQL Server connection available on your machine. The application applies pending migrations at startup. The configured database must be reachable before starting the web project.
 
-## Database Configuration & Migrations
+## Run the Application
 
-The default connection string in `src/FinnyApp.Web/appsettings.json` targets SQL Server LocalDB:
-
-```json
-"ConnectionStrings": {
-  "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=FinnyAppDb;Trusted_Connection=True;MultipleActiveResultSets=true"
-}
-```
-
-Apply migrations from the `finny-final` root:
-
-```powershell
-dotnet ef database update --project src/FinnyApp.DAL --startup-project src/FinnyApp.Web
-```
-
-## How to Run
-
-1. Ensure SQL Server LocalDB (or another SQL Server instance configured in `appsettings.json`) is running and migrations are applied.
-2. Restore, build, and run:
+From the repository root:
 
 ```powershell
 dotnet restore FinnyApp.slnx
@@ -93,31 +39,12 @@ dotnet build FinnyApp.slnx
 dotnet run --project src/FinnyApp.Web
 ```
 
-3. Run automated integration tests (requires SQL Server LocalDB):
+Open the local address printed by `dotnet run`, create a parent account, then add a child from the parent dashboard.
+
+## Run Tests
+
+The integration tests use SQL Server LocalDB:
 
 ```powershell
 dotnet test FinnyApp.slnx
 ```
-
-## Authentication Flow & Roles
-
-- **Parent (`FinnyParentCookie`, Role: `Parent`):**
-  - Registers via `/Join` (`GlobalController.Join`) with unique email and hashed password.
-  - Logs in via `/Login` (`GlobalController.Login`).
-  - Accesses `/Admin`, `/Admin/Tasking`, `/Admin/Goaling` (`ParentController`).
-- **Child (`FinnyChildCookie`, Role: `Child`):**
-  - Created by an authenticated parent on `/Admin` with a 4-digit PIN (stored hashed).
-  - Logs in via `/ChildLogin` (`GlobalController.ChildLogin`) using **Parent Email + 4-digit PIN**.
-  - PIN verification is strictly scoped to children belonging to that parent's family, and the issued cookie carries the child's exact `ClaimTypes.NameIdentifier` (`Child.ID`) and `ParentID`.
-  - Accesses `/Me`, `/Me/Task`, `/Me/Goal` (`ChildController`).
-- **Logout:** `POST /Logout` signs out both cookie schemes with anti-forgery protection.
-
-## Implemented Features
-
-- **Sprint 0:** Parent registration & Cookie Auth, Child family-scoped PIN Cookie Auth, PBKDF2 password & PIN hashing, server-side & client-side validation, global anti-forgery protection, layered `Web -> BLL -> DAL` project dependencies.
-- **Sprint 1:** Parent task creation/editing/deletion/assignment with `RewardAmount`, parent ownership isolation, Child `My Tasks` page with `Mark as done`, Parent `Approval Inbox` with Approve/Reject, `Finnies` balance crediting, `FinniesTransaction` ledger.
-
-## Known Limitations & Remaining Work
-
-- **Goals & Rewards Progress:** Parents can create goals and children can view family goals, while automatic `ChildGoalProgress` incrementation and `Reward` redemption (`ChildRewardSelection`) remain for upcoming sprint work.
-- **Arabic / RTL Localization:** The layout supports `dir` attribute switching, and form validation messages are currently standardized in English; full Arabic `.resx` localization and RTL stylesheet mirroring can be layered on top.

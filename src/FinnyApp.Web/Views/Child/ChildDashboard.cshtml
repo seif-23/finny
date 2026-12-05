@@ -1,71 +1,31 @@
 @model FinnyApp.Web.ViewModels.Child.ChildDashboardViewModel
-
 @{
     ViewData["Title"] = "My Finnies";
 }
-
 <header class="page-head">
-    <h1>"Hi, {0}!", Name)</h1>
-    <p class="lede">Finish tasks, collect Finnies, reach your goals.</p>
+    <h1>Hello, @Model.Child.Name!</h1>
+    <p class="lede">Here is your family account.</p>
 </header>
-
-<section class="balance" aria-label="My Finnies">
+<section class="balance" aria-label="Finnies balance">
     <svg aria-hidden="true"><use href="#coin" /></svg>
     <div>
-        <h2>100 Finnies</h2>
-        <p>Tasks to do: 0 &middot; Waiting for approval: 0 &middot; Approved: 0</p>
-        <p>Level 0 · 0 XP · 0 day streak</p>
-        <div class="progress" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" ></div>
+        <h2>@Model.Child.Finnies Finnies</h2>
+        <p>Tasks to do: @Model.AssignedCount · Waiting for approval: @Model.WaitingCount · Approved: @Model.ApprovedCount</p>
     </div>
 </section>
-
-<div class="tiles">
-    <a class="tile" href="/child/task">
-        <h3>My tasks</h3>
-        <p>See what your parent asked you to do.</p>
-    </a>
-    <a class="tile" href="/child/goal">
-        <h3>My goals</h3>
-        <p>See how close you are to each goal.</p>
-    </a>
-</div>
-
-<section class="section" aria-labelledby="jars-title">
-    <h2 id="jars-title">Your 4 Finnies Jars</h2>
-    <p class="lede jars-intro">Plan how to use your Finnies across Save, Spend, Give, and Invest.</p>
+<nav class="tiles" aria-label="My pages">
+    <a class="tile" href="/child/task"><h3>My tasks</h3><p>See and complete your assigned tasks.</p></a>
+    <a class="tile" href="/child/goal"><h3>My goals</h3><p>Check progress on family goals.</p></a>
+    <a class="tile" href="/child/rewards"><h3>Reward shop</h3><p>Redeem rewards with your Finnies.</p></a>
+    <a class="tile" href="/child/jars/transfer"><h3>Finnies jars</h3><p>View and transfer between your jars.</p></a>
+    <a class="tile" href="/child/sandbox"><h3>Investment sandbox</h3><p>Practice investing with simulated assets.</p></a>
+</nav>
+<section class="section">
+    <h2>Your jars</h2>
     <div class="jars-grid">
-        <article class="jar-card">
-            <div class="jar-card-head">
-                <h3>Save</h3>
-                <span class="badge badge-assigned"> Finnies</span>
-            </div>
-            <p>Put coins aside for bigger goals.</p>
-        </article>
-        <article class="jar-card">
-            <div class="jar-card-head">
-                <h3>Spend</h3>
-                <span class="badge badge-assigned"> Finnies</span>
-            </div>
-            <p>Use coins for small treats now.</p>
-        </article>
-        <article class="jar-card">
-            <div class="jar-card-head">
-                <h3>Give</h3>
-                <span class="badge badge-assigned"> Finnies</span>
-            </div>
-            <p>Share kindness with others.</p>
-        </article>
-        <article class="jar-card">
-            <div class="jar-card-head">
-                <h3>Invest</h3>
-                <span class="badge badge-assigned"> Finnies</span>
-            </div>
-            <p>Grow your coins over time.</p>
-        </article>
-    </div>
-    <div class="hero-actions">
-        <a class="btn btn-sm" href="~/Me/Transfer">Transfer between jars</a>
-        <a class="btn btn-sm" href="~/Me/Sandbox">Investment sandbox</a>
-        <a class="btn btn-sm" href="~/Me/Rewards">Reward shop</a>
+        @foreach (var jar in Model.Jars)
+        {
+            <article class="jar-card"><div class="jar-card-head"><h3>@jar.Type</h3><span class="badge badge-assigned">@jar.Balance Finnies</span></div><p>@jar.Percentage% of task rewards</p></article>
+        }
     </div>
 </section>

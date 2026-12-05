@@ -1,0 +1,23 @@
+@model List<FinnyApp.DAL.Database.Entities.ChildGoalProgress>
+@{
+    ViewData["Title"] = "My goals";
+}
+<header class="page-head"><h1>My goals</h1><p class="lede">Your progress increases when your parent approves a task.</p></header>
+@if (Model.Count == 0)
+{
+    <p>No goals have been assigned yet.</p>
+}
+else
+{
+    <div class="cards">
+        @foreach (var progress in Model)
+        {
+            var percent = progress.Goal.TaskAmountToFinish == 0 ? 0 : Math.Min(100, progress.TasksProgress * 100 / progress.Goal.TaskAmountToFinish);
+            <article class="card">
+                <h2>@progress.Goal.Title</h2>
+                <p>@progress.TasksProgress of @progress.Goal.TaskAmountToFinish approved tasks</p>
+                <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="@progress.Goal.TaskAmountToFinish" aria-valuenow="@progress.TasksProgress"><span style="width: @percent%"></span></div>
+            </article>
+        }
+    </div>
+}

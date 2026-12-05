@@ -4,5 +4,43 @@
 }
 <header class="page-head">
     <h1>Goals</h1>
-    <p class="lede">Set task-completion goals for each child and track approved progress.</p>
+    <p class="lede">Track a child's approved tasks toward a family goal.</p>
 </header>
+<section class="card">
+    <h2>Create a goal</h2>
+    <form class="form" asp-action="CreateGoal" method="post">
+        <div class="field"><label for="Title">Goal name</label><input id="Title" name="Title" class="input" maxlength="100" required /></div>
+        <div class="field"><label for="TasksToFinish">Approved tasks needed</label><input id="TasksToFinish" name="TasksToFinish" class="input" type="number" min="1" value="1" required /></div>
+        <div class="field">
+            <label for="ChildId">Child (optional)</label>
+            <select id="ChildId" name="ChildId" class="input">
+                <option value="">All family children</option>
+                @foreach (var child in Model.Children)
+                {
+                    <option value="@child.ID">@child.Name</option>
+                }
+            </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Create goal</button>
+    </form>
+</section>
+<section class="section">
+    <h2>Family goals</h2>
+    @if (Model.Goals.Count == 0)
+    {
+        <p>No goals have been created yet.</p>
+    }
+    else
+    {
+        <div class="cards">
+            @foreach (var goal in Model.Goals)
+            {
+                <article class="card">
+                    <h3>@goal.Title</h3>
+                    <p>@(goal.Child?.Name ?? "All children")</p>
+                    <p>Approved tasks needed: @goal.TaskAmountToFinish</p>
+                </article>
+            }
+        </div>
+    }
+</section>

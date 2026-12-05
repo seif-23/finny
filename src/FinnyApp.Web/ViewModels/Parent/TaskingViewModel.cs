@@ -1,9 +1,10 @@
-﻿namespace FinnyApp.Web.ViewModels.Parent
+﻿using FinnyApp.DAL.Database.Entities;
+
+namespace FinnyApp.Web.ViewModels.Parent;
+
+public class TaskingViewModel
 {
-    public class TaskingViewModel
-    {
-        public string Title { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public int Points { get; set; }
-    }
+    public List<FinnyApp.DAL.Database.Entities.Child> Children { get; set; } = new();
+    public List<ChildTaskProgress> Tasks { get; set; } = new();
+    public CreateTaskViewModel NewTask { get; set; } = new();
 }

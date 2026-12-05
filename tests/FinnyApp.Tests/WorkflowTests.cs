@@ -315,6 +315,9 @@ public class WorkflowTests : IAsyncLifetime
         var selections = await _context.ChildRewardSelectionTable.Where(s => s.ChildID == child.ID).ToListAsync();
         Assert.Single(selections);
         Assert.Equal(reward.ID, selections[0].RewardID);
+        Assert.Single(await _parentService.GetPendingRewardSelectionsAsync(parent.ID));
+        Assert.True((await _parentService.ApproveRewardSelectionAsync(parent.ID, selections[0].ID)).Succeeded);
+        Assert.Empty(await _parentService.GetPendingRewardSelectionsAsync(parent.ID));
 
         var ledger = await _childService.GetChildTransactionsAsync(child.ID);
         Assert.Equal(2, ledger.Count);
@@ -364,5 +367,50 @@ public class WorkflowTests : IAsyncLifetime
         Assert.Equal(c1.ID, authC1?.ID);
         Assert.Equal(c2.ID, authC2?.ID);
         Assert.Null(await _authService.AuthenticateChildAsync("pins@example.com", "9999"));
+    }
+
+    [Fact]
+    public async Task ApprovedTasks_UpdateChildAndFamilyGoalProgress()
+    {
+        var parent = (await _authService.RegisterParentAsync("Goal Parent", "goal@example.com", "StrongPass123")).Data!;
+        var childOne = (await _parentService.CreateChildAsync(parent.ID, "One", "1234")).Data!;
+        var childTwo = (await _parentService.CreateChildAsync(parent.ID, "Two", "5678")).Data!;
+        var ownGoal = (await _parentService.CreateGoalAsync(parent.ID, "Read a book", 1, childOne.ID)).Data!;
+        var familyGoal = (await _parentService.CreateGoalAsync(parent.ID, "Family reading", 2, null)).Data!;
+
+        var firstTask = (await _parentService.CreateTaskAsync(parent.ID, "Read", "Read one chapter", childOne.ID, 5)).Data!;
+        var firstProgress = (await _childService.GetChildTasksAsync(childOne.ID)).Single(item => item.TaskID == firstTask.ID);
+        Assert.True((await _childService.MarkTaskDoneAsync(childOne.ID, firstProgress.ID)).Succeeded);
+        Assert.True((await _parentService.ApproveTaskAsync(parent.ID, firstProgress.ID)).Succeeded);
+
+        var childOneGoals = await _childService.GetChildGoalsAsync(childOne.ID);
+        Assert.Equal(1, childOneGoals.Single(item => item.GoalID == ownGoal.ID).TasksProgress);
+        Assert.Equal(1, childOneGoals.Single(item => item.GoalID == familyGoal.ID).TasksProgress);
+        Assert.Equal(0, (await _childService.GetChildGoalsAsync(childTwo.ID)).Single(item => item.GoalID == familyGoal.ID).TasksProgress);
+
+        var secondTask = (await _parentService.CreateTaskAsync(parent.ID, "Read again", "Read another chapter", childTwo.ID, 5)).Data!;
+        var secondProgress = (await _childService.GetChildTasksAsync(childTwo.ID)).Single(item => item.TaskID == secondTask.ID);
+        Assert.True((await _childService.MarkTaskDoneAsync(childTwo.ID, secondProgress.ID)).Succeeded);
+        Assert.True((await _parentService.ApproveTaskAsync(parent.ID, secondProgress.ID)).Succeeded);
+        Assert.Equal(1, (await _childService.GetChildGoalsAsync(childTwo.ID)).Single(item => item.GoalID == familyGoal.ID).TasksProgress);
+    }
+
+    [Fact]
+    public async Task JarTransfer_MovesBalanceAndRejectsOverspending()
+    {
+        var parent = (await _authService.RegisterParentAsync("Jar Parent", "transfer@example.com", "StrongPass123")).Data!;
+        var child = (await _parentService.CreateChildAsync(parent.ID, "Jar Kid", "1234")).Data!;
+        var saveJar = await _context.JarTable.SingleAsync(jar => jar.ChildID == child.ID && jar.Type == JarType.Save);
+        saveJar.Balance = 15;
+        await _context.SaveChangesAsync();
+
+        var jarService = new JarService(_context);
+        Assert.True(await jarService.TransferAsync(child.ID, JarType.Save, JarType.Give, 10));
+        Assert.False(await jarService.TransferAsync(child.ID, JarType.Save, JarType.Give, 10));
+        Assert.False(await jarService.TransferAsync(child.ID, JarType.Save, JarType.Save, 1));
+
+        var jars = await jarService.GetChildJarsAsync(child.ID);
+        Assert.Equal(5, jars.Single(jar => jar.Type == JarType.Save).Balance);
+        Assert.Equal(10, jars.Single(jar => jar.Type == JarType.Give).Balance);
     }
 }

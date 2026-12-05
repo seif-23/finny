@@ -1,29 +1,32 @@
+using FinnyApp.BLL.Interfaces;
 using FinnyApp.BLL.Services;
 using FinnyApp.DAL.Database;
-using FinnyApp.Web;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using FinnyApp.DAL.Database.Entities;
 using FinnyApp.DAL.Database.Repositories.Classes;
 using FinnyApp.DAL.Database.Repositories.Interfaces;
-using FinnyApp.BLL.Interfaces;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews(options =>
-    {
-        options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
-    });
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+});
 
 builder.Services.AddDbContext<DataContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<IPasswordHasher<Parent>, PasswordHasher<Parent>>();
 builder.Services.AddScoped<IPasswordHasher<Child>, PasswordHasher<Child>>();
-builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IParentService, ParentService>();
+builder.Services.AddScoped<IChildService, ChildService>();
+builder.Services.AddScoped<IJarService, JarService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<ISandboxService, SandboxService>();
 builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
-builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddAuthentication(options =>
     {
@@ -36,8 +39,8 @@ builder.Services.AddAuthentication(options =>
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
         options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-        options.LoginPath = "/Login";
-        options.AccessDeniedPath = "/Login";
+        options.LoginPath = "/parent/login";
+        options.AccessDeniedPath = "/parent/login";
         options.ExpireTimeSpan = TimeSpan.FromDays(7);
         options.SlidingExpiration = true;
     })
@@ -47,8 +50,8 @@ builder.Services.AddAuthentication(options =>
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
         options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-        options.LoginPath = "/ChildLogin";
-        options.AccessDeniedPath = "/ChildLogin";
+        options.LoginPath = "/child/login";
+        options.AccessDeniedPath = "/child/login";
         options.ExpireTimeSpan = TimeSpan.FromDays(7);
         options.SlidingExpiration = true;
     });
@@ -71,10 +74,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
-
 app.UseAuthentication();
 app.UseAuthorization();
-
 app.MapStaticAssets();
 
 app.MapControllerRoute(

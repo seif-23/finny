@@ -1,7 +1,7 @@
 using FinnyApp.BLL.Services;
 using FinnyApp.DAL.Database;
 using FinnyApp.DAL.Database.Entities;
-using FinnyApp.DAL.Repositories.Classes;
+using FinnyApp.DAL.Database.Repositories.Classes;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Xunit;

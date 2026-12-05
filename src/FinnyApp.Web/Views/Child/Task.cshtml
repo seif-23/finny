@@ -1,0 +1,30 @@
+@model List<FinnyApp.DAL.Database.Entities.ChildTaskProgress>
+@{
+    ViewData["Title"] = "My tasks";
+}
+<header class="page-head"><h1>My tasks</h1><p class="lede">Finish a task and send it to your parent for approval.</p></header>
+@if (Model.Count == 0)
+{
+    <p>No tasks assigned yet.</p>
+}
+else
+{
+    <div class="cards">
+        @foreach (var progress in Model)
+        {
+            <article class="card">
+                <h2>@progress.Task.Title</h2>
+                <p>@progress.Task.Description</p>
+                <p>Reward: @progress.Task.RewardAmount Finnies</p>
+                <p>Status: @progress.Status</p>
+                @if (progress.Status == FinnyApp.DAL.Database.Entities.TaskProgressStatus.Assigned || progress.Status == FinnyApp.DAL.Database.Entities.TaskProgressStatus.Rejected)
+                {
+                    <form asp-action="CompleteTask" method="post">
+                        <input type="hidden" name="progressId" value="@progress.ID" />
+                        <button class="btn btn-primary" type="submit">@(progress.Status == FinnyApp.DAL.Database.Entities.TaskProgressStatus.Rejected ? "Try again" : "Mark as done")</button>
+                    </form>
+                }
+            </article>
+        }
+    </div>
+}

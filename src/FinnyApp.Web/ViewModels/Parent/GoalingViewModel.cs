@@ -1,9 +1,10 @@
-﻿namespace FinnyApp.Web.ViewModels.Parent
+﻿using FinnyApp.DAL.Database.Entities;
+
+namespace FinnyApp.Web.ViewModels.Parent;
+
+public class GoalingViewModel
 {
-    public class GoalingViewModel
-    {
-        public string Title { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public int Amount { get; set; }
-    }
+    public CreateGoalViewModel NewGoal { get; set; } = new();
+    public List<FinnyApp.DAL.Database.Entities.Child> Children { get; set; } = new();
+    public List<Goal> Goals { get; set; } = new();
 }

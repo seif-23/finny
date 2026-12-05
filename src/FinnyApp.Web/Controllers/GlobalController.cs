@@ -1,18 +1,18 @@
-using System.Security.Claims;
-using FinnyApp.BLL.Services;
-using FinnyApp.DAL.Database.Entities;
-using FinnyApp.Web.ViewModels.Auth;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 
-namespace FinnyApp.Web.Controllers
+namespace FinnyApp.Web.Controllers;
+
+public class GlobalController : Controller
 {
-    public class GlobalController : Controller
+    [HttpGet("/")]
+    public IActionResult Home()
     {
-        [HttpGet("/")]
-        public IActionResult Home()
-        {
-            return View();
-        }
+        return View();
+    }
+
+    [HttpGet("/Error")]
+    public IActionResult Error()
+    {
+        return View("Error");
     }
 }

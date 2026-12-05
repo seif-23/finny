@@ -6,8 +6,8 @@
 <div class="auth">
     <aside class="auth-aside">
         <svg class="big-coin" aria-hidden="true"><use href="#coin" /></svg>
-        <h2>Kids zone</h2>
-        <p>Enter your parent's email and your 4-digit PIN to see your tasks and Finnies.</p>
+        <h2>Child login</h2>
+        <p>Enter your parent's email and your PIN to sign in.</p>
     </aside>
 
     <section class="auth-card">
@@ -16,7 +16,7 @@
             <p class="lede">Ask your parent for their email if you're not sure.</p>
         </div>
 
-        <form class="form" asp-controller="Auth" asp-action="ChildLogin" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post">
+        <form class="form" asp-controller="Auth" asp-action="ChildLogin" method="post">
             <div asp-validation-summary="ModelOnly" class="field-error"></div>
 
             <div class="field">
@@ -35,7 +35,7 @@
             <button type="submit" class="btn btn-primary btn-block">Open my Finnies</button>
         </form>
 
-        <p class="auth-alt">Are you a parent? <a href="~/Login">Parent log in</a></p>
+        <p class="auth-alt">Are you a parent? <a href="/parent/login">Parent login</a></p>
     </section>
 </div>
 
