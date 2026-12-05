@@ -8,8 +8,6 @@
     <p class="lede">Add your children, assign tasks, approve completed work, and set family goals.</p>
 </header>
 
-<partial name="_ParentTabs" />
-
 <div class="cards">
 
     <section class="card" aria-labelledby="child-title">
@@ -49,9 +47,6 @@
                 <p>Assign a task with a Finnies reward.</p>
             </div>
         </div>
-
-        @if (Model.Children.Any())
-        {
             <form class="form" asp-controller="Parent" asp-action="CreateTask" method="post">
                 <div class="field">
                     <label for="Title">Task title</label>
@@ -64,13 +59,10 @@
                 <div class="field">
                     <label>Assign to child</label>
                     <div class="child-checks">
-                        @foreach (var child in Model.Children)
-                        {
                             <label class="child-check">
-                                <input type="checkbox" name="ChildIds" value="@child.ID" />
-                                <span>@child.Name</span>
+                                <input type="checkbox" name="ChildIds" value="ID" />
+                                <span>Name</span>
                             </label>
-                        }
                     </div>
                 </div>
                 <div class="field">
@@ -79,11 +71,6 @@
                 </div>
                 <button type="submit" class="btn btn-primary btn-block">Create task</button>
             </form>
-        }
-        else
-        {
-            <p class="hint">Add a child first to start assigning tasks.</p>
-        }
     </section>
 
     <section class="card" aria-labelledby="goal-title-h">
@@ -116,10 +103,11 @@
                 <label asp-for="CreateGoal.ChildId">Assign to child</label>
                 <select asp-for="CreateGoal.ChildId" class="input" required>
                     <option value="">Select a child</option>
+                    @{/*
                     @foreach (var child in Model.Children)
                     {
                         <option value="@child.ID">@child.Name</option>
-                    }
+                    } */}
                 </select>
                 <span asp-validation-for="CreateGoal.ChildId" class="field-error"></span>
             </div>
@@ -129,6 +117,7 @@
 
 </div>
 
+@{ /*
 @if (Model.Children.Any())
 {
     <section class="section" aria-labelledby="family-children-title">
@@ -177,3 +166,5 @@
         </div>
     </section>
 }
+
+*/}

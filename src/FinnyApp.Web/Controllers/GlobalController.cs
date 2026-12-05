@@ -16,6 +16,12 @@ namespace FinnyApp.Web.Controllers
             _authService = authService;
         }
 
+        [HttpGet("/test")]
+        public IActionResult Testing()
+        {
+            return View();
+        }
+
         public IActionResult Home()
         {
             return View();

@@ -21,7 +21,7 @@ namespace FinnyApp.Web.Controllers
 
 
         [HttpGet("/parent")]
-        public IActionResult Dashboard()
+        public IActionResult ParentDashboard()
         {
             return View();
         }

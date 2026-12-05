@@ -5,28 +5,26 @@
 }
 
 <header class="page-head">
-    <h1>@string.Format("Hi, {0}!", Model.Child.Name)</h1>
+    <h1>"Hi, {0}!", Name)</h1>
     <p class="lede">Finish tasks, collect Finnies, reach your goals.</p>
 </header>
-
-<partial name="_ChildTabs" />
 
 <section class="balance" aria-label="My Finnies">
     <svg aria-hidden="true"><use href="#coin" /></svg>
     <div>
-        <h2>@Model.Child.Finnies Finnies</h2>
-        <p>Tasks to do: @Model.AssignedCount &middot; Waiting for approval: @Model.PendingApprovalCount &middot; Approved: @Model.ApprovedCount</p>
-        <p>Level @Model.Child.Level · @Model.Child.ExperiencePoints XP · @Model.Child.CurrentStreak day streak</p>
-        <div class="progress" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@(Model.Child.ExperiencePoints % 100)"><span style="width:@(Model.Child.ExperiencePoints % 100)%"></span></div>
+        <h2>100 Finnies</h2>
+        <p>Tasks to do: 0 &middot; Waiting for approval: 0 &middot; Approved: 0</p>
+        <p>Level 0 · 0 XP · 0 day streak</p>
+        <div class="progress" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" ></div>
     </div>
 </section>
 
 <div class="tiles">
-    <a class="tile" href="~/Me/Task">
+    <a class="tile" href="/child/task">
         <h3>My tasks</h3>
         <p>See what your parent asked you to do.</p>
     </a>
-    <a class="tile" href="~/Me/Goal">
+    <a class="tile" href="/child/goal">
         <h3>My goals</h3>
         <p>See how close you are to each goal.</p>
     </a>
@@ -71,33 +69,3 @@
         <a class="btn btn-sm" href="~/Me/Rewards">Reward shop</a>
     </div>
 </section>
-
-@if (Model.Badges.Count > 0)
-{
-    <section class="section">
-        <h2>Badges</h2>
-        <div class="cards">
-            @foreach (var badge in Model.Badges)
-            {
-                <article class="card"><h3>@badge.Code</h3><p>@badge.AwardedAt.ToString("yyyy-MM-dd")</p></article>
-            }
-        </div>
-    </section>
-}
-
-@if (Model.RecentTransactions.Any())
-{
-    <section class="section" aria-labelledby="tx-title">
-        <h2 id="tx-title">Finnies history</h2>
-        <div class="cards">
-            @foreach (var tx in Model.RecentTransactions)
-            {
-                <article class="card">
-                    <h3>+@tx.Amount Finnies</h3>
-                    <p>@tx.Description</p>
-                    <p class="hint">@tx.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</p>
-                </article>
-            }
-        </div>
-    </section>
-}

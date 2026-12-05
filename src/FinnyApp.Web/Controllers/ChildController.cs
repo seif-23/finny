@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FinnyApp.Web.Controllers
 {
-    [Authorize(AuthenticationSchemes = "FinnyChildCookie", Roles = "Child")]
+    // [Authorize(AuthenticationSchemes = "FinnyChildCookie", Roles = "Child")]
     public class ChildController : Controller
     {
         private readonly ChildService _childService;
@@ -27,15 +27,15 @@ namespace FinnyApp.Web.Controllers
         }
 
 
-        [Route("/Me")]
+        [Route("/child")]
         [HttpGet]
-        public async Task<IActionResult> Me()
+        public async Task<IActionResult> ChildDashboard()
         {
 
             return View();
         }
 
-        [Route("/Me/Task")]
+        [Route("/child/task")]
         [HttpGet]
         public async Task<IActionResult> Task()
         {
@@ -48,7 +48,7 @@ namespace FinnyApp.Web.Controllers
             return RedirectToAction(nameof(Task));
         }
 
-        [Route("/Me/Goal")]
+        [Route("/child/goal")]
         [HttpGet]
         public async Task<IActionResult> Goal()
         {
