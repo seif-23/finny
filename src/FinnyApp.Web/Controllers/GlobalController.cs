@@ -9,6 +9,10 @@ namespace FinnyApp.Web.Controllers
 {
     public class GlobalController : Controller
     {
-
+        [HttpGet("/")]
+        public IActionResult Home()
+        {
+            return View();
+        }
     }
 }
