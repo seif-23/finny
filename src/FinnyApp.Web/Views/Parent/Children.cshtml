@@ -1,0 +1,42 @@
+@model FinnyApp.Web.ViewModels.Parent.ChildrenViewModel
+@{
+    ViewData["Title"] = "Children";
+}
+<header class="page-head">
+    <h1>Your children</h1>
+    <p class="lede">Add child accounts and check their current Finnies.</p>
+</header>
+<section class="card">
+    <h2>Add a child</h2>
+    <form class="form" asp-action="CreateChild" method="post">
+        <div asp-validation-summary="ModelOnly" class="field-error"></div>
+        <div class="field">
+            <label for="Name">Child's name</label>
+            <input id="Name" name="Name" class="input" maxlength="100" required />
+        </div>
+        <div class="field">
+            <label for="PIN">Four-digit PIN</label>
+            <input id="PIN" name="PIN" class="input" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required />
+        </div>
+        <button class="btn btn-primary" type="submit">Add child</button>
+    </form>
+</section>
+<section class="section">
+    <h2>Family members</h2>
+    @if (Model.Children.Count == 0)
+    {
+        <p>No children have been added yet.</p>
+    }
+    else
+    {
+        <div class="cards">
+            @foreach (var child in Model.Children)
+            {
+                <article class="card">
+                    <h3>@child.Name</h3>
+                    <p>Balance: @child.Finnies Finnies</p>
+                </article>
+            }
+        </div>
+    }
+</section>

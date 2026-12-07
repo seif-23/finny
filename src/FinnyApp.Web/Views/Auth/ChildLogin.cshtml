@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Kid log in";
+}
+@model FinnyApp.Web.ViewModels.Auth.ChildLoginViewModel
+
+<div class="auth">
+    <aside class="auth-aside">
+        <svg class="big-coin" aria-hidden="true"><use href="#coin" /></svg>
+        <h2>Child login</h2>
+        <p>Enter your parent's email and your PIN to sign in.</p>
+    </aside>
+
+    <section class="auth-card">
+        <div>
+            <h1>Kid log in</h1>
+            <p class="lede">Ask your parent for their email if you're not sure.</p>
+        </div>
+
+        <form class="form" asp-controller="Auth" asp-action="ChildLogin" method="post">
+            <div asp-validation-summary="ModelOnly" class="field-error"></div>
+
+            <div class="field">
+                <label asp-for="ParentEmail">Parent's email</label>
+                <input asp-for="ParentEmail" type="email" class="input" autocomplete="email" required />
+                <span asp-validation-for="ParentEmail" class="field-error"></span>
+            </div>
+
+
+            <div class="field">
+                <label asp-for="PIN">4-digit PIN</label>
+                <input asp-for="PIN" type="password" class="input input-pin" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="••••" required />
+                <span asp-validation-for="PIN" class="field-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Open my Finnies</button>
+        </form>
+
+        <p class="auth-alt">Are you a parent? <a href="/parent/login">Parent login</a></p>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

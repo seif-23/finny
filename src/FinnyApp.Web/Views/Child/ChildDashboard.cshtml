@@ -1,0 +1,74 @@
+@model FinnyApp.Web.ViewModels.Child.ChildDashboardViewModel
+@{
+    ViewData["Title"] = "My Finnies";
+}
+<header class="page-head">
+    <h1>Hello, @Model.Child.Name!</h1>
+    <p class="lede">Here is your family account.</p>
+</header>
+<section class="balance" aria-label="Finnies balance">
+    <svg aria-hidden="true"><use href="#coin" /></svg>
+    <div>
+        <h2>@Model.Child.Finnies Finnies</h2>
+        <p>Tasks to do: @Model.AssignedCount · Waiting for approval: @Model.WaitingCount · Approved: @Model.ApprovedCount</p>
+    </div>
+</section>
+<section class="achievements" aria-label="Level, XP and streak" data-gamification data-child-id="@Model.Child.ID" data-level="@Model.Level">
+    <div class="achieve-card">
+        <span class="achieve-label">Level</span>
+        <strong class="achieve-value">@Model.Level</strong>
+    </div>
+    <div class="achieve-card achieve-xp">
+        <span class="achieve-label">Experience</span>
+        <strong class="achieve-value">@Model.ExperiencePoints XP</strong>
+        <div class="progress" role="progressbar" aria-label="Progress to level @(Model.Level + 1)" aria-valuemin="0" aria-valuemax="@Model.XpPerLevel" aria-valuenow="@Model.XpIntoLevel"><span style="width: @Model.LevelPercent%"></span></div>
+        <span class="hint">@Model.XpIntoLevel / @Model.XpPerLevel XP · @Model.XpToNextLevel XP to level @(Model.Level + 1)</span>
+    </div>
+    <div class="achieve-card">
+        <span class="achieve-label">Streak</span>
+        <strong class="achieve-value">@Model.Streak @(Model.Streak == 1 ? "day" : "days")</strong>
+        <span class="hint">@(Model.Streak > 0 ? "Get a task approved every day to keep it going." : "Get a task approved to start a streak.")</span>
+    </div>
+</section>
+<nav class="tiles" aria-label="My pages">
+    <a class="tile" href="/child/task"><h3>My tasks</h3><p>See and complete your assigned tasks.</p></a>
+    <a class="tile" href="/child/goal"><h3>My goals</h3><p>Check progress on family goals.</p></a>
+    <a class="tile" href="/child/rewards"><h3>Reward shop</h3><p>Redeem rewards with your Finnies.</p></a>
+    <a class="tile" href="/child/jars/transfer"><h3>Finnies jars</h3><p>View and transfer between your jars.</p></a>
+    <a class="tile" href="/child/sandbox"><h3>Investment sandbox</h3><p>Practice investing with simulated assets.</p></a>
+</nav>
+<section class="section">
+    <h2>Your jars</h2>
+    <div class="jars-grid">
+        @foreach (var jar in Model.Jars)
+        {
+            var fill = Model.GetJarFillPercent(jar);
+            <article class="jar-card jar-card-visual">
+                <div class="jar-card-head"><h3>@jar.Type</h3><span class="badge badge-assigned">@jar.Balance Finnies</span></div>
+                <div class="jar-vessel jar-vessel-@jar.Type.ToString().ToLowerInvariant()" role="img" aria-label="@jar.Type jar holds @fill% of your jar Finnies">
+                    <div class="jar-liquid" style="--fill: @fill%"></div>
+                    <span class="jar-fill-label">@fill%</span>
+                </div>
+                <p>@jar.Percentage% of task rewards</p>
+            </article>
+        }
+    </div>
+    @if (Model.TotalJarBalance == 0)
+    {
+        <p class="hint jars-note">Your jars are empty. They fill up when your parent approves your tasks.</p>
+    }
+</section>
+<section class="section">
+    <h2>Badges</h2>
+    <ul class="badge-grid">
+        @foreach (var badge in Model.Badges)
+        {
+            <li class="badge-tile@(badge.Earned ? " is-earned" : "")" data-badge-code="@badge.Code" data-badge-name="@badge.Name" data-badge-earned="@(badge.Earned ? "true" : "false")" data-badge-awarded="@(badge.AwardedAt?.ToString("o"))">
+                <span class="badge-medal" aria-hidden="true">@(badge.Earned ? "★" : "☆")</span>
+                <h3>@badge.Name</h3>
+                <p>@badge.Description</p>
+                <span class="badge @(badge.Earned ? "badge-approved" : "badge-assigned")">@(badge.Earned ? "Earned " + badge.AwardedAt!.Value.ToString("d MMM yyyy") : "Locked")</span>
+            </li>
+        }
+    </ul>
+</section>

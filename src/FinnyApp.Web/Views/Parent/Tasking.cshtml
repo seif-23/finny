@@ -1,0 +1,74 @@
+@model FinnyApp.Web.ViewModels.Parent.TaskingViewModel
+@{
+    ViewData["Title"] = "Tasks";
+}
+<header class="page-head">
+    <h1>Tasks</h1>
+    <p class="lede">Assign tasks to your children and set their Finnies reward.</p>
+</header>
+@if (Model.Children.Count == 0)
+{
+    <section class="card"><p>Add a child before creating a task.</p><a href="/parent/children">Add a child</a></section>
+}
+else
+{
+    <section class="card">
+        <h2>Create a task</h2>
+        <form class="form" asp-action="CreateTask" method="post">
+            <div class="field"><label for="Title">Title</label><input id="Title" name="Title" class="input" maxlength="200" required /></div>
+            <div class="field"><label for="Description">Details</label><textarea id="Description" name="Description" class="input" maxlength="1000" required></textarea></div>
+            <fieldset class="field">
+                <legend>Assign to child</legend>
+                @foreach (var child in Model.Children)
+                {
+                    <label><input type="checkbox" name="ChildIds" value="@child.ID" /> @child.Name</label>
+                }
+            </fieldset>
+            <div class="field"><label for="RewardAmount">Reward (Finnies)</label><input id="RewardAmount" name="RewardAmount" class="input" type="number" min="0" value="10" required /></div>
+            <button type="submit" class="btn btn-primary">Create task</button>
+        </form>
+    </section>
+}
+<section class="section">
+    <h2>Assigned tasks</h2>
+    @if (Model.Tasks.Count == 0)
+    {
+        <p>No tasks yet.</p>
+    }
+    else
+    {
+        <div class="cards">
+            @foreach (var progress in Model.Tasks)
+            {
+                <article class="card">
+                    <h3>@progress.Task.Title</h3>
+                    <p>@progress.Task.Description</p>
+                    <p>Child: @progress.Child.Name · @progress.Task.RewardAmount Finnies</p>
+                    <p>Status: @progress.Status</p>
+                    <details>
+                        <summary>Edit task</summary>
+                        <form class="form" asp-action="UpdateTask" method="post">
+                            <input type="hidden" name="TaskId" value="@progress.TaskID" />
+                            <div class="field"><label>Title</label><input name="Title" class="input" value="@progress.Task.Title" maxlength="200" required /></div>
+                            <div class="field"><label>Details</label><textarea name="Description" class="input" maxlength="1000" required>@progress.Task.Description</textarea></div>
+                            <div class="field"><label>Assign to child</label>
+                                <select name="ChildId" class="input" required>
+                                    @foreach (var child in Model.Children)
+                                    {
+                                        <option value="@child.ID" selected="@(child.ID == progress.ChildID)">@child.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="field"><label>Reward</label><input name="RewardAmount" class="input" type="number" min="0" value="@progress.Task.RewardAmount" required /></div>
+                            <button class="btn btn-primary" type="submit">Save changes</button>
+                        </form>
+                    </details>
+                    <form asp-action="DeleteTask" method="post">
+                        <input type="hidden" name="taskId" value="@progress.TaskID" />
+                        <button class="btn" type="submit">Delete task</button>
+                    </form>
+                </article>
+            }
+        </div>
+    }
+</section>

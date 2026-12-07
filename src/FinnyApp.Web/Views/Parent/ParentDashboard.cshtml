@@ -1,0 +1,180 @@
+@model FinnyApp.Web.ViewModels.Parent.ParentDashboardViewModel
+@{
+    ViewData["Title"] = "Family dashboard";
+}
+
+<header class="page-head">
+    <h1>Family dashboard</h1>
+    <p class="lede">Manage your family and review completed tasks.</p>
+</header>
+
+<nav class="hero-actions" aria-label="Family pages">
+    <a class="btn" href="/parent/children">Children</a>
+    <a class="btn" href="/parent/tasking">Tasks</a>
+    <a class="btn" href="/parent/goaling">Goals</a>
+    <a class="btn" href="/parent/rewarding">Rewards</a>
+    <a class="btn" href="/parent/jars">Jar settings</a>
+</nav>
+
+<section class="section">
+    <h2>Children</h2>
+    @if (Model.Children.Count == 0)
+    {
+        <p class="empty">Add a child before creating tasks.</p>
+    }
+    else
+    {
+        <div class="cards">
+            @foreach (var child in Model.Children)
+            {
+                <article class="card">
+                    <h3>@child.Name</h3>
+                    <p>@child.Finnies Finnies</p>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+<section class="section">
+    <h2>Weekly progress</h2>
+    @if (Model.Statistics.Count == 0)
+    {
+        <p>No activity yet.</p>
+    }
+    else
+    {
+        <div class="dash-grid">
+            @foreach (var stats in Model.Statistics)
+            {
+                var weekChart = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    labels = stats.DailyActivity.Select(day => day.Date.ToString("ddd d")),
+                    values = stats.DailyActivity.Select(day => day.TasksApproved)
+                });
+                var jarChart = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    labels = stats.Jars.Select(jar => jar.Type.ToString()),
+                    values = stats.Jars.Select(jar => jar.Balance)
+                });
+                <article class="card dash-card">
+                    <h3>@stats.Child.Name</h3>
+                    <div class="dash-stats">
+                        <div><span class="achieve-label">Approved tasks (7 days)</span><strong class="achieve-value">@stats.TasksApprovedThisWeek</strong></div>
+                        <div><span class="achieve-label">Finnies earned (7 days)</span><strong class="achieve-value">@stats.FinniesEarnedThisWeek</strong></div>
+                        <div><span class="achieve-label">Level</span><strong class="achieve-value">@stats.Child.Level</strong></div>
+                    </div>
+
+                    <h4 class="dash-subhead">Approved tasks per day</h4>
+                    <div class="chart-box"><canvas aria-label="Approved tasks per day for @stats.Child.Name over the last 7 days" role="img" data-chart="week" data-chart-data="@weekChart"></canvas></div>
+                    <p class="hint">@string.Join(" · ", stats.DailyActivity.Select(day => day.Date.ToString("ddd") + ": " + day.TasksApproved))</p>
+
+                    <h4 class="dash-subhead">Jar balances</h4>
+                    @if (stats.Jars.Sum(jar => jar.Balance) > 0)
+                    {
+                        <div class="chart-box chart-box-round"><canvas aria-label="Jar balances for @stats.Child.Name" role="img" data-chart="jars" data-chart-data="@jarChart"></canvas></div>
+                    }
+                    <ul class="jar-legend">
+                        @foreach (var jar in stats.Jars)
+                        {
+                            <li><span class="jar-swatch jar-swatch-@jar.Type.ToString().ToLowerInvariant()" aria-hidden="true"></span>@jar.Type: <strong>@jar.Balance</strong> Finnies <span class="hint">(gets @jar.Percentage% of rewards)</span></li>
+                        }
+                    </ul>
+
+                    <h4 class="dash-subhead">Goals</h4>
+                    @if (stats.Goals.Count == 0)
+                    {
+                        <p class="hint">No goals for this child yet.</p>
+                    }
+                    else
+                    {
+                        <ul class="dash-goals">
+                            @foreach (var goal in stats.Goals.Select(FinnyApp.Web.ViewModels.Child.ChildGoalItemViewModel.From))
+                            {
+                                <li>
+                                    <span>@goal.Title <span class="hint">@goal.Progress / @goal.Target · @goal.Percent%@(goal.IsCompleted ? " · completed" : "")</span></span>
+                                    <div class="progress" role="progressbar" aria-label="@goal.Title progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@goal.Percent"><span style="width: @goal.Percent%"></span></div>
+                                </li>
+                            }
+                        </ul>
+                    }
+
+                    <h4 class="dash-subhead">Investment sandbox</h4>
+                    <p>Invest jar: <strong>@stats.InvestJarBalance</strong> Finnies</p>
+                    @if (stats.Holdings.Count == 0)
+                    {
+                        <p class="hint">No simulated investments yet.</p>
+                    }
+                    else
+                    {
+                        <p>Holdings value: <strong>@stats.HoldingsValue.ToString("0.##")</strong> Finnies · @(stats.HoldingsGain >= 0 ? "Gain" : "Loss"): <strong>@Math.Abs(stats.HoldingsGain).ToString("0.##")</strong></p>
+                        <ul class="dash-holdings">
+                            @foreach (var holding in stats.Holdings)
+                            {
+                                <li>@holding.Asset.Name (@holding.Asset.Symbol): @holding.Quantity.ToString("0.##") × @holding.Asset.Price.ToString("0.##")</li>
+                            }
+                        </ul>
+                    }
+                </article>
+            }
+        </div>
+    }
+</section>
+
+<section class="section">
+    <h2>Tasks waiting for approval</h2>
+    @if (Model.PendingApprovals.Count == 0)
+    {
+        <p>No tasks are waiting for approval.</p>
+    }
+    else
+    {
+        <div class="cards">
+            @foreach (var progress in Model.PendingApprovals)
+            {
+                <article class="card">
+                    <h3>@progress.Task.Title</h3>
+                    <p>@progress.Task.Description</p>
+                    <p>@progress.Child.Name · @progress.Task.RewardAmount Finnies</p>
+                    <form asp-action="ApproveTask" method="post" class="hero-actions">
+                        <input type="hidden" name="progressId" value="@progress.ID" />
+                        <button class="btn btn-primary" type="submit">Approve</button>
+                    </form>
+                    <form asp-action="RejectTask" method="post">
+                        <input type="hidden" name="progressId" value="@progress.ID" />
+                        <button class="btn" type="submit">Ask child to try again</button>
+                    </form>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+<section class="section">
+    <h2>Reward requests</h2>
+    @if (Model.PendingRewards.Count == 0)
+    {
+        <p>No reward requests are waiting for review.</p>
+    }
+    else
+    {
+        <div class="cards">
+            @foreach (var selection in Model.PendingRewards)
+            {
+                <article class="card">
+                    <h3>@selection.Reward.Title</h3>
+                    <p>@selection.Child.Name requested this reward for @selection.Reward.FinniesCost Finnies.</p>
+                    <form asp-action="ApproveReward" method="post">
+                        <input type="hidden" name="selectionId" value="@selection.ID" />
+                        <button class="btn btn-primary" type="submit">Approve request</button>
+                    </form>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/lib/chartjs/dist/chart.umd.min.js" asp-append-version="true"></script>
+    <script src="~/js/parent-dashboard.js" asp-append-version="true"></script>
+}

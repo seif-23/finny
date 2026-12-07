@@ -1,0 +1,41 @@
+@model FinnyApp.Web.ViewModels.Child.RewardShopViewModel
+@{
+    ViewData["Title"] = "Reward shop";
+}
+<header class="page-head"><h1>Reward shop</h1><p class="lede">You have @Model.Finnies Finnies.</p></header>
+@if (Model.Rewards.Count == 0)
+{
+    <p>Your parent has not added any rewards yet.</p>
+}
+else
+{
+    <div class="cards">
+        @foreach (var reward in Model.Rewards)
+        {
+            <article class="card">
+                <h2>@reward.Title</h2>
+                <p>Cost: @reward.FinniesCost Finnies</p>
+                @if (Model.Finnies >= reward.FinniesCost)
+                {
+                    <form asp-action="RedeemReward" method="post">
+                        <input type="hidden" name="rewardId" value="@reward.ID" />
+                        <button class="btn btn-primary" type="submit">Redeem</button>
+                    </form>
+                }
+                else
+                {
+                    <p>Keep earning Finnies to get this reward.</p>
+                }
+            </article>
+        }
+    </div>
+}
+@if (Model.Selections.Count > 0)
+{
+    <section class="section"><h2>Reward requests</h2>
+        @foreach (var selection in Model.Selections)
+        {
+            <p>@selection.Reward.Title — @(selection.Status ? "Approved" : "Waiting for parent")</p>
+        }
+    </section>
+}

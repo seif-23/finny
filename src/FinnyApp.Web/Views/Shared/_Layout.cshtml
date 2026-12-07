@@ -1,0 +1,111 @@
+@{
+    var path = (Context.Request.Path.Value ?? "/").TrimEnd('/');
+    var onHome = string.IsNullOrEmpty(path) || path == "/";
+    var isChild = Context.Request.Cookies.ContainsKey("FinnyChildCookie");
+    var isParent = User.IsInRole("Parent");
+    var isAuthenticated = User.Identity?.IsAuthenticated == true || isChild;
+}
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1B2559" />
+    <title>@ViewData["Title"]</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='21' fill='%23FFC233' stroke='%231B2559' stroke-width='3'/%3E%3Cpath d='M19 33V15h11M19 23h8' fill='none' stroke='%231B2559' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/FinnyApp.Web.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <svg class="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+        <symbol id="coin" viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="21" fill="#FFC233" stroke="#1B2559" stroke-width="3" />
+            <circle cx="24" cy="24" r="14.5" fill="none" stroke="#1B2559" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round" opacity=".45" />
+            <path d="M19 33V15h11M19 23h8" fill="none" stroke="#1B2559" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        </symbol>
+    </svg>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="/">
+                <svg aria-hidden="true"><use href="#coin" /></svg>
+                <span>Finny</span>
+            </a>
+
+            <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="header-menu" aria-label="Toggle navigation"></button>
+
+            <div class="header-menu" id="header-menu">
+                <nav class="nav">
+                    <a class="nav-link@(onHome ? " is-active" : "")" href="/" aria-current="@(onHome ? "page" : null)">Home</a>
+                    @if (isParent)
+                    {
+                        <a class="nav-link" href="/parent">Family</a>
+                        <a class="nav-link" href="/parent/children">Children</a>
+                        <a class="nav-link" href="/parent/tasking">Tasks</a>
+                        <a class="nav-link" href="/parent/goaling">Goals</a>
+                        <a class="nav-link" href="/parent/rewarding">Rewards</a>
+                        <a class="nav-link" href="/parent/jars">Jars</a>
+                    }
+                    else if (isChild)
+                    {
+                        <a class="nav-link" href="/child">My account</a>
+                        <a class="nav-link" href="/child/task">Tasks</a>
+                        <a class="nav-link" href="/child/goal">Goals</a>
+                        <a class="nav-link" href="/child/rewards">Rewards</a>
+                    }
+                </nav>
+                <div class="header-actions">
+                    @if (isAuthenticated)
+                    {
+                        <span class="nav-user">@(isChild ? "Child" : User.Identity?.Name)</span>
+                        <form class="header-form" asp-controller="Auth" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-sm">Log Out</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-sm" href="/child/login">Child Login</a>
+                        <a class="btn btn-sm" href="/parent/login">Parent Login</a>
+                        <a class="btn btn-sm btn-primary" href="/parent/join">Join as Parent</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="toast-stack" aria-live="polite" aria-atomic="true">
+        @if (TempData["SuccessMessage"] is string toastSuccess)
+        {
+            <div class="toast toast-success" role="status" data-toast>
+                <span>@toastSuccess</span>
+                <button type="button" class="toast-close" data-toast-close aria-label="Dismiss message">&times;</button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] is string toastError)
+        {
+            <div class="toast toast-error" role="alert" data-toast>
+                <span>@toastError</span>
+                <button type="button" class="toast-close" data-toast-close aria-label="Dismiss message">&times;</button>
+            </div>
+        }
+    </div>
+
+    <main class="page" role="main">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span class="footer-brand"><svg aria-hidden="true"><use href="#coin" /></svg></span>
+            <span>&copy; 2026</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

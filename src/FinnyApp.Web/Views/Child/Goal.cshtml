@@ -1,0 +1,34 @@
+@model FinnyApp.Web.ViewModels.Child.ChildGoalsViewModel
+@{
+    ViewData["Title"] = "My goals";
+}
+<header class="page-head"><h1>My goals</h1><p class="lede">Your progress increases when your parent approves a task.</p></header>
+@if (Model.Goals.Count == 0)
+{
+    <p>No goals have been assigned yet.</p>
+}
+else
+{
+    <p class="goal-summary">Completed @Model.CompletedCount of @Model.Goals.Count goals</p>
+    <div class="cards">
+        @foreach (var goal in Model.Goals)
+        {
+            <article class="card goal-card@(goal.IsCompleted ? " is-complete" : "")">
+                <div class="jar-card-head">
+                    <h2 class="goal-title">@goal.Title</h2>
+                    @if (goal.IsCompleted)
+                    {
+                        <span class="badge badge-approved goal-done-badge"><span aria-hidden="true">&#10003;&nbsp;</span>Completed</span>
+                    }
+                </div>
+                <p class="goal-scope">@(goal.IsFamilyGoal ? "Family goal: every approved task you finish counts." : "Your personal goal.")</p>
+                <p>@goal.Progress of @goal.Target approved tasks · <strong>@goal.Percent%</strong></p>
+                <div class="progress goal-progress" role="progressbar" aria-label="@goal.Title progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@goal.Percent"><span style="width: @goal.Percent%"></span></div>
+                @if (goal.IsCompleted)
+                {
+                    <p class="goal-done-note">Great job! You reached this goal.</p>
+                }
+            </article>
+        }
+    </div>
+}

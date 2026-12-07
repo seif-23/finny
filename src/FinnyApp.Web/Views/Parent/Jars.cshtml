@@ -1,0 +1,39 @@
+@model FinnyApp.Web.ViewModels.Parent.JarSettingsViewModel
+@using FinnyApp.DAL.Database.Entities
+@{
+    ViewData["Title"] = "Jar settings";
+    var jarTypes = new[] { JarType.Save, JarType.Spend, JarType.Give, JarType.Invest };
+}
+<header class="page-head">
+    <h1>Jar settings</h1>
+    <p class="lede">Choose how each child's task rewards are split between their four jars. The four percentages must add up to exactly 100%. Changes apply to future task rewards only; current jar balances stay the same.</p>
+</header>
+@if (Model.Children.Count == 0)
+{
+    <section class="card"><p>Add a child before changing jar settings.</p><a href="/parent/children">Add a child</a></section>
+}
+else
+{
+    <div class="cards">
+        @foreach (var item in Model.Children)
+        {
+            <article class="card">
+                <h2>@item.Child.Name</h2>
+                <form class="form jar-settings-form" asp-action="UpdateJars" method="post" data-jar-settings>
+                    <input type="hidden" name="ChildId" value="@item.Child.ID" />
+                    @foreach (var type in jarTypes)
+                    {
+                        var jar = item.Jars.FirstOrDefault(j => j.Type == type);
+                        <div class="field">
+                            <label for="jar-@item.Child.ID-@type">@type (%)</label>
+                            <input id="jar-@item.Child.ID-@type" name="@type" class="input" type="number" min="0" max="100" step="1" value="@(jar?.Percentage ?? 0)" required data-jar-percent />
+                            <span class="hint">Current balance: @(jar?.Balance ?? 0) Finnies</span>
+                        </div>
+                    }
+                    <p class="jar-total" data-jar-total aria-live="polite">Total: <strong data-jar-total-value>@item.Jars.Sum(j => j.Percentage)</strong>%</p>
+                    <button class="btn btn-primary" type="submit">Save percentages</button>
+                </form>
+            </article>
+        }
+    </div>
+}

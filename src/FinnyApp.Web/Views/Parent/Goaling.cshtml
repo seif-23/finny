@@ -1,0 +1,70 @@
+@model FinnyApp.Web.ViewModels.Parent.GoalingViewModel
+@{
+    ViewData["Title"] = "Goals";
+}
+<header class="page-head">
+    <h1>Goals</h1>
+    <p class="lede">Track a child's approved tasks toward a family goal.</p>
+</header>
+<section class="card">
+    <h2>Create a goal</h2>
+    <form class="form" asp-action="CreateGoal" method="post">
+        <div class="field"><label for="Title">Goal name</label><input id="Title" name="Title" class="input" maxlength="100" required /></div>
+        <div class="field"><label for="TasksToFinish">Approved tasks needed</label><input id="TasksToFinish" name="TasksToFinish" class="input" type="number" min="1" value="1" required /></div>
+        <div class="field">
+            <label for="ChildId">Child (optional)</label>
+            <select id="ChildId" name="ChildId" class="input">
+                <option value="">All family children</option>
+                @foreach (var child in Model.Children)
+                {
+                    <option value="@child.ID">@child.Name</option>
+                }
+            </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Create goal</button>
+    </form>
+</section>
+<section class="section">
+    <h2>Family goals</h2>
+    @if (Model.Goals.Count == 0)
+    {
+        <p>No goals have been created yet.</p>
+    }
+    else
+    {
+        <div class="cards">
+            @foreach (var goal in Model.Goals)
+            {
+                <article class="card">
+                    <h3>@goal.Title</h3>
+                    <p>@(goal.Child?.Name ?? "All children")</p>
+                    <p>Approved tasks needed: @goal.TaskAmountToFinish</p>
+                    <details class="task-details">
+                        <summary>Edit goal</summary>
+                        <form class="form" asp-action="UpdateGoal" method="post">
+                            <input type="hidden" name="GoalId" value="@goal.ID" />
+                            <div class="field"><label for="goal-title-@goal.ID">Goal name</label><input id="goal-title-@goal.ID" name="Title" class="input" value="@goal.Title" maxlength="100" required /></div>
+                            <div class="field"><label for="goal-tasks-@goal.ID">Approved tasks needed</label><input id="goal-tasks-@goal.ID" name="TasksToFinish" class="input" type="number" min="1" value="@goal.TaskAmountToFinish" required /></div>
+                            <div class="field">
+                                <label for="goal-child-@goal.ID">Child (optional)</label>
+                                <select id="goal-child-@goal.ID" name="ChildId" class="input">
+                                    <option value="" selected="@(goal.ChildID == null)">All family children</option>
+                                    @foreach (var child in Model.Children)
+                                    {
+                                        <option value="@child.ID" selected="@(child.ID == goal.ChildID)">@child.Name</option>
+                                    }
+                                </select>
+                                <span class="hint">Changing who the goal is for keeps progress for children who are still included.</span>
+                            </div>
+                            <button class="btn btn-primary" type="submit">Save changes</button>
+                        </form>
+                    </details>
+                    <form class="task-delete-form" asp-action="DeleteGoal" method="post" data-confirm="Delete the goal &quot;@goal.Title&quot; and its progress?">
+                        <input type="hidden" name="goalId" value="@goal.ID" />
+                        <button class="btn" type="submit">Delete goal</button>
+                    </form>
+                </article>
+            }
+        </div>
+    }
+</section>

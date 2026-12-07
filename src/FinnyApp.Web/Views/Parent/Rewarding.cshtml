@@ -1,0 +1,32 @@
+@model FinnyApp.Web.ViewModels.Parent.RewardingViewModel
+@{
+    ViewData["Title"] = "Rewards";
+}
+<header class="page-head">
+    <h1>Rewards</h1>
+    <p class="lede">Add rewards children can redeem with Finnies.</p>
+</header>
+<section class="card">
+    <h2>Create a reward</h2>
+    <form class="form" asp-action="CreateReward" method="post">
+        <div class="field"><label for="Title">Reward name</label><input id="Title" name="Title" class="input" maxlength="100" required /></div>
+        <div class="field"><label for="FinniesCost">Finnies cost</label><input id="FinniesCost" name="FinniesCost" class="input" type="number" min="1" required /></div>
+        <button class="btn btn-primary" type="submit">Create reward</button>
+    </form>
+</section>
+<section class="section">
+    <h2>Available rewards</h2>
+    @if (Model.Rewards.Count == 0)
+    {
+        <p>No rewards have been created yet.</p>
+    }
+    else
+    {
+        <div class="cards">
+            @foreach (var reward in Model.Rewards)
+            {
+                <article class="card"><h3>@reward.Title</h3><p>Cost: @reward.FinniesCost Finnies</p></article>
+            }
+        </div>
+    }
+</section>
